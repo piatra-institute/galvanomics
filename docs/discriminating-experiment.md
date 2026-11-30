@@ -38,6 +38,8 @@ Two consequences:
 
 The completed width-conditioned study now gives 24.90 mV/mm at a 40 µm top width and saturates near 60 mV/mm at 240–800 µm for the signed field 0–100 µm beyond the edge (magnitudes quoted here). The dose-derived full block still reduces that field by 96.94–97.14% at every width. **A wider gap alone explains neither 177 mV/mm nor the measured 64% reduction.** These remain conditional results, not a selected-width H1 verdict; see `docs/plan.md` and `runs/skin-width-bfi/result.json`.
 
+A post-hoc scale-bar measurement of Figure 6C—the specific example linked to the amiloride scans in F–G—gives approximately 105 µm, plausibly 80–130 µm (`docs/wound-width.md`). The existing 120 µm conditional row therefore applies to that individual image and still predicts 97.04% reduction. This sharpens the diagnostic but is not the missing cohort-wide measurement or a prospective held-out test.
+
 ## Recommended experiments, in order
 
 1. **Field profile at point resolution before and after amiloride.** Use a vibrating probe (tip tens of µm), or a field imager with a smaller probe. Scan the same wounds from the edge out to about 1 mm, at about 50 µm steps, before and 10–20 minutes after topical 1 mM amiloride. Include a vehicle arm, since PBS alone changed the field by +22 ± 20%, and record the wound gap width.

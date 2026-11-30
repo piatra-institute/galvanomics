@@ -337,6 +337,8 @@ The mouse block is only 80 µm wide in y. The incision and anatomy are statistic
 
 All ten scans have 21 finite analysis positions, KCL residual below 1e-9 and charge error below 1e-6; the unblocked intact battery is 21.280008 mV at every width. Widening the cut increases and then saturates the near-edge BFI field around 60 mV/mm, but does not bring it to 177 mV/mm and does not move the full-block reduction toward 64%. **Wound width alone does not repair either mismatch in this model.** This is not a new H1 failure verdict: the experimental width is unknown, the transverse surface is assumed uniform and the timing/observable caveats remain. Full scans, far bands, diagnostics and frozen hashes are in `runs/skin-width-bfi/result.json`.
 
+**Published-image follow-up (post hoc):** Figure 6C, the example wound whose scans include the amiloride panels F–G, has a 1 mm scale bar. Its straight segment measures about 105 µm across, plausibly 80–130 µm after pixel-edge uncertainty (`docs/wound-width.md`). The preregistered 120 µm row therefore covers this individual image condition; it still gives −52.16 → −1.55 mV/mm and a 97.04% reduction. This is an image-conditioned diagnostic, not a cohort mean width or a new held-out verdict. Prospective per-wound width measurements remain necessary.
+
 ### Nanoscope (2026-10-08)
 
 A molecular-scale view of one membrane face, specified in `docs/nanoscope.md`:

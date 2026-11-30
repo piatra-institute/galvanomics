@@ -87,6 +87,7 @@ Everything in the first row stands alone and is worth having if the second never
 | `docs/skin.md` | The skin model: forearm and mouse anatomy with sourced dimensions and verdicts, membranes, tight junctions, the 3D extracellular space, chloride, the amiloride measurement, what the model cannot say yet |
 | `docs/nanoscope.md` | The molecular view: which voltage-gated channel and why, single-channel conductances, the structures drawn, how counts are derived |
 | `docs/discriminating-experiment.md` | The amiloride puzzle: explanations examined, the prediction that would test limited drug access, what the field imager can see, recommended experiments |
+| `docs/wound-width.md` | Scale-bar estimate for the Figure 6C amiloride example, with pixel calculation, uncertainty and limits |
 | `packages/tissue-bundle/` | The on-disk run-bundle format any solver writes and Blender reads |
 | `packages/betse-adapter/` | Runs BETSE in-process with a recorded seed, exports bundles, audits it |
 | `packages/epithelium-solver/` | The polarized-epithelium and skin solvers, their audits, held-out tests and rival analyses; `runs/*/result.json` are the records |
