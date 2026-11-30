@@ -30,11 +30,13 @@ Any explanation in which the drug reaches everything predicts that both bands fa
 
 ## The catch: what the instrument sees
 
-The field imager used in 2008 reads the surface potential through a probe 320 × 700 µm wide, about 150 µm above the skin. Averaged over 320 µm, the model's predicted structure, a peak moving by 150 µm, is largely smoothed away. With the model's narrow incision, the imager would report only about 16 mV/mm near the wound, against the measured 177. The experiments' wounds must have opened far wider than the model's 40 µm cut, and their width was not reported.
+The field imager used in 2008 reads the surface potential through a probe 320 × 700 µm wide, about 150 µm above the skin. Averaged over 320 µm, the model's predicted structure, a peak moving by 150 µm, is largely smoothed away. The original centre-referenced 20–100 µm surrogate with the model's narrow incision gave only about 16 mV/mm near the wound, against the measured 177. The experiments' wounds must have opened far wider than the model's 40 µm cut, and their width was not reported.
 
 Two consequences:
 - The comparison behind H1 was a point field against a probe-averaged one. `episolver.instrument` now provides the ideal 320 × 700 µm Kelvin-probe surface average and adds it to future H1/R1 records without changing their original verdicts. The current skin calculation assumes transverse uniformity over the 700 µm footprint; the 150 µm closest approach is recorded as an acquisition condition, not an invented smoothing kernel. `episolver skin-width-bfi` reports conditional predictions over five fixed wound widths without choosing one against the measurement. A measured gap width is still required before H1 can be restated and judged.
 - The discriminating measurement should resolve about 50–100 µm.
+
+The completed width-conditioned study now gives 24.90 mV/mm at a 40 µm top width and saturates near 60 mV/mm at 240–800 µm for the signed field 0–100 µm beyond the edge (magnitudes quoted here). The dose-derived full block still reduces that field by 96.94–97.14% at every width. **A wider gap alone explains neither 177 mV/mm nor the measured 64% reduction.** These remain conditional results, not a selected-width H1 verdict; see `docs/plan.md` and `runs/skin-width-bfi/result.json`.
 
 ## Recommended experiments, in order
 
@@ -48,6 +50,6 @@ Two consequences:
 
 - The battery is calibrated, the mouse anatomy is partly assumed, and the model's space constant (107 µm) is about a third of the 0.3–0.4 mm measured in guinea pig. So field magnitudes and distances are uncertain by factors, not percent. The signs and the ordering of the predictions are what this memo relies on.
 - The predictions are for 2 s after the cut. The experiments measured minutes to hours after wounding; slower responses (channel regulation, Ca²⁺ waves, migration) are not in the model.
-- The cut is a 40 µm V-shaped incision, not the experiments' wounds.
+- The experiments' gap width was not reported. The study covers 40–800 µm V-shaped incisions conditionally, but cannot select the experimental condition.
 
 Frozen predictions and configuration hashes: `packages/epithelium-solver/runs/skin-rivals/result.json`, `runs/skin-rivals-b2/result.json`.

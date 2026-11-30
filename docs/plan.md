@@ -325,6 +325,18 @@ The mouse block is only 80 µm wide in y. The incision and anatomy are statistic
 
 **No-selection rule:** report every width without ranking it by the measured 64% reduction, 177 mV/mm field or another held-out value. This is a conditional sensitivity study, not a replacement H1 verdict. A measured experimental gap width must select the conditional prediction; only then can a preregistered instrument-based held-out check be judged. Original H1/R1 records remain unchanged. Command: `episolver skin-width-bfi`; record: `runs/skin-width-bfi/result.json`.
 
+**Results (2026-11-30), all conditional and unranked:**
+
+| Top width | Signed BFI field 0–100 µm beyond edge, no drug → amiloride | Reduction |
+| --- | --- | --- |
+| 40 µm | −24.90 → −0.76 mV/mm | 96.94% |
+| 120 µm | −52.16 → −1.55 mV/mm | 97.04% |
+| 240 µm | −58.32 → −1.72 mV/mm | 97.05% |
+| 400 µm | −58.45 → −1.72 mV/mm | 97.05% |
+| 800 µm | −59.51 → −1.70 mV/mm | 97.14% |
+
+All ten scans have 21 finite analysis positions, KCL residual below 1e-9 and charge error below 1e-6; the unblocked intact battery is 21.280008 mV at every width. Widening the cut increases and then saturates the near-edge BFI field around 60 mV/mm, but does not bring it to 177 mV/mm and does not move the full-block reduction toward 64%. **Wound width alone does not repair either mismatch in this model.** This is not a new H1 failure verdict: the experimental width is unknown, the transverse surface is assumed uniform and the timing/observable caveats remain. Full scans, far bands, diagnostics and frozen hashes are in `runs/skin-width-bfi/result.json`.
+
 ### Nanoscope (2026-10-08)
 
 A molecular-scale view of one membrane face, specified in `docs/nanoscope.md`:

@@ -52,13 +52,13 @@ None of this has been tested against a new measurement; everything is machine-ch
 - **BETSE's 2D tissue cannot carry the measurable wound field.** It has no apical–basolateral polarity, so it has no battery to short-circuit; that is why the other two solvers exist.
 - **The skin's battery is an assumption that can be tuned, not a prediction.** Its sodium channel density and barrier resistance were set to put it inside the measured 10–60 mV.
 - **The first held-out prediction failed.** Topical amiloride reduced the mouse wound field by 64 ± 7%; the model predicted 97%.
-  - Of the explanations, **limited drug penetration** fits. It predicts that the field moves outward rather than vanishing: −65% near the wound, +165% at 200–400 µm.
+  - Of the explanations, **limited drug penetration** fits. At point resolution it predicts that the field moves outward rather than vanishing: −65% near the wound, +165% at 200–400 µm.
   - **Wound-edge Cl⁻ currents** do not fit, because they depend on the sodium channels amiloride blocks.
   - **Apical Cl⁻ secretion** is ruled out by the sources.
-- **The comparison itself needs an instrument model.** The field imager averages over a 320 µm probe, wider than the structure the model predicts. That is the next step, and the reason the project's own observables principle now applies to it ([`docs/discriminating-experiment.md`](docs/discriminating-experiment.md)).
+- **Probe width and wound width do not rescue the full-block prediction.** The 320 × 700 µm Kelvin-probe forward model is implemented. Across preregistered wound widths of 40–800 µm, the near-edge predicted field rises from 25 to about 60 mV/mm but amiloride still reduces it by 96.94–97.14%. No width was selected against the measurement, and this is a conditional sensitivity finding, not a new H1 verdict ([`docs/discriminating-experiment.md`](docs/discriminating-experiment.md)).
 - **The model's field falls off over about 0.1 mm**, a third of what was measured in guinea pig. The space beneath the stratum corneum conducts too little relative to the barrier.
 
-**Status, 2026-10-08:** three solvers and a viewer built and audited, one held-out prediction made and failed, one discriminating experiment proposed. Seven pre-registered checks have failed (E6, E8, K3, K5, L2, H1, R1), each with its cause recorded in [`docs/plan.md`](docs/plan.md). No experimental partner has been contacted, nothing is published, and nothing here is yet a scientific result.
+**Status, 2026-11-30:** three solvers and a viewer built and audited, one held-out prediction made and failed, a Kelvin-probe forward model and width-conditioned study completed, one discriminating experiment proposed. Seven original pre-registered checks have failed (E6, E8, K3, K5, L2, H1, R1), each with its cause recorded in [`docs/plan.md`](docs/plan.md). No experimental partner has been contacted, nothing is published, and nothing here is yet a scientific result.
 
 ## The position
 
