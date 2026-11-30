@@ -36,6 +36,9 @@ def test_skin_run_conserves_charge_and_exports(tmp_path: Path) -> None:
     inert = np.asarray(bundle.array("cell_inert"))
     assert inert.any() and np.isnan(vmem[:, inert]).all()  # corneocytes
     assert np.isnan(vmem[-1][bundle.removed()]).all()
+    assert bundle.constants["wound_top_width_um"] == TINY.skin.wound.top_width_um
+    assert bundle.constants["wound_bottom_width_um"] == TINY.skin.wound.bottom_width_um
+    assert bundle.constants["wound_depth_into_dermis_um"] == TINY.skin.wound.depth_into_dermis_um
 
 
 def test_uncoupled_passive_faces_settle_at_ghk() -> None:

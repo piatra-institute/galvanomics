@@ -86,7 +86,9 @@ A bundle is a directory:
 1. 2026-10-07: the bundle package and its synthetic fixture; the add-on against it, tested headless; the BETSE adapter; the real bundle in Blender; the BETSE audit.
 2. 2026-10-08: the prism epithelium and its audit; the skin anatomy, physics and audit; the wide block; the held-out prediction; the chloride physics and the rival analyses; the nanoscope and its molecule meshes.
 
-Next, in `docs/plan.md` order: an instrument model for the field imager and the wound width as a parameter, then the held-out test restated in instrument terms; inference (Phase 3) and electrotaxis (Phase 4) stay gated.
+`episolver.instrument` now implements the documented 1D subsurface-potential boxcar surrogate and adds it to future H1/R1 records as reported, unjudged output. It averages potential in physical x coordinates before differentiation and handles graded grids and wound-centre symmetry. It does not model the 700 µm transverse footprint or 150 µm standoff.
+
+Next, in `docs/plan.md` order: extend that surrogate to the full field-imager footprint and standoff, sweep the existing wound-width parameters, then preregister and restate the held-out test in instrument terms; inference (Phase 3) and electrotaxis (Phase 4) stay gated.
 
 ## Compute
 
