@@ -315,6 +315,16 @@ Consequences:
 2. **Rival A's spatial signature is finer than the imager's probe.** It is detectable as stated only with a point-like probe (a vibrating probe, tens of µm), or as a forward-modelled imager scan.
 3. **Next, before any further comparison with these measurements:** an instrument model (probe footprint, standoff, scan spacing) and the wound width as a parameter, with H1 restated in instrument terms and pre-registered again.
 
+### Width-conditioned BFI study: fixed before its first run (2026-11-30)
+
+The instrument definition comes from Nuccitelli 2008's Materials and Methods: a flat 320 × 700 µm Kelvin probe, 70 Hz, 180 µm total vibration displacement and about 150 µm closest approach. It nulls capacitative charge to infer the nearest conductive surface potential and reports effective detection at that operating point. The forward operator therefore averages outer-epidermal surface potential over the rectangular probe and then differentiates; the standoff is recorded as an acquisition condition, not turned into an unsupported electrostatic low-pass filter. Polyvinyl-film, work-function and sensitivity artifacts are not modelled.
+
+The mouse block is only 80 µm wide in y. The incision and anatomy are statistically homogeneous along y, so the primary operator extends the collapsed x profile uniformly over the 700 µm transverse footprint. This drops transverse anatomical fluctuations; a genuinely 2D surface needs a wider domain. The separable 2D rectangular operator is implemented and tested independently for that future case.
+
+**Width grid:** top widths 40, 120, 240, 400 and 800 µm, with bottom/top = 0.4 and all other configuration values unchanged. **Variants:** unblocked and the original dose-derived primary amiloride block. **Scan:** 0–400 µm beyond the surface wound edge in 20 µm analysis steps (not a claimed 2008 acquisition spacing). **Primary reported statistic:** signed BFI field 0–100 µm beyond the edge, with 200–400 µm and the full scan also reported. Every resolved configuration is hashed before simulation.
+
+**No-selection rule:** report every width without ranking it by the measured 64% reduction, 177 mV/mm field or another held-out value. This is a conditional sensitivity study, not a replacement H1 verdict. A measured experimental gap width must select the conditional prediction; only then can a preregistered instrument-based held-out check be judged. Original H1/R1 records remain unchanged. Command: `episolver skin-width-bfi`; record: `runs/skin-width-bfi/result.json`.
+
 ### Nanoscope (2026-10-08)
 
 A molecular-scale view of one membrane face, specified in `docs/nanoscope.md`:

@@ -23,7 +23,7 @@ import numpy as np
 import yaml
 
 from episolver.audit import Record
-from episolver.instrument import skin_boxcar_summary
+from episolver.instrument import skin_bfi_summary
 from episolver.params import TimeSpec
 from episolver.skin_amiloride import BLOCK, MEASURED, SEM, field_beneath_corneum
 from episolver.skin_audit import FULL, _simulate, battery_mv
@@ -121,7 +121,7 @@ def run_case(case: tuple[str, str]) -> tuple[str, dict]:
         last = frames[-1]
         out["field_20_100"] = field_beneath_corneum(model, last, 20.0, 100.0)
         out["field_200_400"] = field_beneath_corneum(model, last, 200.0, 400.0)
-        out["instrument_320um"] = skin_boxcar_summary(model, last, frames[0])
+        out["bfi_320x700um"] = skin_bfi_summary(model, last, frames[0])
         g = last.data.get("chan_g_clleak")
         if g is not None and cfg.physics.wound_cl_d > 0:
             k = next(i for i, ch in enumerate(model.channels) if ch[7] == "wound")
@@ -246,22 +246,22 @@ def run_rivals(runs_dir: Path = RUNS) -> Path:
     for name in ("I1_cl_blocker", "I2_amiloride_plus_cl_blocker", "I4_pge2"):
         instrument_predictions[name] = {
             r: 1
-            - res[f"{r}:{name}"]["instrument_320um"]["field_20_100"]
-            / res[f"{r}:none"]["instrument_320um"]["field_20_100"]
+            - res[f"{r}:{name}"]["bfi_320x700um"]["field_20_100"]
+            / res[f"{r}:none"]["bfi_320x700um"]["field_20_100"]
             for r in ("A", "B")
         }
     instrument_predictions["I3_amiloride_far_band"] = {
         r: 1
-        - res[f"{r}:{AMILORIDE}"]["instrument_320um"]["field_200_400"]
-        / res[f"{r}:none"]["instrument_320um"]["field_200_400"]
+        - res[f"{r}:{AMILORIDE}"]["bfi_320x700um"]["field_200_400"]
+        / res[f"{r}:none"]["bfi_320x700um"]["field_200_400"]
         for r in ("A", "B")
     }
     rec.report(
-        "R2-instrument-surrogate",
+        "R2-bfi-forward-model",
         instrument_predictions,
-        "Potential-first 320 um x-boxcar surrogate applied to the frozen rivals; reported, "
-        "not judged. Calibration and R2/R3 remain in their original point-field terms. The "
-        "700 um transverse footprint and 150 um standoff are not modelled.",
+        "Ideal 320 x 700 um Kelvin-probe surface average applied to the frozen rivals; "
+        "reported, not judged. Calibration and R2/R3 remain in their original point-field "
+        "terms. Transverse uniformity and standoff assumptions are recorded per run.",
     )
     design = {}
     for name, p in predictions.items():
@@ -514,20 +514,20 @@ def run_rivals_b2(runs_dir: Path = RUNS) -> Path:
     for name in ("I1_cl_blocker", "I2_amiloride_plus_cl_blocker", "I4_pge2"):
         instrument_predictions[name] = {
             r: 1
-            - res[f"{r}:{name}"]["instrument_320um"]["field_20_100"]
-            / res[f"{r}:none"]["instrument_320um"]["field_20_100"]
+            - res[f"{r}:{name}"]["bfi_320x700um"]["field_20_100"]
+            / res[f"{r}:none"]["bfi_320x700um"]["field_20_100"]
             for r in names
         }
     instrument_predictions["I3_amiloride_far_band"] = {
         r: 1
-        - res[f"{r}:{AMILORIDE}"]["instrument_320um"]["field_200_400"]
-        / res[f"{r}:none"]["instrument_320um"]["field_200_400"]
+        - res[f"{r}:{AMILORIDE}"]["bfi_320x700um"]["field_200_400"]
+        / res[f"{r}:none"]["bfi_320x700um"]["field_200_400"]
         for r in names
     }
     rec.report(
-        "R2b-instrument-surrogate",
+        "R2b-bfi-forward-model",
         instrument_predictions,
-        "As R2-instrument-surrogate, on depolarized keratinocytes; reported, not judged",
+        "As R2-bfi-forward-model, on depolarized keratinocytes; reported, not judged",
     )
     if fits_b:
         design = {}

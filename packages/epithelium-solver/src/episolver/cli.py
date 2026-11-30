@@ -179,6 +179,17 @@ def skin_amiloride(runs_dir: Path = typer.Option(DEFAULT_RUNS)) -> None:
     typer.echo(f"wrote {run_amiloride(runs_dir)}")
 
 
+@app.command("skin-width-bfi")
+def skin_width_bfi(
+    runs_dir: Path = typer.Option(DEFAULT_RUNS),
+    workers: int = typer.Option(4, min=1, help="parallel wide-block simulations"),
+) -> None:
+    """Run the preregistered wound-width-conditioned BFI study without selecting a width."""
+    from episolver.skin_width import run_width_sweep
+
+    typer.echo(f"wrote {run_width_sweep(runs_dir, workers=workers)}")
+
+
 @app.command("skin-rivals")
 def skin_rivals(
     runs_dir: Path = typer.Option(DEFAULT_RUNS),

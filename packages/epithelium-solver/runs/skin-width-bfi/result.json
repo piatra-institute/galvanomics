@@ -1,0 +1,58 @@
+{
+  "run": "skin-width-bfi",
+  "started_utc": "2026-11-30T19:26:25+00:00",
+  "note": "Width grid, edge-referenced scan, BFI response and no-selection rule were fixed in docs/plan.md before this run. This is a conditional sensitivity study, not a new held-out verdict: the 2008 wound gap width was not reported. Original H1 is unchanged.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.3"
+  },
+  "checks": {},
+  "reported": {},
+  "widths_um": [
+    40.0,
+    120.0,
+    240.0,
+    400.0,
+    800.0
+  ],
+  "edge_scan_offsets_um": [
+    0.0,
+    20.0,
+    40.0,
+    60.0,
+    80.0,
+    100.0,
+    120.0,
+    140.0,
+    160.0,
+    180.0,
+    200.0,
+    220.0,
+    240.0,
+    260.0,
+    280.0,
+    300.0,
+    320.0,
+    340.0,
+    360.0,
+    380.0,
+    400.0
+  ],
+  "config_file_sha256": "36038bee94db7a76e5f39eb4e7151a95e1561d9f137918b979a171b3a31a86de",
+  "selection_rule": "Report every width. Do not select a width using the measured 64% reduction, 177 mV/mm field, or any other held-out measurement. A measured experimental width is required to select a conditional prediction.",
+  "frozen_config_sha256": {
+    "w40:unblocked": "e3d251a0b3fb4e1892bc2cba0c9e18fb1a429db198954ab41ca533ab4de10968",
+    "w40:primary": "e2be68e6cd07900dac0e12820631d47ac4d9d7ba5d185ee25f419c025d4d1c5d",
+    "w120:unblocked": "bbdd90e315b6b17485d605bc8218655be1161de7a644977ba05a3448e8125630",
+    "w120:primary": "92b992760c2d169573c34a05138cf985a6bcc9547948d902ab334167f3941d2c",
+    "w240:unblocked": "883e821a08f6316129c526cc6a496825448499ee0e305d95ee1afa4f19e37313",
+    "w240:primary": "117bdc537f68b767bd6d660777a1d971a8b63c49b686ef05eda0da16fffe1fc6",
+    "w400:unblocked": "4a49514a20efafbe1e0864e25a1f85c31e605f90c81efd8458926a050937861a",
+    "w400:primary": "2c7c3f20c48bb2daa559bf0a4db33a9dc66608fa2532aa32c0a27697cd075a70",
+    "w800:unblocked": "ee0d6afa97b0a5dc5801309e127587f8b9bec03fb7cd102809f636030a0d3ff0",
+    "w800:primary": "be1061e8bbc9a7bb5c20d3f1ab0a2b60c99885c25e7f1f398d5bb7aeee61a6e8"
+  },
+  "all_passed": null,
+  "finished_utc": "2026-11-30T19:26:25+00:00"
+}

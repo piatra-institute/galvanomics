@@ -22,6 +22,42 @@ if TYPE_CHECKING:
 IMAGER_PROBE_WIDTH_UM = 320.0
 IMAGER_SCAN_X_UM = np.arange(20.0, 401.0, 20.0)
 IMAGER_BANDS_UM = ((20.0, 100.0), (200.0, 400.0))
+BFI_SOURCE = "Nuccitelli et al. 2008, PMC3086402, Materials and Methods"
+BFI_MODEL = "rectangular_kelvin_probe_surface_average"
+BFI_Y_ASSUMPTION = (
+    "The simulated incision and anatomy are statistically homogeneous along y. The collapsed "
+    "x profile is extended uniformly over the 700 um transverse footprint rather than tiling "
+    "the 80 um computational domain. Transverse anatomical fluctuations are not represented."
+)
+BFI_STANDOFF_ASSUMPTION = (
+    "Ideal Kelvin-null surface-potential detection at the reported operating point. The 150 um "
+    "closest approach and 180 um vibration are acquisition metadata, not an electrostatic "
+    "low-pass correction. Nuccitelli 2008 reports effective surface-potential detection with "
+    "90 um vibration amplitude at this gap; sensitivity, film and work-function artifacts are "
+    "not modelled."
+)
+
+
+@dataclass(frozen=True)
+class BfiSpec:
+    """Flat vibrating Kelvin probe used by Nuccitelli et al. 2008."""
+
+    width_x_um: float = 320.0
+    width_y_um: float = 700.0
+    closest_approach_um: float = 150.0
+    displacement_um: float = 180.0
+    frequency_hz: float = 70.0
+
+    def __post_init__(self) -> None:
+        for name in ("width_x_um", "width_y_um", "closest_approach_um", "displacement_um"):
+            value = getattr(self, name)
+            if not np.isfinite(value) or value <= 0:
+                raise ValueError(f"{name} must be positive and finite")
+        if not np.isfinite(self.frequency_hz) or self.frequency_hz <= 0:
+            raise ValueError("frequency_hz must be positive and finite")
+
+
+BFI = BfiSpec()
 SUBSURFACE_BOXCAR_MODEL = "1d_subsurface_potential_boxcar"
 SUBSURFACE_BOXCAR_LIMITATIONS = (
     "Potential is averaged over the simulated epidermal y/z nodes beneath the corneum and "
@@ -106,6 +142,53 @@ def boxcar_potential(
 
     half = 0.5 * width_um
     return _interval_mean(xs_um, potential, scan_x_um - half, scan_x_um + half)
+
+
+def rectangular_probe_potential(
+    xs_um: np.ndarray,
+    ys_um: np.ndarray,
+    potential: np.ndarray,
+    scan_x_um: np.ndarray,
+    scan_y_um: np.ndarray,
+    spec: BfiSpec = BFI,
+    mirror_x_um: float | None = None,
+) -> np.ndarray:
+    """Area-average a surface potential over the rectangular probe at each scan position.
+
+    The sampled surface uses bilinear interpolation. Integration is separable, exact for
+    bilinear patches, and uses physical coordinates on both axes. Returned shape is
+    ``(len(scan_y_um), len(scan_x_um))``. Any footprint crossing an unmirrored boundary is an
+    error rather than a partially sampled measurement.
+    """
+    xs_um, ys_um = _axis(xs_um, "xs_um"), _axis(ys_um, "ys_um")
+    potential = np.asarray(potential, dtype=float)
+    if potential.shape != (len(ys_um), len(xs_um)) or not np.all(np.isfinite(potential)):
+        raise ValueError("potential must be finite with shape (len(ys_um), len(xs_um))")
+    scan_x_um = np.asarray(scan_x_um, dtype=float)
+    scan_y_um = np.asarray(scan_y_um, dtype=float)
+    if scan_x_um.ndim != 1 or scan_y_um.ndim != 1:
+        raise ValueError("scan coordinates must be one-dimensional")
+    if not np.all(np.isfinite(scan_x_um)) or not np.all(np.isfinite(scan_y_um)):
+        raise ValueError("scan coordinates must be finite")
+
+    along_x = np.stack(
+        [
+            boxcar_potential(xs_um, row, scan_x_um, spec.width_x_um, mirror_x_um=mirror_x_um)
+            for row in potential
+        ]
+    )
+    if not np.all(np.isfinite(along_x)):
+        raise ValueError("an x footprint crosses an unmirrored boundary")
+    result = np.stack(
+        [
+            boxcar_potential(ys_um, along_x[:, i], scan_y_um, spec.width_y_um)
+            for i in range(len(scan_x_um))
+        ],
+        axis=1,
+    )
+    if not np.all(np.isfinite(result)):
+        raise ValueError("a y footprint crosses the domain boundary")
+    return result
 
 
 @dataclass(frozen=True)
@@ -219,17 +302,67 @@ def skin_boxcar_scan(
     )
 
 
+def _summary(scan: ProbeScan, bands: dict[str, tuple[float, float]] | None = None) -> dict:
+    bands = bands or {
+        "field_20_100": (20.0, 100.0),
+        "field_200_400": (200.0, 400.0),
+    }
+    return {
+        "scan_x_um": scan.x_um,
+        "potential_mV": scan.potential_mV,
+        "field_x_mV_per_mm": scan.field_x_mV_per_mm,
+        "toward_wound_mV_per_mm": scan.toward_wound_mV_per_mm,
+    } | {name: scan.band_mean(lo, hi) for name, (lo, hi) in bands.items()}
+
+
+def bfi_scan_summary(
+    scan: ProbeScan,
+    spec: BfiSpec = BFI,
+    bands: dict[str, tuple[float, float]] | None = None,
+) -> dict:
+    """Attach the instrument definition and assumptions to a computed BFI scan."""
+    return {
+        "model": BFI_MODEL,
+        "source": BFI_SOURCE,
+        "probe_width_x_um": spec.width_x_um,
+        "probe_width_y_um": spec.width_y_um,
+        "closest_approach_um": spec.closest_approach_um,
+        "vibration_displacement_um": spec.displacement_um,
+        "vibration_frequency_hz": spec.frequency_hz,
+        "y_assumption": BFI_Y_ASSUMPTION,
+        "standoff_assumption": BFI_STANDOFF_ASSUMPTION,
+        "scan_spacing_note": "Analysis positions, not a recovered 2008 acquisition grid.",
+    } | _summary(scan, bands)
+
+
 def skin_boxcar_summary(model: SkinModel, frame: Frame, region_frame: Frame) -> dict:
-    """JSON-compatible surrogate output for the existing H1/R1 near and far bands."""
+    """JSON-compatible 1D surrogate output for the existing H1/R1 near and far bands."""
     scan = skin_boxcar_scan(model, frame, region_frame=region_frame)
     return {
         "model": SUBSURFACE_BOXCAR_MODEL,
         "limitations": SUBSURFACE_BOXCAR_LIMITATIONS,
         "probe_width_x_um": IMAGER_PROBE_WIDTH_UM,
-        "scan_x_um": scan.x_um,
-        "potential_mV": scan.potential_mV,
-        "field_x_mV_per_mm": scan.field_x_mV_per_mm,
-        "toward_wound_mV_per_mm": scan.toward_wound_mV_per_mm,
-        "field_20_100": scan.band_mean(20.0, 100.0),
-        "field_200_400": scan.band_mean(200.0, 400.0),
-    }
+    } | _summary(scan)
+
+
+def skin_bfi_summary(
+    model: SkinModel,
+    frame: Frame,
+    region_frame: Frame,
+    scan_x_um: np.ndarray = IMAGER_SCAN_X_UM,
+    spec: BfiSpec = BFI,
+) -> dict:
+    """Forward-model the rectangular BFI on the outer epidermal conductive surface.
+
+    A y-invariant surface makes the normalized 700 um transverse integral drop out. Use
+    ``rectangular_probe_potential`` directly for a genuinely two-dimensional surface and a
+    domain large enough to contain the complete footprint.
+    """
+    scan = skin_boxcar_scan(
+        model,
+        frame,
+        scan_x_um=scan_x_um,
+        width_um=spec.width_x_um,
+        region_frame=region_frame,
+    )
+    return bfi_scan_summary(scan, spec)

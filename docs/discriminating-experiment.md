@@ -33,7 +33,7 @@ Any explanation in which the drug reaches everything predicts that both bands fa
 The field imager used in 2008 reads the surface potential through a probe 320 × 700 µm wide, about 150 µm above the skin. Averaged over 320 µm, the model's predicted structure, a peak moving by 150 µm, is largely smoothed away. With the model's narrow incision, the imager would report only about 16 mV/mm near the wound, against the measured 177. The experiments' wounds must have opened far wider than the model's 40 µm cut, and their width was not reported.
 
 Two consequences:
-- The comparison behind H1 was a point field against a probe-averaged one. `episolver.instrument` now provides the 1D subsurface-potential boxcar surrogate used for this estimate and adds it to future H1/R1 records without changing their original verdicts. The full 320 × 700 µm footprint, 150 µm standoff and a sweep over the unknown wound width are still needed before H1 can be restated and judged.
+- The comparison behind H1 was a point field against a probe-averaged one. `episolver.instrument` now provides the ideal 320 × 700 µm Kelvin-probe surface average and adds it to future H1/R1 records without changing their original verdicts. The current skin calculation assumes transverse uniformity over the 700 µm footprint; the 150 µm closest approach is recorded as an acquisition condition, not an invented smoothing kernel. `episolver skin-width-bfi` reports conditional predictions over five fixed wound widths without choosing one against the measurement. A measured gap width is still required before H1 can be restated and judged.
 - The discriminating measurement should resolve about 50–100 µm.
 
 ## Recommended experiments, in order

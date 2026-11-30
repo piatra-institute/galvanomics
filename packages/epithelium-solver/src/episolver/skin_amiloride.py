@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 from episolver.audit import Record
-from episolver.instrument import skin_boxcar_summary
+from episolver.instrument import skin_bfi_summary
 from episolver.skin_audit import FULL, _mean, _simulate, battery_mv, node_volume
 from episolver.skin_physics import EPIDERMIS, Frame, SkinModel, SkinRunConfig
 
@@ -64,7 +64,7 @@ def run_variant(variant: str) -> tuple[str, dict]:
     model, frames = _simulate(config(variant))
     return variant, {
         "field_20_100_um": field_beneath_corneum(model, frames[-1]),
-        "instrument_320um": skin_boxcar_summary(model, frames[-1], frames[0]),
+        "bfi_320x700um": skin_bfi_summary(model, frames[-1], frames[0]),
         "battery_intact_mV": battery_mv(model, frames[0], far_um=300.0),
         "battery_far_after_mV": battery_mv(model, frames[-1], far_um=800.0),
         "kcl": model.diag.max_kcl_residual,
@@ -108,18 +108,18 @@ def run_amiloride(runs_dir: Path) -> Path:
         {"reductions": reductions, "runs": results},
         "block confined near the wound, and partial uniform blocks; reported, not judged",
     )
-    instrument_base = results["unblocked"]["instrument_320um"]["field_20_100"]
+    instrument_base = results["unblocked"]["bfi_320x700um"]["field_20_100"]
     instrument_reductions = {
-        k: 1.0 - v["instrument_320um"]["field_20_100"] / instrument_base
+        k: 1.0 - v["bfi_320x700um"]["field_20_100"] / instrument_base
         for k, v in results.items()
         if k != "unblocked"
     }
     rec.report(
-        "H1-instrument-surrogate",
+        "H1-bfi-forward-model",
         {"reductions": instrument_reductions},
-        "Potential-first 320 um x-boxcar surrogate, 20-100 um scan band; reported, not "
-        "judged. The original H1 comparison and verdict are unchanged. This is not the full "
-        "320 x 700 um, 150 um-standoff instrument model; see runs[].instrument_320um.",
+        "Ideal 320 x 700 um Kelvin-probe surface average, 20-100 um scan band; reported, "
+        "not judged. The original H1 comparison and verdict are unchanged. The transverse "
+        "uniformity and standoff assumptions are recorded in runs[].bfi_320x700um.",
     )
     rec.data["interpretation_fixed_in_advance"] = (
         "a predicted reduction of 90% or more at the dose-derived block means the Na-only "

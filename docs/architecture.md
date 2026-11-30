@@ -86,9 +86,9 @@ A bundle is a directory:
 1. 2026-10-07: the bundle package and its synthetic fixture; the add-on against it, tested headless; the BETSE adapter; the real bundle in Blender; the BETSE audit.
 2. 2026-10-08: the prism epithelium and its audit; the skin anatomy, physics and audit; the wide block; the held-out prediction; the chloride physics and the rival analyses; the nanoscope and its molecule meshes.
 
-`episolver.instrument` now implements the documented 1D subsurface-potential boxcar surrogate and adds it to future H1/R1 records as reported, unjudged output. It averages potential in physical x coordinates before differentiation and handles graded grids and wound-centre symmetry. It does not model the 700 µm transverse footprint or 150 µm standoff.
+`episolver.instrument` implements the field imager's 320 × 700 µm rectangular Kelvin-probe response on outer-epidermal surface potential. It averages potential in physical coordinates before differentiation, handles graded grids and wound-centre symmetry, and provides a separable 2D operator for genuinely two-dimensional surfaces. Current skin scans use an explicit y-uniformity assumption because the computational block is 80 µm wide. The 150 µm closest approach and 180 µm vibration are recorded from Nuccitelli 2008 as acquisition conditions; Kelvin nulling does not justify an invented air-gap low-pass filter. Future H1/R1 records include the forward model as reported, unjudged output.
 
-Next, in `docs/plan.md` order: extend that surrogate to the full field-imager footprint and standoff, sweep the existing wound-width parameters, then preregister and restate the held-out test in instrument terms; inference (Phase 3) and electrotaxis (Phase 4) stay gated.
+`episolver.skin_width` is the preregistered width-conditioned study: five wound widths, unblocked and amiloride, edge-referenced BFI scans, all configurations hashed before running and no width selected against the held-out measurement. A measured experimental gap width remains necessary before a new instrument-based H1 can be judged. Inference (Phase 3) and electrotaxis (Phase 4) stay gated.
 
 ## Compute
 
@@ -110,6 +110,7 @@ uv run episolver skin-sim configs/skin-forearm.yaml               # -> data/work
 uv run episolver skin-audit                                       # -> runs/skin/result.json
 uv run episolver skin-audit --wide                                # -> runs/skin-wide/result.json
 uv run episolver skin-amiloride                                   # -> runs/skin-amiloride/result.json (H1)
+uv run episolver skin-width-bfi                                   # -> runs/skin-width-bfi/ (conditional widths)
 uv run episolver skin-audit --followup                            # -> runs/skin-wide-followup/ (L6, S6, S6b)
 uv run episolver skin-rivals [--b2]                               # -> runs/skin-rivals[-b2]/ (R1-R4)
 cd packages/blender-addon && uv run --group assets python scripts/build_channel_meshes.py

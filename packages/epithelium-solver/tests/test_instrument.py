@@ -6,9 +6,12 @@ import numpy as np
 import pytest
 
 from episolver.instrument import (
+    BFI,
+    BfiSpec,
     beneath_corneum_profile,
     boxcar_potential,
     potential_first_scan,
+    rectangular_probe_potential,
     skin_boxcar_scan,
 )
 from episolver.skin_physics import CORNEUM, EPIDERMIS
@@ -51,6 +54,29 @@ def test_band_mean_integrates_linear_scan_values_on_a_nonuniform_grid() -> None:
     xs = np.array([0.0, 1.0, 3.0, 6.0])
     scan = potential_first_scan(xs, 0.01 * xs, np.array([1.0, 3.0, 5.0]), 1.0, 0.0)
     assert scan.band_mean(1.0, 5.0) == pytest.approx(10_000.0)
+
+
+def test_rectangular_probe_integrates_bilinear_surface_in_physical_coordinates() -> None:
+    xs = np.array([0.0, 100.0, 350.0, 700.0, 1000.0])
+    ys = np.array([-400.0, -100.0, 200.0, 500.0])
+    scan_x = np.array([300.0, 600.0])
+    scan_y = np.array([50.0])
+    spec = BfiSpec(width_x_um=200.0, width_y_um=300.0)
+    xx, yy = np.meshgrid(xs, ys)
+    phi = 0.1 + 0.002 * xx - 0.003 * yy
+    actual = rectangular_probe_potential(xs, ys, phi, scan_x, scan_y, spec)
+    expected = 0.1 + 0.002 * scan_x - 0.003 * scan_y[0]
+    np.testing.assert_allclose(actual[0], expected, atol=1e-12)
+    assert BFI.width_y_um == 700.0 and BFI.displacement_um == 180.0
+
+
+def test_rectangular_probe_rejects_a_partial_y_footprint() -> None:
+    xs = np.array([0.0, 100.0, 200.0])
+    ys = np.array([0.0, 80.0])
+    phi = np.zeros((2, 3))
+    spec = BfiSpec(width_x_um=100.0)
+    with pytest.raises(ValueError, match="y footprint"):
+        rectangular_probe_potential(xs, ys, phi, np.array([100.0]), np.array([40.0]), spec)
 
 
 def test_beneath_corneum_profile_uses_region_and_dual_volume_weights() -> None:
