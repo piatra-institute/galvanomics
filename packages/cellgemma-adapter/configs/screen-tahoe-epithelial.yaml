@@ -1,0 +1,55 @@
+# Matched-decoder epithelial control screen: Tahoe-100M control cell 68
+# (95_131_145-lib_1892, co-expressing CDH1, EPCAM, KRT8/18, SCNN1A, ANO1, GJA1, CLDN1,
+# KCNK1, and ATP1A1) paired with the matched decoders/tahoe ExpressionDecoder
+# (Stage 1 + Stage 2 calibrated LFCs; Tahoe holds the highest CellGemma benchmark Pearson
+# delta = 0.76 for small molecules).
+#
+# Chemical SMILES verified against PubChem (2026-12-01):
+#   Amiloride       CID 16231    C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N
+#   Benzamil        CID 108107   C1=CC=C(C=C1)CN=C(N)NC(=O)C2=C(N=C(C(=N2)Cl)N)N
+#   ProstaglandinE2 CID 5280360  CCCCCC[C@@H](/C=C/[C@H]1[C@@H](CC(=O)[C@@H]1C/C=C\CCCC(=O)O)O)O
+#   Forskolin       CID 47936    CC(=O)O[C@H]1[C@H]([C@@H]2[C@]([C@H](CCC2(C)C)O)([C@@]3([C@@]1(O[C@@](CC3=O)(C)C=C)C)O)C)O
+#   Ani9            CID 773933   COC1=C(C=CC=C1)/C=N/NC(=O)COC2=C(C=C(C=C2)Cl)C
+name: screen-tahoe-epithelial
+description: Matched-decoder epithelial Tahoe control cell 68 under skin-field pharmacology (Stage 1 + Stage 2 calibrated LFCs)
+decoder: tahoe
+allow_uncalibrated_decoder: false
+replicates: 3
+base_seed: 20261201
+temperature: 0.7
+max_new_tokens: 1024
+baselines:
+  - kind: hf_control
+    dataset: tahoe
+    cell_idx: 68
+perturbations:
+  - kind: drug
+    name: Amiloride
+    smiles: "C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N"
+    concentration: "1 mM"
+    label: drug-amiloride-1mM
+  - kind: drug
+    name: Amiloride
+    smiles: "C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N"
+    concentration: "10 uM"
+    label: drug-amiloride-10uM
+  - kind: drug
+    name: Benzamil
+    smiles: "C1=CC=C(C=C1)CN=C(N)NC(=O)C2=C(N=C(C(=N2)Cl)N)N"
+    concentration: "10 uM"
+    label: drug-benzamil-10uM
+  - kind: drug
+    name: Prostaglandin E2
+    smiles: 'CCCCCC[C@@H](/C=C/[C@H]1[C@@H](CC(=O)[C@@H]1C/C=C\CCCC(=O)O)O)O'
+    concentration: "10 uM"
+    label: drug-pge2-10uM
+  - kind: drug
+    name: Forskolin
+    smiles: "CC(=O)O[C@H]1[C@H]([C@@H]2[C@]([C@H](CCC2(C)C)O)([C@@]3([C@@]1(O[C@@](CC3=O)(C)C=C)C)O)C)O"
+    concentration: "10 uM"
+    label: drug-forskolin-10uM
+  - kind: drug
+    name: Ani9
+    smiles: "COC1=C(C=CC=C1)/C=N/NC(=O)COC2=C(C=C(C=C2)Cl)C"
+    concentration: "10 uM"
+    label: drug-ani9-10uM

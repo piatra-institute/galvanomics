@@ -381,6 +381,23 @@ A constrained cell-migration response to the simulated extracellular field, agai
 | Bioelectric pattern memory (bistability, state switching) | a validated tissue model; compared against published planarian work before any new design |
 | Dental extension | validated tissue electrophysiology and experimentally supported dental signalling; CBCT gives anatomy, not cell-resolution geometry or V_mem |
 
+## Optional upstream track: transcriptional perturbation priors (CellGemma)
+
+Added 2026-12-01 (`docs/cellgemma.md`, `packages/cellgemma-adapter`). Strictly upstream of `episolver`: generates hours-scale transcriptional perturbation hypotheses (cytokines, topical drugs, CRISPR channel/junction knockdowns) without modifying Phase 1–2 acute electrophysiology verdicts (`H1`, `R1`–`R4`).
+
+Pre-registered Phase 0 checks (`G1`–`G6`), fixed 2026-12-01 before running `google/cellgemma-e4b`:
+
+| Id | Check | Tolerance |
+| --- | --- | --- |
+| G1 | Prompt & parser fidelity (verbatim preamble, single `<bos>`, exact `+GENE`/`-GENE` rank order) | exact |
+| G2 | Curated bioelectric panel coverage in `tokenizer.json`, `kg_sentences.json`, and pretrained decoders | $\ge 90\%$ single-gene tokens and $\ge 90\%$ in `tahoe` and `parse` |
+| G3 | `ExpressionDecoder` invariants: zero residual == baseline; finite and non-negative reconstruction on synthetic & pretrained (`rpe1`, `tahoe`) decoders | exact non-negativity ($\ge -10^{-6}$) |
+| G4 | Seed determinism (greedy `temperature=0.0` exact repeat) & stochastic (`temperature=0.7`) top-50 Jaccard stability | exact greedy match; stochastic stability reported |
+| G5 | Top-1,000 `Source:` visibility / dropout of bioelectric panel in HPA basal & suprabasal keratinocytes and `rpe1`/`tahoe` controls | reported, not gated |
+| G6 | Positive-control biological sanity check (`IFNG` canonical ISGs + `SCNN1A` knockdown bioelectric readout) | reported |
+
+**Results (2026-12-01, Apple M4 Max MPS `bfloat16`, rev `6212145e`):** Record `packages/cellgemma-adapter/runs/phase0/result.json`. **G1–G4 pass** (100% single-token & KG coverage across all 47 curated genes; exact greedy repeat on MPS; stochastic top-50 Jaccard `0.499`). **G5** shows only `10/47` (basal) and `12/47` (suprabasal) panel genes enter CellGemma's top-1,000 `Source:` input (`ATP1A1`, `GJA1`, `CLDN1` enter; low-copy channels `SCNN1A`, `ANO1`, `TRPV3`, `KCNK1` sit below rank 1,000). Live pilot screens (`runs/screen-tahoe-epithelial/`, `runs/screen-keratinocyte-pilot/`) and the `episolver` bridge show matched-decoder drug LFCs move the forearm battery by `< 1.1 mV` and wound field by `< 0.5%`, while OOD HPA keratinocytes exhibit lower replicate stability (Jaccard `0.11–0.34`) and PBMC bleed-through on cytokines (`docs/cellgemma.md`).
+
 ## Open items
 
 - Licences: the Blender extension must be GPL-3.0-or-later; the bundle and adapter packages are undecided. BETSE ships BSD 2-clause text with an MIT classifier.

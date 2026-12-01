@@ -1,0 +1,2537 @@
+{
+  "run": "phase0",
+  "started_utc": "2026-12-01T20:12:51+00:00",
+  "note": "Pre-registered Phase 0 checks (G1-G6) fixed in docs/cellgemma.md before running google/cellgemma-e4b. Machine-checked, not human-confirmed.",
+  "environment": {
+    "cellgemma_adapter": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.5",
+    "torch": "2.15.0",
+    "transformers": "5.25.0"
+  },
+  "checks": {
+    "G1": {
+      "passed": true,
+      "value": {
+        "sections_ok": true,
+        "parser_ok": true,
+        "bos_check": {
+          "checked_with_hf_tokenizer": true,
+          "bos_token_id": 2,
+          "bos_count": 1,
+          "starts_with_bos": true,
+          "n_tokens": 142
+        }
+      },
+      "tolerance": "exact prompt section order, single <bos>, exact +GENE/-GENE rank preservation",
+      "detail": "Prompt template and output parser fidelity against google/cellgemma-e4b specification"
+    },
+    "G2": {
+      "passed": true,
+      "value": {
+        "panel_size": 47,
+        "core_transport_size": 37,
+        "single_token_count": 47,
+        "single_token_fraction": 1.0,
+        "non_single_token_genes": {},
+        "kg_sentences_count": 47,
+        "kg_sentences_missing": [],
+        "decoders": {
+          "tahoe": {
+            "total_decoder_genes": 19720,
+            "panel_present": 47,
+            "panel_fraction": 1.0,
+            "missing": []
+          },
+          "rpe1": {
+            "total_decoder_genes": 18238,
+            "panel_present": 43,
+            "panel_fraction": 0.9148936170212766,
+            "missing": [
+              "KCNQ2",
+              "CACNA1C",
+              "OCLN",
+              "TJP1"
+            ]
+          },
+          "parse": {
+            "total_decoder_genes": 18330,
+            "panel_present": 45,
+            "panel_fraction": 0.9574468085106383,
+            "missing": [
+              "KRT14",
+              "IVL"
+            ]
+          },
+          "l1000": {
+            "total_decoder_genes": 11923,
+            "panel_present": 40,
+            "panel_fraction": 0.851063829787234,
+            "missing": [
+              "TRPV3",
+              "KCNK4",
+              "ANO6",
+              "LRRC8A",
+              "GJB2",
+              "GJB6",
+              "OCLN"
+            ]
+          }
+        }
+      },
+      "tolerance": ">= 90% single-gene tokens and >= 90% coverage in tahoe and parse decoders",
+      "detail": "Bioelectric panel coverage in tokenizer.json, kg_sentences.json, and pretrained decoders"
+    },
+    "G3": {
+      "passed": true,
+      "value": {
+        "synthetic_zero_identity": true,
+        "synthetic_nonnegative": true,
+        "pretrained_decoders": {
+          "tahoe": {
+            "matched_control_available": true,
+            "input_dim": 12,
+            "hidden_dims": [
+              32,
+              32,
+              32
+            ],
+            "weights_sha256": "69715e94f9bb6b8f730ead78c64cd1236086784f7f8572ce6aa0fa6e0f6754a0",
+            "missing_mean_deltas": 0,
+            "min_predicted_expr": 0.0,
+            "max_abs_residual": 0.08234211802482605,
+            "passed": true
+          },
+          "k562": {
+            "matched_control_available": true,
+            "input_dim": 12,
+            "hidden_dims": [
+              32,
+              32,
+              32
+            ],
+            "weights_sha256": "1e1b1eb065444018a47fad38250bac63d53dce702c07e5893fd8bd10d2791b67",
+            "missing_mean_deltas": 0,
+            "min_predicted_expr": 0.0,
+            "max_abs_residual": 0.13063092529773712,
+            "passed": true
+          },
+          "rpe1": {
+            "matched_control_available": false,
+            "input_dim": 12,
+            "hidden_dims": [
+              32,
+              32,
+              32
+            ],
+            "weights_sha256": "6c04c412989662fe90b385107e3dc8e949a7f21e42d9c7f8be5abb7d51686061",
+            "min_predicted_expr_synth": 0.0020561255514621735,
+            "passed": true
+          },
+          "parse": {
+            "matched_control_available": false,
+            "input_dim": 12,
+            "hidden_dims": [
+              32,
+              32,
+              32
+            ],
+            "weights_sha256": "21a9658494ba5dc48093015bfd5d9c074d3f593dc20f2e4d4559370f8a27b038",
+            "min_predicted_expr_synth": 0.0,
+            "passed": true
+          }
+        }
+      },
+      "tolerance": "zero residual == baseline; all reconstructed expressions finite and >= 0",
+      "detail": "Stage 2 ExpressionDecoder mathematical invariants and pretrained weight verification"
+    },
+    "G4": {
+      "passed": true,
+      "value": {
+        "backend": "cellgemma",
+        "device": "mps",
+        "dtype": "bfloat16",
+        "revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+        "greedy_exact_match": true,
+        "greedy_n_up": 128,
+        "greedy_n_down": 126,
+        "stochastic_replicates": 3,
+        "mean_pairwise_jaccard_top50": 0.4991181657848324,
+        "elapsed_s": 124.27973704203032
+      },
+      "tolerance": "exact match for repeated temperature=0.0 draw with same seed",
+      "detail": "Determinism (greedy) and stochastic stability (temperature=0.7, top-50 Jaccard)"
+    }
+  },
+  "reported": {
+    "G5": {
+      "value": {
+        "profiles": {
+          "hpa:basal keratinocytes": {
+            "profile": "hpa:basal keratinocytes",
+            "top_k": 1000,
+            "total_panel_genes": 47,
+            "in_source_top_k_count": 10,
+            "expressed_below_top_k_count": 34,
+            "zero_or_absent_count": 3,
+            "in_source_top_k": [
+              "ANO6",
+              "ATP1A1",
+              "ATP1B3",
+              "CLDN1",
+              "KRT5",
+              "KRT14",
+              "KRT1",
+              "KRT10",
+              "EGFR",
+              "ITGB1"
+            ],
+            "expressed_below_top_k": [
+              "SCNN1A",
+              "SCNN1B",
+              "SCNN1G",
+              "SLC9A1",
+              "ASIC1",
+              "ASIC3",
+              "SLC8A1",
+              "SCN5A",
+              "SCN9A",
+              "TRPV3",
+              "TRPV4",
+              "TRPM4",
+              "PIEZO1",
+              "KCNK1",
+              "KCNK2",
+              "KCNK3",
+              "KCNJ2",
+              "KCNC4",
+              "ANO1",
+              "CFTR",
+              "SLC12A2",
+              "CLCN2",
+              "LRRC8A",
+              "ATP1B1",
+              "GJA1",
+              "GJB2",
+              "GJB6",
+              "CLDN4",
+              "OCLN",
+              "TJP1",
+              "IVL",
+              "FLG",
+              "MMP9",
+              "PTGS2"
+            ],
+            "zero_or_absent": [
+              "KCNK4",
+              "KCNQ2",
+              "CACNA1C"
+            ],
+            "per_gene": {
+              "SCNN1A": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 2.912350654602051,
+                "rank": 7177,
+                "in_source_top_k": false
+              },
+              "SCNN1B": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 2.923161506652832,
+                "rank": 7146,
+                "in_source_top_k": false
+              },
+              "SCNN1G": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 2.3025851249694824,
+                "rank": 8889,
+                "in_source_top_k": false
+              },
+              "SLC9A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "protein_only",
+                "expression": 4.269697666168213,
+                "rank": 2998,
+                "in_source_top_k": false
+              },
+              "ASIC1": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.3364722430706024,
+                "rank": 13991,
+                "in_source_top_k": false
+              },
+              "ASIC3": {
+                "category": "na_channel",
+                "evidence": "protein_only",
+                "expression": 0.4700036346912384,
+                "rank": 13433,
+                "in_source_top_k": false
+              },
+              "SLC8A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "mrna_only",
+                "expression": 2.041220188140869,
+                "rank": 9537,
+                "in_source_top_k": false
+              },
+              "SCN5A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.3364722430706024,
+                "rank": 14189,
+                "in_source_top_k": false
+              },
+              "SCN9A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 1.4109869003295898,
+                "rank": 10993,
+                "in_source_top_k": false
+              },
+              "TRPV3": {
+                "category": "nonselective_cation",
+                "evidence": "verified_current",
+                "expression": 3.1090610027313232,
+                "rank": 6564,
+                "in_source_top_k": false
+              },
+              "TRPV4": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 2.8273136615753174,
+                "rank": 7442,
+                "in_source_top_k": false
+              },
+              "TRPM4": {
+                "category": "nonselective_cation",
+                "evidence": "mrna_only",
+                "expression": 3.206803321838379,
+                "rank": 6220,
+                "in_source_top_k": false
+              },
+              "PIEZO1": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 3.36037540435791,
+                "rank": 5763,
+                "in_source_top_k": false
+              },
+              "KCNK1": {
+                "category": "k_channel",
+                "evidence": "verified_current",
+                "expression": 5.039546489715576,
+                "rank": 1303,
+                "in_source_top_k": false
+              },
+              "KCNK2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.6931471824645996,
+                "rank": 12783,
+                "in_source_top_k": false
+              },
+              "KCNK3": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.09531018137931824,
+                "rank": 15473,
+                "in_source_top_k": false
+              },
+              "KCNK4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNJ2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 2.451005220413208,
+                "rank": 8521,
+                "in_source_top_k": false
+              },
+              "KCNQ2": {
+                "category": "k_channel",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNC4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 2.397895336151123,
+                "rank": 8653,
+                "in_source_top_k": false
+              },
+              "ANO1": {
+                "category": "cl_channel",
+                "evidence": "verified_current",
+                "expression": 3.0955777168273926,
+                "rank": 6607,
+                "in_source_top_k": false
+              },
+              "ANO6": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 5.315666198730469,
+                "rank": 935,
+                "in_source_top_k": true
+              },
+              "CFTR": {
+                "category": "cl_channel",
+                "evidence": "absent_human_epidermis",
+                "expression": 1.6094379425048828,
+                "rank": 10523,
+                "in_source_top_k": false
+              },
+              "SLC12A2": {
+                "category": "cotransporter_exchanger",
+                "evidence": "absent_human_epidermis",
+                "expression": 3.9721767902374268,
+                "rank": 3852,
+                "in_source_top_k": false
+              },
+              "CLCN2": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 1.2237755060195923,
+                "rank": 11383,
+                "in_source_top_k": false
+              },
+              "LRRC8A": {
+                "category": "cl_channel",
+                "evidence": "protein_only",
+                "expression": 4.917057037353516,
+                "rank": 1517,
+                "in_source_top_k": false
+              },
+              "ATP1A1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 5.992214202880859,
+                "rank": 407,
+                "in_source_top_k": true
+              },
+              "ATP1B1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 4.45667028427124,
+                "rank": 2499,
+                "in_source_top_k": false
+              },
+              "ATP1B3": {
+                "category": "pump",
+                "evidence": "protein_only",
+                "expression": 6.815749645233154,
+                "rank": 177,
+                "in_source_top_k": true
+              },
+              "CACNA1C": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "GJA1": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 5.241217613220215,
+                "rank": 1039,
+                "in_source_top_k": false
+              },
+              "GJB2": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 5.00595760345459,
+                "rank": 1358,
+                "in_source_top_k": false
+              },
+              "GJB6": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 4.028916835784912,
+                "rank": 3681,
+                "in_source_top_k": false
+              },
+              "CLDN1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 6.0851826667785645,
+                "rank": 358,
+                "in_source_top_k": true
+              },
+              "CLDN4": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 4.135166645050049,
+                "rank": 3384,
+                "in_source_top_k": false
+              },
+              "OCLN": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.7419373393058777,
+                "rank": 12657,
+                "in_source_top_k": false
+              },
+              "TJP1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 3.3707382678985596,
+                "rank": 5726,
+                "in_source_top_k": false
+              },
+              "KRT5": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 8.985107421875,
+                "rank": 17,
+                "in_source_top_k": true
+              },
+              "KRT14": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 10.429723739624023,
+                "rank": 1,
+                "in_source_top_k": true
+              },
+              "KRT1": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 6.48280143737793,
+                "rank": 227,
+                "in_source_top_k": true
+              },
+              "KRT10": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 6.898714542388916,
+                "rank": 169,
+                "in_source_top_k": true
+              },
+              "IVL": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 2.8273136615753174,
+                "rank": 7437,
+                "in_source_top_k": false
+              },
+              "FLG": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 1.5475624799728394,
+                "rank": 10655,
+                "in_source_top_k": false
+              },
+              "EGFR": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 6.436470985412598,
+                "rank": 235,
+                "in_source_top_k": true
+              },
+              "ITGB1": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 6.16036319732666,
+                "rank": 328,
+                "in_source_top_k": true
+              },
+              "MMP9": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.2623642683029175,
+                "rank": 14501,
+                "in_source_top_k": false
+              },
+              "PTGS2": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 4.5293684005737305,
+                "rank": 2324,
+                "in_source_top_k": false
+              }
+            }
+          },
+          "hpa:suprabasal keratinocytes": {
+            "profile": "hpa:suprabasal keratinocytes",
+            "top_k": 1000,
+            "total_panel_genes": 47,
+            "in_source_top_k_count": 12,
+            "expressed_below_top_k_count": 32,
+            "zero_or_absent_count": 3,
+            "in_source_top_k": [
+              "ATP1A1",
+              "ATP1B3",
+              "GJA1",
+              "GJB2",
+              "CLDN1",
+              "CLDN4",
+              "KRT5",
+              "KRT14",
+              "KRT1",
+              "KRT10",
+              "IVL",
+              "EGFR"
+            ],
+            "expressed_below_top_k": [
+              "SCNN1A",
+              "SCNN1B",
+              "SCNN1G",
+              "SLC9A1",
+              "ASIC1",
+              "ASIC3",
+              "SLC8A1",
+              "SCN5A",
+              "SCN9A",
+              "TRPV3",
+              "TRPV4",
+              "TRPM4",
+              "PIEZO1",
+              "KCNK1",
+              "KCNK2",
+              "KCNK3",
+              "KCNJ2",
+              "KCNC4",
+              "ANO1",
+              "ANO6",
+              "CFTR",
+              "SLC12A2",
+              "CLCN2",
+              "LRRC8A",
+              "ATP1B1",
+              "GJB6",
+              "OCLN",
+              "TJP1",
+              "FLG",
+              "ITGB1",
+              "MMP9",
+              "PTGS2"
+            ],
+            "zero_or_absent": [
+              "KCNK4",
+              "KCNQ2",
+              "CACNA1C"
+            ],
+            "per_gene": {
+              "SCNN1A": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 4.204692840576172,
+                "rank": 3185,
+                "in_source_top_k": false
+              },
+              "SCNN1B": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 3.9926810264587402,
+                "rank": 3770,
+                "in_source_top_k": false
+              },
+              "SCNN1G": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 2.890371799468994,
+                "rank": 7062,
+                "in_source_top_k": false
+              },
+              "SLC9A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "protein_only",
+                "expression": 4.044804096221924,
+                "rank": 3625,
+                "in_source_top_k": false
+              },
+              "ASIC1": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.09531018137931824,
+                "rank": 15053,
+                "in_source_top_k": false
+              },
+              "ASIC3": {
+                "category": "na_channel",
+                "evidence": "protein_only",
+                "expression": 0.3364722430706024,
+                "rank": 13773,
+                "in_source_top_k": false
+              },
+              "SLC8A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "mrna_only",
+                "expression": 2.2407095432281494,
+                "rank": 8754,
+                "in_source_top_k": false
+              },
+              "SCN5A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.18232156336307526,
+                "rank": 14910,
+                "in_source_top_k": false
+              },
+              "SCN9A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 1.0296194553375244,
+                "rank": 11625,
+                "in_source_top_k": false
+              },
+              "TRPV3": {
+                "category": "nonselective_cation",
+                "evidence": "verified_current",
+                "expression": 3.0007197856903076,
+                "rank": 6731,
+                "in_source_top_k": false
+              },
+              "TRPV4": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 2.549445152282715,
+                "rank": 7971,
+                "in_source_top_k": false
+              },
+              "TRPM4": {
+                "category": "nonselective_cation",
+                "evidence": "mrna_only",
+                "expression": 2.970414400100708,
+                "rank": 6832,
+                "in_source_top_k": false
+              },
+              "PIEZO1": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 3.613616943359375,
+                "rank": 4931,
+                "in_source_top_k": false
+              },
+              "KCNK1": {
+                "category": "k_channel",
+                "evidence": "verified_current",
+                "expression": 4.825911045074463,
+                "rank": 1750,
+                "in_source_top_k": false
+              },
+              "KCNK2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.18232156336307526,
+                "rank": 14787,
+                "in_source_top_k": false
+              },
+              "KCNK3": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.18232156336307526,
+                "rank": 14788,
+                "in_source_top_k": false
+              },
+              "KCNK4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNJ2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 1.2527629137039185,
+                "rank": 11022,
+                "in_source_top_k": false
+              },
+              "KCNQ2": {
+                "category": "k_channel",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNC4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 2.079441547393799,
+                "rank": 9124,
+                "in_source_top_k": false
+              },
+              "ANO1": {
+                "category": "cl_channel",
+                "evidence": "verified_current",
+                "expression": 3.8501474857330322,
+                "rank": 4190,
+                "in_source_top_k": false
+              },
+              "ANO6": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 4.795790672302246,
+                "rank": 1809,
+                "in_source_top_k": false
+              },
+              "CFTR": {
+                "category": "cl_channel",
+                "evidence": "absent_human_epidermis",
+                "expression": 1.7578579187393188,
+                "rank": 9840,
+                "in_source_top_k": false
+              },
+              "SLC12A2": {
+                "category": "cotransporter_exchanger",
+                "evidence": "absent_human_epidermis",
+                "expression": 3.6635615825653076,
+                "rank": 4789,
+                "in_source_top_k": false
+              },
+              "CLCN2": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 0.9932518005371094,
+                "rank": 11658,
+                "in_source_top_k": false
+              },
+              "LRRC8A": {
+                "category": "cl_channel",
+                "evidence": "protein_only",
+                "expression": 5.109575271606445,
+                "rank": 1272,
+                "in_source_top_k": false
+              },
+              "ATP1A1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 5.518657207489014,
+                "rank": 784,
+                "in_source_top_k": true
+              },
+              "ATP1B1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 4.7176055908203125,
+                "rank": 1954,
+                "in_source_top_k": false
+              },
+              "ATP1B3": {
+                "category": "pump",
+                "evidence": "protein_only",
+                "expression": 6.349139213562012,
+                "rank": 309,
+                "in_source_top_k": true
+              },
+              "CACNA1C": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "GJA1": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 5.690359592437744,
+                "rank": 613,
+                "in_source_top_k": true
+              },
+              "GJB2": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 5.909711837768555,
+                "rank": 485,
+                "in_source_top_k": true
+              },
+              "GJB6": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 5.110782146453857,
+                "rank": 1269,
+                "in_source_top_k": false
+              },
+              "CLDN1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 6.7711334228515625,
+                "rank": 215,
+                "in_source_top_k": true
+              },
+              "CLDN4": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 6.243778228759766,
+                "rank": 340,
+                "in_source_top_k": true
+              },
+              "OCLN": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 1.5475624799728394,
+                "rank": 10293,
+                "in_source_top_k": false
+              },
+              "TJP1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 4.177459239959717,
+                "rank": 3259,
+                "in_source_top_k": false
+              },
+              "KRT5": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 8.12246036529541,
+                "rank": 94,
+                "in_source_top_k": true
+              },
+              "KRT14": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 9.327322959899902,
+                "rank": 10,
+                "in_source_top_k": true
+              },
+              "KRT1": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 8.768060684204102,
+                "rank": 41,
+                "in_source_top_k": true
+              },
+              "KRT10": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 8.98028564453125,
+                "rank": 28,
+                "in_source_top_k": true
+              },
+              "IVL": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 6.038825035095215,
+                "rank": 430,
+                "in_source_top_k": true
+              },
+              "FLG": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 2.928523540496826,
+                "rank": 6948,
+                "in_source_top_k": false
+              },
+              "EGFR": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 6.47373628616333,
+                "rank": 275,
+                "in_source_top_k": true
+              },
+              "ITGB1": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 4.7899885177612305,
+                "rank": 1816,
+                "in_source_top_k": false
+              },
+              "MMP9": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 1.3862943649291992,
+                "rank": 10682,
+                "in_source_top_k": false
+              },
+              "PTGS2": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 2.580216884613037,
+                "rank": 7885,
+                "in_source_top_k": false
+              }
+            }
+          },
+          "hf:tahoe[68]": {
+            "profile": "hf:tahoe[68]",
+            "top_k": 1000,
+            "total_panel_genes": 47,
+            "in_source_top_k_count": 6,
+            "expressed_below_top_k_count": 15,
+            "zero_or_absent_count": 26,
+            "in_source_top_k": [
+              "ANO6",
+              "ATP1B1",
+              "TJP1",
+              "EGFR",
+              "ITGB1",
+              "PTGS2"
+            ],
+            "expressed_below_top_k": [
+              "SCNN1A",
+              "SLC8A1",
+              "SCN9A",
+              "TRPM4",
+              "PIEZO1",
+              "KCNK1",
+              "KCNK3",
+              "ANO1",
+              "SLC12A2",
+              "LRRC8A",
+              "ATP1A1",
+              "ATP1B3",
+              "GJA1",
+              "CLDN1",
+              "KRT10"
+            ],
+            "zero_or_absent": [
+              "SCNN1B",
+              "SCNN1G",
+              "SLC9A1",
+              "ASIC1",
+              "ASIC3",
+              "SCN5A",
+              "TRPV3",
+              "TRPV4",
+              "KCNK2",
+              "KCNK4",
+              "KCNJ2",
+              "KCNQ2",
+              "KCNC4",
+              "CFTR",
+              "CLCN2",
+              "CACNA1C",
+              "GJB2",
+              "GJB6",
+              "CLDN4",
+              "OCLN",
+              "KRT5",
+              "KRT14",
+              "KRT1",
+              "IVL",
+              "FLG",
+              "MMP9"
+            ],
+            "per_gene": {
+              "SCNN1A": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.054235998541116714,
+                "rank": 5066,
+                "in_source_top_k": false
+              },
+              "SCNN1B": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCNN1G": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC9A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ASIC1": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ASIC3": {
+                "category": "na_channel",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC8A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "mrna_only",
+                "expression": 0.054235998541116714,
+                "rank": 5945,
+                "in_source_top_k": false
+              },
+              "SCN5A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCN9A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.15460999310016632,
+                "rank": 2550,
+                "in_source_top_k": false
+              },
+              "TRPV3": {
+                "category": "nonselective_cation",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TRPV4": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TRPM4": {
+                "category": "nonselective_cation",
+                "evidence": "mrna_only",
+                "expression": 0.08028999716043472,
+                "rank": 4181,
+                "in_source_top_k": false
+              },
+              "PIEZO1": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.027486000210046768,
+                "rank": 6571,
+                "in_source_top_k": false
+              },
+              "KCNK1": {
+                "category": "k_channel",
+                "evidence": "verified_current",
+                "expression": 0.22378599643707275,
+                "rank": 1591,
+                "in_source_top_k": false
+              },
+              "KCNK2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNK3": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.054235998541116714,
+                "rank": 5825,
+                "in_source_top_k": false
+              },
+              "KCNK4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNJ2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNQ2": {
+                "category": "k_channel",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNC4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ANO1": {
+                "category": "cl_channel",
+                "evidence": "verified_current",
+                "expression": 0.027486000210046768,
+                "rank": 7100,
+                "in_source_top_k": false
+              },
+              "ANO6": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 0.5609930157661438,
+                "rank": 303,
+                "in_source_top_k": true
+              },
+              "CFTR": {
+                "category": "cl_channel",
+                "evidence": "absent_human_epidermis",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC12A2": {
+                "category": "cotransporter_exchanger",
+                "evidence": "absent_human_epidermis",
+                "expression": 0.13044500350952148,
+                "rank": 2652,
+                "in_source_top_k": false
+              },
+              "CLCN2": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "LRRC8A": {
+                "category": "cl_channel",
+                "evidence": "protein_only",
+                "expression": 0.054235998541116714,
+                "rank": 5339,
+                "in_source_top_k": false
+              },
+              "ATP1A1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 0.15460999310016632,
+                "rank": 2498,
+                "in_source_top_k": false
+              },
+              "ATP1B1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 0.9617570042610168,
+                "rank": 69,
+                "in_source_top_k": true
+              },
+              "ATP1B3": {
+                "category": "pump",
+                "evidence": "protein_only",
+                "expression": 0.20125499367713928,
+                "rank": 1706,
+                "in_source_top_k": false
+              },
+              "CACNA1C": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "GJA1": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.20125499367713928,
+                "rank": 1836,
+                "in_source_top_k": false
+              },
+              "GJB2": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "GJB6": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "CLDN1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.2458209991455078,
+                "rank": 1445,
+                "in_source_top_k": false
+              },
+              "CLDN4": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "OCLN": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TJP1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.7619969844818115,
+                "rank": 130,
+                "in_source_top_k": true
+              },
+              "KRT5": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT14": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT1": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT10": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.027486000210046768,
+                "rank": 8319,
+                "in_source_top_k": false
+              },
+              "IVL": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "FLG": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "EGFR": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 1.3817280530929565,
+                "rank": 19,
+                "in_source_top_k": true
+              },
+              "ITGB1": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 1.2629690170288086,
+                "rank": 27,
+                "in_source_top_k": true
+              },
+              "MMP9": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "PTGS2": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.7356389760971069,
+                "rank": 140,
+                "in_source_top_k": true
+              }
+            }
+          },
+          "hf:tahoe[0]": {
+            "profile": "hf:tahoe[0]",
+            "top_k": 1000,
+            "total_panel_genes": 47,
+            "in_source_top_k_count": 4,
+            "expressed_below_top_k_count": 15,
+            "zero_or_absent_count": 28,
+            "in_source_top_k": [
+              "ANO6",
+              "ATP1B1",
+              "TJP1",
+              "ITGB1"
+            ],
+            "expressed_below_top_k": [
+              "SLC9A1",
+              "ASIC1",
+              "TRPM4",
+              "KCNK1",
+              "SLC12A2",
+              "LRRC8A",
+              "ATP1A1",
+              "ATP1B3",
+              "GJA1",
+              "GJB2",
+              "CLDN1",
+              "OCLN",
+              "KRT10",
+              "EGFR",
+              "PTGS2"
+            ],
+            "zero_or_absent": [
+              "SCNN1A",
+              "SCNN1B",
+              "SCNN1G",
+              "ASIC3",
+              "SLC8A1",
+              "SCN5A",
+              "SCN9A",
+              "TRPV3",
+              "TRPV4",
+              "PIEZO1",
+              "KCNK2",
+              "KCNK3",
+              "KCNK4",
+              "KCNJ2",
+              "KCNQ2",
+              "KCNC4",
+              "ANO1",
+              "CFTR",
+              "CLCN2",
+              "CACNA1C",
+              "GJB6",
+              "CLDN4",
+              "KRT5",
+              "KRT14",
+              "KRT1",
+              "IVL",
+              "FLG",
+              "MMP9"
+            ],
+            "per_gene": {
+              "SCNN1A": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCNN1B": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCNN1G": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC9A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "protein_only",
+                "expression": 0.0371830016374588,
+                "rank": 5682,
+                "in_source_top_k": false
+              },
+              "ASIC1": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0371830016374588,
+                "rank": 5946,
+                "in_source_top_k": false
+              },
+              "ASIC3": {
+                "category": "na_channel",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC8A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCN5A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCN9A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TRPV3": {
+                "category": "nonselective_cation",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TRPV4": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TRPM4": {
+                "category": "nonselective_cation",
+                "evidence": "mrna_only",
+                "expression": 0.07303199917078018,
+                "rank": 4633,
+                "in_source_top_k": false
+              },
+              "PIEZO1": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNK1": {
+                "category": "k_channel",
+                "evidence": "verified_current",
+                "expression": 0.2647170126438141,
+                "rank": 1452,
+                "in_source_top_k": false
+              },
+              "KCNK2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNK3": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNK4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNJ2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNQ2": {
+                "category": "k_channel",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNC4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ANO1": {
+                "category": "cl_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ANO6": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 0.563979983329773,
+                "rank": 312,
+                "in_source_top_k": true
+              },
+              "CFTR": {
+                "category": "cl_channel",
+                "evidence": "absent_human_epidermis",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC12A2": {
+                "category": "cotransporter_exchanger",
+                "evidence": "absent_human_epidermis",
+                "expression": 0.1734600067138672,
+                "rank": 2226,
+                "in_source_top_k": false
+              },
+              "CLCN2": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "LRRC8A": {
+                "category": "cl_channel",
+                "evidence": "protein_only",
+                "expression": 0.14109200239181519,
+                "rank": 2902,
+                "in_source_top_k": false
+              },
+              "ATP1A1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 0.0371830016374588,
+                "rank": 6875,
+                "in_source_top_k": false
+              },
+              "ATP1B1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 0.6466760039329529,
+                "rank": 204,
+                "in_source_top_k": true
+              },
+              "ATP1B3": {
+                "category": "pump",
+                "evidence": "protein_only",
+                "expression": 0.2352139949798584,
+                "rank": 1578,
+                "in_source_top_k": false
+              },
+              "CACNA1C": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "GJA1": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.0371830016374588,
+                "rank": 6700,
+                "in_source_top_k": false
+              },
+              "GJB2": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.0371830016374588,
+                "rank": 6952,
+                "in_source_top_k": false
+              },
+              "GJB6": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "CLDN1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.0371830016374588,
+                "rank": 6871,
+                "in_source_top_k": false
+              },
+              "CLDN4": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "OCLN": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.10764099657535553,
+                "rank": 4054,
+                "in_source_top_k": false
+              },
+              "TJP1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.6663240194320679,
+                "rank": 182,
+                "in_source_top_k": true
+              },
+              "KRT5": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT14": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT1": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT10": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.10764099657535553,
+                "rank": 4019,
+                "in_source_top_k": false
+              },
+              "IVL": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "FLG": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "EGFR": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.20481400191783905,
+                "rank": 2062,
+                "in_source_top_k": false
+              },
+              "ITGB1": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 1.3055369853973389,
+                "rank": 12,
+                "in_source_top_k": true
+              },
+              "MMP9": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "PTGS2": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.14109200239181519,
+                "rank": 2683,
+                "in_source_top_k": false
+              }
+            }
+          },
+          "hf:k562[0]": {
+            "profile": "hf:k562[0]",
+            "top_k": 1000,
+            "total_panel_genes": 47,
+            "in_source_top_k_count": 2,
+            "expressed_below_top_k_count": 7,
+            "zero_or_absent_count": 38,
+            "in_source_top_k": [
+              "ATP1B3",
+              "KRT10"
+            ],
+            "expressed_below_top_k": [
+              "SLC9A1",
+              "PIEZO1",
+              "ANO6",
+              "SLC12A2",
+              "LRRC8A",
+              "ATP1A1",
+              "ITGB1"
+            ],
+            "zero_or_absent": [
+              "SCNN1A",
+              "SCNN1B",
+              "SCNN1G",
+              "ASIC1",
+              "ASIC3",
+              "SLC8A1",
+              "SCN5A",
+              "SCN9A",
+              "TRPV3",
+              "TRPV4",
+              "TRPM4",
+              "KCNK1",
+              "KCNK2",
+              "KCNK3",
+              "KCNK4",
+              "KCNJ2",
+              "KCNQ2",
+              "KCNC4",
+              "ANO1",
+              "CFTR",
+              "CLCN2",
+              "ATP1B1",
+              "CACNA1C",
+              "GJA1",
+              "GJB2",
+              "GJB6",
+              "CLDN1",
+              "CLDN4",
+              "OCLN",
+              "TJP1",
+              "KRT5",
+              "KRT14",
+              "KRT1",
+              "IVL",
+              "FLG",
+              "EGFR",
+              "MMP9",
+              "PTGS2"
+            ],
+            "per_gene": {
+              "SCNN1A": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCNN1B": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCNN1G": {
+                "category": "na_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC9A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "protein_only",
+                "expression": 0.2456520050764084,
+                "rank": 4106,
+                "in_source_top_k": false
+              },
+              "ASIC1": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ASIC3": {
+                "category": "na_channel",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC8A1": {
+                "category": "cotransporter_exchanger",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCN5A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SCN9A": {
+                "category": "na_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TRPV3": {
+                "category": "nonselective_cation",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TRPV4": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TRPM4": {
+                "category": "nonselective_cation",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "PIEZO1": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": 0.8722429871559143,
+                "rank": 1690,
+                "in_source_top_k": false
+              },
+              "KCNK1": {
+                "category": "k_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNK2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNK3": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNK4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNJ2": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNQ2": {
+                "category": "k_channel",
+                "evidence": "protein_only",
+                "expression": null,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KCNC4": {
+                "category": "k_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ANO1": {
+                "category": "cl_channel",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ANO6": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 0.2456520050764084,
+                "rank": 5320,
+                "in_source_top_k": false
+              },
+              "CFTR": {
+                "category": "cl_channel",
+                "evidence": "absent_human_epidermis",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "SLC12A2": {
+                "category": "cotransporter_exchanger",
+                "evidence": "absent_human_epidermis",
+                "expression": 0.4427019953727722,
+                "rank": 3280,
+                "in_source_top_k": false
+              },
+              "CLCN2": {
+                "category": "cl_channel",
+                "evidence": "mrna_only",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "LRRC8A": {
+                "category": "cl_channel",
+                "evidence": "protein_only",
+                "expression": 0.6072419881820679,
+                "rank": 2553,
+                "in_source_top_k": false
+              },
+              "ATP1A1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 0.8722429871559143,
+                "rank": 1449,
+                "in_source_top_k": false
+              },
+              "ATP1B1": {
+                "category": "pump",
+                "evidence": "verified_current",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ATP1B3": {
+                "category": "pump",
+                "evidence": "protein_only",
+                "expression": 1.6965819597244263,
+                "rank": 387,
+                "in_source_top_k": true
+              },
+              "CACNA1C": {
+                "category": "nonselective_cation",
+                "evidence": "protein_only",
+                "expression": null,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "GJA1": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "GJB2": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "GJB6": {
+                "category": "gap_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "CLDN1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "CLDN4": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "OCLN": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": null,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "TJP1": {
+                "category": "tight_junction",
+                "evidence": "structural",
+                "expression": null,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT5": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT14": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT1": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "KRT10": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 1.4682090282440186,
+                "rank": 567,
+                "in_source_top_k": true
+              },
+              "IVL": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "FLG": {
+                "category": "stratum_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "EGFR": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "ITGB1": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.8722429871559143,
+                "rank": 1611,
+                "in_source_top_k": false
+              },
+              "MMP9": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              },
+              "PTGS2": {
+                "category": "migration_marker",
+                "evidence": "marker",
+                "expression": 0.0,
+                "rank": null,
+                "in_source_top_k": false
+              }
+            }
+          }
+        },
+        "errors": {}
+      },
+      "detail": "Diagnostic (not gated): visibility of curated bioelectric panel in CellGemma's top-1,000 Source: gene sentence on human HPA keratinocytes and epithelial controls"
+    },
+    "G6": {
+      "value": {
+        "baseline": "hf:tahoe[68]",
+        "backend": "cellgemma",
+        "ifng_mode": "stage2_matched",
+        "ifng_up_isgs": [],
+        "ifng_isg_hits": {},
+        "ifng_top_up": [
+          {
+            "symbol": "FTL",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 1.0,
+            "mean_lfc": 0.24759617447853088
+          },
+          {
+            "symbol": "TXNRD1",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 4.0,
+            "mean_lfc": 0.2474364936351776
+          },
+          {
+            "symbol": "HSP90AA1",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 7.5,
+            "mean_lfc": 0.26602619886398315
+          },
+          {
+            "symbol": "NQO1",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 10.0,
+            "mean_lfc": 0.17767903208732605
+          },
+          {
+            "symbol": "KRT7",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 10.5,
+            "mean_lfc": 0.16200506687164307
+          },
+          {
+            "symbol": "HNRNPA2B1",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 14.5,
+            "mean_lfc": 0.20855185389518738
+          },
+          {
+            "symbol": "TXN",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 16.5,
+            "mean_lfc": 0.1410115361213684
+          },
+          {
+            "symbol": "DSTN",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 17.0,
+            "mean_lfc": 0.15800970792770386
+          },
+          {
+            "symbol": "RPS17",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 17.0,
+            "mean_lfc": 0.19948427379131317
+          },
+          {
+            "symbol": "SET",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 18.0,
+            "mean_lfc": 0.21684777736663818
+          },
+          {
+            "symbol": "RPLP1",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 19.0,
+            "mean_lfc": 0.15265291929244995
+          },
+          {
+            "symbol": "FAT1",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 21.0,
+            "mean_lfc": 0.14318211376667023
+          },
+          {
+            "symbol": "TNFAIP2",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 21.0,
+            "mean_lfc": 0.14871928095817566
+          },
+          {
+            "symbol": "RPL26",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 22.5,
+            "mean_lfc": 0.1875154674053192
+          },
+          {
+            "symbol": "EIF4G2",
+            "up_rate": 1.0,
+            "down_rate": 0.0,
+            "mean_rank": 23.0,
+            "mean_lfc": 0.15227100253105164
+          }
+        ],
+        "ifng_top_down": [
+          {
+            "symbol": "EFNA5",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 1.0,
+            "mean_lfc": -0.44240689277648926
+          },
+          {
+            "symbol": "LRP1",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 3.0,
+            "mean_lfc": -0.2339736819267273
+          },
+          {
+            "symbol": "EPAS1",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 7.5,
+            "mean_lfc": -0.22911393642425537
+          },
+          {
+            "symbol": "TNS1",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 9.5,
+            "mean_lfc": -0.1833263784646988
+          },
+          {
+            "symbol": "CCDC88A",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 10.5,
+            "mean_lfc": -0.20883002877235413
+          },
+          {
+            "symbol": "ELL2",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 10.5,
+            "mean_lfc": -0.19769957661628723
+          },
+          {
+            "symbol": "SLCO1B3-SLCO1B7",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 10.5,
+            "mean_lfc": -0.19780759513378143
+          },
+          {
+            "symbol": "UACA",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 10.5,
+            "mean_lfc": -0.214544415473938
+          },
+          {
+            "symbol": "PITPNC1",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 11.5,
+            "mean_lfc": -0.2556009888648987
+          },
+          {
+            "symbol": "NDRG1",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 13.5,
+            "mean_lfc": -0.2500234842300415
+          },
+          {
+            "symbol": "PRAG1",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 14.0,
+            "mean_lfc": -0.15787407755851746
+          },
+          {
+            "symbol": "KDM7A",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 14.5,
+            "mean_lfc": -0.16660737991333008
+          },
+          {
+            "symbol": "NFAT5",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 16.5,
+            "mean_lfc": -0.186895489692688
+          },
+          {
+            "symbol": "ITGA2",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 18.0,
+            "mean_lfc": -0.19772660732269287
+          },
+          {
+            "symbol": "FNDC3B",
+            "up_rate": 0.0,
+            "down_rate": 1.0,
+            "mean_rank": 20.5,
+            "mean_lfc": -0.25095856189727783
+          }
+        ],
+        "ifng_elapsed_s": 55.53087408398278,
+        "scnn1a_knockdown": {
+          "mode": "stage2_matched",
+          "top_up": [
+            {
+              "symbol": "NRIP1",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 1.5,
+              "mean_lfc": 0.2242763638496399
+            },
+            {
+              "symbol": "RND3",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 3.5,
+              "mean_lfc": 0.21335548162460327
+            },
+            {
+              "symbol": "BNIP3L",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 4.0,
+              "mean_lfc": 0.2261468768119812
+            },
+            {
+              "symbol": "MT2A",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 6.5,
+              "mean_lfc": 0.2756328582763672
+            },
+            {
+              "symbol": "S100A6",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 9.5,
+              "mean_lfc": 0.1383092701435089
+            },
+            {
+              "symbol": "PFKFB3",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 13.0,
+              "mean_lfc": 0.1772596538066864
+            },
+            {
+              "symbol": "SPTBN1",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 13.0,
+              "mean_lfc": 0.265225887298584
+            },
+            {
+              "symbol": "ADM",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 13.5,
+              "mean_lfc": 0.18214771151542664
+            },
+            {
+              "symbol": "OGA",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 13.5,
+              "mean_lfc": 0.218387633562088
+            },
+            {
+              "symbol": "VIM",
+              "up_rate": 1.0,
+              "down_rate": 0.0,
+              "mean_rank": 14.5,
+              "mean_lfc": 0.18547379970550537
+            }
+          ],
+          "top_down": [
+            {
+              "symbol": "ALDH1A1",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 2.5,
+              "mean_lfc": -0.1689295470714569
+            },
+            {
+              "symbol": "PTPRM",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 2.5,
+              "mean_lfc": -0.25450602173805237
+            },
+            {
+              "symbol": "TJP1",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 5.5,
+              "mean_lfc": -0.21254956722259521
+            },
+            {
+              "symbol": "EHBP1",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 6.0,
+              "mean_lfc": -0.2918779253959656
+            },
+            {
+              "symbol": "MAP1B",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 6.5,
+              "mean_lfc": -0.22037124633789062
+            },
+            {
+              "symbol": "PRKCA",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 6.5,
+              "mean_lfc": -0.2687724232673645
+            },
+            {
+              "symbol": "ZBTB20",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 9.0,
+              "mean_lfc": -0.29663872718811035
+            },
+            {
+              "symbol": "NTN4",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 9.5,
+              "mean_lfc": -0.19150984287261963
+            },
+            {
+              "symbol": "SLCO1B3-SLCO1B7",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 11.5,
+              "mean_lfc": -0.1933925449848175
+            },
+            {
+              "symbol": "EGFR",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 13.0,
+              "mean_lfc": -0.26942116022109985
+            }
+          ],
+          "bioelectric_hits": {
+            "EGFR": {
+              "net_direction": "down",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 13.0,
+              "mean_lfc": -0.26942116022109985
+            },
+            "SCN9A": {
+              "net_direction": "down",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 95.0,
+              "mean_lfc": -0.00706934928894043
+            },
+            "TJP1": {
+              "net_direction": "down",
+              "up_rate": 0.0,
+              "down_rate": 1.0,
+              "mean_rank": 5.5,
+              "mean_lfc": -0.21254956722259521
+            }
+          },
+          "elapsed_s": 96.83791462500812
+        }
+      },
+      "detail": "Reported sanity check: canonical interferon-stimulated genes under IFNG cytokine plus SCNN1A CRISPR knockdown bioelectric readout"
+    }
+  },
+  "model_id": "google/cellgemma-e4b",
+  "live": true,
+  "offline": false,
+  "all_passed": true,
+  "finished_utc": "2026-12-01T20:21:19+00:00"
+}

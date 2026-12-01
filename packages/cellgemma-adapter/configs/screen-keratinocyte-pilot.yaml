@@ -1,0 +1,28 @@
+# Concise Stage 1 rank-only pilot screen on Human Protein Atlas Suprabasal keratinocytes
+# (4 perturbations across cytokine, drug, and CRISPR modalities; 2 replicates each).
+name: screen-keratinocyte-pilot
+description: Pilot Stage 1 rank-only screen on HPA Suprabasal keratinocytes (IL1B, IFNG, Amiloride 1 mM, SCNN1A KO)
+decoder: null
+allow_uncalibrated_decoder: false
+replicates: 2
+base_seed: 20261201
+temperature: 0.7
+max_new_tokens: 512
+baselines:
+  - kind: hpa
+    cell_type: Suprabasal keratinocytes
+perturbations:
+  - kind: cytokine
+    gene: IFNG
+    label: cytokine-IFNG
+  - kind: cytokine
+    gene: IL1B
+    label: cytokine-IL1B
+  - kind: drug
+    name: Amiloride
+    smiles: "C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N"
+    concentration: "1 mM"
+    label: drug-amiloride-1mM
+  - kind: crispr_knockdown
+    gene: SCNN1A
+    label: ko-SCNN1A

@@ -1,0 +1,90 @@
+# Preregistered Stage 1 rank-only screen on primary human epidermal keratinocytes
+# (Human Protein Atlas single-cell Basal and Suprabasal keratinocytes).
+#
+# Decoder is explicitly null: HPA log1p(nTPM) does not share normalization with any
+# CellGemma Stage 2 ExpressionDecoder, so only Stage 1 ranked residual DEGs (+GENE / -GENE)
+# and multi-replicate hit rates are reported.
+#
+# Chemical SMILES verified against PubChem (2026-12-01):
+#   Amiloride       CID 16231    C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N
+#   Benzamil        CID 108107   C1=CC=C(C=C1)CN=C(N)NC(=O)C2=C(N=C(C(=N2)Cl)N)N
+#   ProstaglandinE2 CID 5280360  CCCCCC[C@@H](/C=C/[C@H]1[C@@H](CC(=O)[C@@H]1C/C=C\CCCC(=O)O)O)O
+#   Forskolin       CID 47936    CC(=O)O[C@H]1[C@H]([C@@H]2[C@]([C@H](CCC2(C)C)O)([C@@]3([C@@]1(O[C@@](CC3=O)(C)C=C)C)O)C)O
+#   Ani9            CID 773933   COC1=C(C=CC=C1)/C=N/NC(=O)COC2=C(C=C(C=C2)Cl)C
+name: screen-keratinocyte-wound
+description: Human HPA basal and suprabasal keratinocytes under wound cytokines, skin-field drugs, and channel CRISPR knockdowns (Stage 1 rank-only)
+decoder: null
+allow_uncalibrated_decoder: false
+replicates: 3
+base_seed: 20261201
+temperature: 0.7
+max_new_tokens: 1024
+baselines:
+  - kind: hpa
+    cell_type: Basal keratinocytes
+  - kind: hpa
+    cell_type: Suprabasal keratinocytes
+perturbations:
+  # Wound / inflammatory cytokines
+  - kind: cytokine
+    gene: IL1B
+    label: cytokine-IL1B
+  - kind: cytokine
+    gene: TNF
+    label: cytokine-TNF
+  - kind: cytokine
+    gene: EGF
+    label: cytokine-EGF
+  - kind: cytokine
+    gene: TGFB1
+    label: cytokine-TGFB1
+  - kind: cytokine
+    gene: IFNG
+    label: cytokine-IFNG
+  # Skin-field pharmacology (slow transcriptional remodeling / off-target check)
+  - kind: drug
+    name: Amiloride
+    smiles: "C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N"
+    concentration: "1 mM"
+    label: drug-amiloride-1mM
+  - kind: drug
+    name: Amiloride
+    smiles: "C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N"
+    concentration: "10 uM"
+    label: drug-amiloride-10uM
+  - kind: drug
+    name: Benzamil
+    smiles: "C1=CC=C(C=C1)CN=C(N)NC(=O)C2=C(N=C(C(=N2)Cl)N)N"
+    concentration: "10 uM"
+    label: drug-benzamil-10uM
+  - kind: drug
+    name: Prostaglandin E2
+    smiles: 'CCCCCC[C@@H](/C=C/[C@H]1[C@@H](CC(=O)[C@@H]1C/C=C\CCCC(=O)O)O)O'
+    concentration: "10 uM"
+    label: drug-pge2-10uM
+  - kind: drug
+    name: Forskolin
+    smiles: "CC(=O)O[C@H]1[C@H]([C@@H]2[C@]([C@H](CCC2(C)C)O)([C@@]3([C@@]1(O[C@@](CC3=O)(C)C=C)C)O)C)O"
+    concentration: "10 uM"
+    label: drug-forskolin-10uM
+  - kind: drug
+    name: Ani9
+    smiles: "COC1=C(C=CC=C1)/C=N/NC(=O)COC2=C(C=C(C=C2)Cl)C"
+    concentration: "10 uM"
+    label: drug-ani9-10uM
+  # Single-gene channel / junction knockdowns (compensation screen)
+  - kind: crispr_knockdown
+    gene: SCNN1A
+    label: ko-SCNN1A
+  - kind: crispr_knockdown
+    gene: ANO1
+    label: ko-ANO1
+  - kind: crispr_knockdown
+    gene: TRPV3
+    label: ko-TRPV3
+  - kind: crispr_knockdown
+    gene: GJA1
+    label: ko-GJA1
+  - kind: crispr_knockdown
+    gene: CLDN1
+    label: ko-CLDN1

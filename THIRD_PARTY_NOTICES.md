@@ -36,3 +36,11 @@ The molecule meshes in `packages/blender-addon/bioelectric_playback/assets/chann
 ## Colour map
 
 The diverging blue–white–red colour ramp in `packages/blender-addon/bioelectric_playback/core.py` uses anchor colours of Kenneth Moreland's cool-warm map ("Diverging Color Maps for Scientific Visualization", 2009).
+
+## CellGemma
+
+`packages/cellgemma-adapter` runs Google DeepMind's **CellGemma** (`google/cellgemma-e4b`, https://huggingface.co/google/cellgemma-e4b) without redistributing model weights. The `ExpressionDecoder` PyTorch module in `packages/cellgemma-adapter/src/cellgemma_adapter/decoder.py` and the prompt template in `prompt.py` are adapted verbatim from the `google/cellgemma-e4b` model card, released under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+## Human Protein Atlas
+
+`packages/cellgemma-adapter/src/cellgemma_adapter/baselines.py` can optionally fetch single-cell RNA expression summaries (`rna_single_cell_type.tsv.zip`) from the Human Protein Atlas (https://www.proteinatlas.org) into gitignored `data/raw/`. Human Protein Atlas data are licensed under Creative Commons Attribution-ShareAlike 3.0 International (CC BY-SA 3.0).

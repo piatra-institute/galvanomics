@@ -14,6 +14,7 @@ The simulator never imports Blender, and Blender never imports the simulator. Th
 | `packages/betse-adapter` (`betse_adapter`) | Python 3.12 pinned by uv, `betse==1.5.0` | Runs BETSE in-process with a recorded seed, maps pre/post-wound indices, exports bundles, computes the audit checks, CLI `betse-adapter` |
 | `packages/epithelium-solver` (`episolver`) | Python ≥ 3.12, uv; NumPy, SciPy, pyamg | Two models on the same BETSE ports (flux law, pump, channels, gap junctions). The 3D polarized epithelium (`docs/epithelium.md`): prisms between two baths, schema-0.2 bundles, audit E1–E8. The skin (`docs/skin.md`): procedural polyhedral anatomy, keratinocyte membranes, tight junctions and a 3D extracellular grid, schema-0.3 bundles, audit K1–K5 |
 | `packages/blender-addon` (`bioelectric_playback`) | Blender 5.2's bundled Python 3.13 | Imports a bundle as a mesh (polygons, prisms, or polyhedral cells), plays it back frame by frame, shows the selected cell's values. Draws bath planes, field arrows and channel glyphs. For the skin: channel and pump populations and ion particles as Geometry Nodes instances, a movable section plane, a probe with a time plot, a scale bar, per-face quantities, and the nanoscope (`docs/nanoscope.md`): a membrane patch at nanometre scale with molecules from Protein Data Bank structures, sampled from the solver's per-face outputs. Simulate buttons run either solver through uv. uv is used only to lint and test its pure-Python core |
+| `packages/cellgemma-adapter` (`cellgemma_adapter`) | Python ≥ 3.12, uv; PyTorch, `transformers>=5.18`, `safetensors`, `huggingface-hub` | Optional, decoupled upstream adapter for Google DeepMind's CellGemma (`google/cellgemma-e4b`, Apache 2.0; `docs/cellgemma.md`). Runs Phase 0 checks (`G1`–`G6`), screens transcriptional perturbation priors over the curated bioelectric gene panel on HPA keratinocytes (Stage 1 rank-only) and matched epithelial controls (`rpe1`), emits SHA-256-hashed `SkinRunConfig` sensitivity scenarios tagged `cellgemma_prior_unverified`, and optionally runs `episolver skin-sim` via subprocess, CLI `cellgemma-adapter` |
 
 One uv project per package, each with its own lock. The adapter depends on the bundle package through a path source:
 
@@ -26,11 +27,13 @@ tissue-bundle = { path = "../tissue-bundle", editable = true }
 
 ```
 betse  ←  betse-adapter  →  tissue-bundle  ←(vendored reader)  blender-addon
-                                  ↑                                  │ runs, via uv
-                          epithelium-solver  ←───────────────────────┘
+                                  ↑  ↑                              │ runs, via uv
+                          epithelium-solver  ←──────────────────────┘
+                                  ↑ (hashed YAML / subprocess only)
+CellGemma (HF) ← cellgemma-adapter┘
 ```
 
-`betse-adapter` also depends on `epithelium-solver` for tests only (check E5 compares the channel port with BETSE), and the solver reads BETSE bundles as footprints without importing BETSE.
+`betse-adapter` and `cellgemma-adapter` also depend on `epithelium-solver` for dev/tests only (check E5 compares the channel port with BETSE; `cellgemma-adapter`'s contract tests validate emitted `SkinRunConfig` YAMLs), and neither `tissue-bundle`, `epithelium-solver`, `betse-adapter`, nor `blender-addon` ever imports `cellgemma-adapter`, PyTorch, or `transformers`. The solver reads BETSE bundles as footprints without importing BETSE.
 
 The add-on carries a byte-identical copy of `tissuebundle/reader.py`, because Blender extensions may not install packages or modify `sys.path`. A test in the add-on fails if the copy drifts; `scripts/build_extension.py` refreshes it. The reader imports only the standard library and NumPy, which a test enforces by parsing its imports.
 
@@ -74,6 +77,7 @@ A bundle is a directory:
 | tissue-bundle | a bundle | validation reports, `schemas/tissue-bundle-v0.{1,2,3}.0.schema.json` |
 | blender-addon | a bundle; a skin config written from the panel; `assets/channels/*.npz` | a `.blend` with the tissue and its views and any nanoscope scenes, a rendered frame for review |
 | blender-addon `scripts/build_channel_meshes.py` | mmCIF from RCSB and OPM orientations, cached in `data/raw/pdb/` (gitignored) | `bioelectric_playback/assets/channels/<key>.npz` and `.json` (versioned, about 55 kB each; PDB data are CC0) |
+| cellgemma-adapter | `google/cellgemma-e4b` weights & decoders (HF cache), HPA single-cell TSV in `data/raw/hpa/` (gitignored), YAML screen configs under `configs/` | `runs/phase0/result.json`, `runs/<screen>/result.json` & `summary.md`, hashed `SkinRunConfig` YAMLs and bridge summaries under `data/work/` (gitignored) |
 
 ## Artifact policy
 
@@ -96,6 +100,8 @@ The default wound simulation (227 cells at seed 20261007, 24 × 25 grid, 350 ste
 
 The skin run (740 cells, 560 living, 36,162 extracellular nodes) takes 0.2 s per step with conjugate gradients preconditioned by classical (Ruge-Stüben) algebraic multigrid, about a minute for 2 s of init and 2 s after the cut. The wide block (4,492 cells, about 107,000 extracellular nodes on a graded grid) takes 0.5 s per step, about two minutes per run; smoothed aggregation needed about 100 iterations and a rebuild per step there (16 s per step). The audits run their simulations in parallel processes: the small block's in about 5 minutes, the wide block's in about 10.
 
+`cellgemma-adapter` runs `google/cellgemma-e4b` (8B total / 4.5B effective parameters, 15.61 GB in `bfloat16`) locally on an Apple M4 Max (36 GB unified memory, MPS) or any single-GPU workstation. Offline unit tests and metadata-only checks (`G1`, `G2`, `G3`, `G5`) require no model-weight download.
+
 ## Running it
 
 ```
@@ -114,6 +120,15 @@ uv run episolver skin-width-bfi                                   # -> runs/skin
 uv run episolver skin-audit --followup                            # -> runs/skin-wide-followup/ (L6, S6, S6b)
 uv run episolver skin-rivals [--b2]                               # -> runs/skin-rivals[-b2]/ (R1-R4)
 cd packages/blender-addon && uv run --group assets python scripts/build_channel_meshes.py
+cd packages/cellgemma-adapter && uv sync && uv run pytest          # offline unit + contract tests
+uv run cellgemma-adapter fetch-hpa                                 # -> data/raw/hpa/
+uv run cellgemma-adapter audit --only G1 G2 G3 G5                  # lightweight metadata checks
+uv run cellgemma-adapter audit --live --device mps                 # -> runs/phase0/result.json
+uv run cellgemma-adapter screen configs/screen-tahoe-epithelial.yaml --live
+uv run cellgemma-adapter screen configs/screen-k562-channels.yaml --live
+uv run cellgemma-adapter screen configs/screen-keratinocyte-wound.yaml --live
+uv run cellgemma-adapter emit-scenarios runs/screen-keratinocyte-wound/result.json
+uv run cellgemma-adapter run-bridge data/work/scenarios/scenarios.json
 ```
 
 Blender is invoked by absolute path (`/Applications/Blender.app/Contents/MacOS/Blender`) or through `BLENDER_BIN`. Tests install the extension into a temporary `BLENDER_USER_RESOURCES`, never into the user's own Blender profile.

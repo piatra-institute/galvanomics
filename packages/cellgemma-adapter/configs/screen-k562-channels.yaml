@@ -1,0 +1,45 @@
+# Matched-decoder CRISPR knockdown screen: K562 control cell 0 from
+# google/cellgemma-e4b controls_sample.json paired with the matched decoders/k562
+# ExpressionDecoder (Stage 1 + Stage 2 calibrated LFCs).
+#
+# Note: controls_sample.json ships bundled controls for tahoe and k562 (not rpe1);
+# users with a Nadig/Replogle RPE1 control CSV can point baselines at that CSV and
+# pair it with decoders/rpe1.
+name: screen-k562-channels
+description: Matched-decoder K562 CRISPR knockdown compensation screen (Stage 1 + Stage 2 calibrated LFCs)
+decoder: k562
+allow_uncalibrated_decoder: false
+replicates: 3
+base_seed: 20261201
+temperature: 0.7
+max_new_tokens: 1024
+baselines:
+  - kind: hf_control
+    dataset: k562
+    cell_idx: 0
+perturbations:
+  - kind: crispr_knockdown
+    gene: SCNN1A
+    label: ko-SCNN1A
+  - kind: crispr_knockdown
+    gene: ANO1
+    label: ko-ANO1
+  - kind: crispr_knockdown
+    gene: TRPV3
+    label: ko-TRPV3
+  - kind: crispr_knockdown
+    gene: GJA1
+    label: ko-GJA1
+  - kind: crispr_knockdown
+    gene: ATP1A1
+    label: ko-ATP1A1
+  - kind: crispr_knockdown
+    gene: CLDN1
+    label: ko-CLDN1
+  - kind: combinatorial
+    label: ko-SCNN1A+TRPV3
+    items:
+      - kind: crispr_knockdown
+        gene: SCNN1A
+      - kind: crispr_knockdown
+        gene: TRPV3

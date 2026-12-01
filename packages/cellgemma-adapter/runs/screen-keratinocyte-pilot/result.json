@@ -1,0 +1,2550 @@
+{
+  "run": "screen-keratinocyte-pilot",
+  "started_utc": "2026-12-01T20:33:19+00:00",
+  "note": "Bioelectric perturbation screen via CellGemma. Config SHA-256 frozen before running. Predictions are transcriptional priors (cellgemma_prior_unverified), not currents.",
+  "environment": {
+    "cellgemma_adapter": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.5",
+    "torch": "2.15.0",
+    "transformers": "5.25.0"
+  },
+  "checks": {},
+  "reported": {},
+  "source_kind": "cellgemma_prior_unverified",
+  "config_sha256": "eaeda1519a2f23305e9a22fd250305e6b8d78c71aa960bf47215de26a9a3d0be",
+  "config": {
+    "name": "screen-keratinocyte-pilot",
+    "description": "Pilot Stage 1 rank-only screen on HPA Suprabasal keratinocytes (IL1B, IFNG, Amiloride 1 mM, SCNN1A KO)",
+    "model_id": "google/cellgemma-e4b",
+    "decoder": null,
+    "allow_uncalibrated_decoder": false,
+    "replicates": 2,
+    "base_seed": 20261201,
+    "temperature": 0.7,
+    "max_new_tokens": 512,
+    "top_k": 1000,
+    "baselines": [
+      {
+        "kind": "hpa",
+        "label": "",
+        "dataset": null,
+        "cell_idx": 0,
+        "cell_type": "Suprabasal keratinocytes",
+        "path": null,
+        "gene_col": "gene",
+        "expr_col": "expression",
+        "apply_log1p": false
+      }
+    ],
+    "perturbations": [
+      {
+        "kind": "cytokine",
+        "gene": "IFNG",
+        "kg_sentence": null,
+        "label": "cytokine-IFNG"
+      },
+      {
+        "kind": "cytokine",
+        "gene": "IL1B",
+        "kg_sentence": null,
+        "label": "cytokine-IL1B"
+      },
+      {
+        "kind": "drug",
+        "name": "Amiloride",
+        "smiles": "C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N",
+        "concentration": "1 mM",
+        "label": "drug-amiloride-1mM"
+      },
+      {
+        "kind": "crispr_knockdown",
+        "gene": "SCNN1A",
+        "kg_sentence": null,
+        "label": "ko-SCNN1A"
+      }
+    ]
+  },
+  "backend": {
+    "name": "cellgemma",
+    "model_id": "google/cellgemma-e4b",
+    "revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+    "device": "mps",
+    "dtype": "bfloat16"
+  },
+  "results": [
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "cytokine-IFNG",
+      "perturbation_text": "IFNG\nIFNG functional IFNGR1\nIFNG functional IFNGR2\nIFNG functional JAK2\nIFNG functional IL1B\nIFNG functional IL10\nIFNG functional JAK1\nIFNG functional CD4\nIFNG functional TNF\nIFNG functional IL2\nIFNG functional CD8A\nIFNG functional IL4\nIFNG functional CSF3\nIFNG functional IFNAR1\nIFNG functional IFNAR2\nIFNG functional STAT1\nIFNG functional CSF2\nIFNG functional IL3\nIFNG functional IL6\nIFNG functional FOXP3\nIFNG functional STAT4\nIFNGR1 functional IFNGR2\nIFNGR1 functional JAK2\nIFNGR1 functional IL10\nIFNGR1 functional JAK1\nIFNGR1 functional CD4\nIFNGR1 functional TNF\nIFNGR1 functional IL2\nIFNGR1 functional CD8A\nIFNGR1 functional IL4\nIFNGR1 functional CSF3\nIFNGR1 functional IFNAR1\nIFNGR1 functional IFNAR2\nIFNGR1 functional STAT1\nIFNGR1 functional CSF2\nIFNGR1 functional IL3\nIFNGR1 functional IL6\nIFNGR2 functional JAK2\nIFNGR2 functional JAK1\nIFNGR2 functional IFNAR1\nIFNGR2 functional IFNAR2\nIFNGR2 functional STAT1\nJAK2 functional IL1B\nJAK2 functional IL10\nJAK2 functional JAK1\nJAK2 functional TNF\nJAK2 functional IL2\nJAK2 functional IL4\nJAK2 functional CSF3\nJAK2 functional IFNAR1\nJAK2 functional IFNAR2\nJAK2 functional STAT1\nJAK2 functional CSF2\nJAK2 functional IL3\nJAK2 functional IL6\nJAK2 functional STAT4\nIL1B functional IL10\nIL1B functional CD4\nIL1B functional TNF\nIL1B functional IL2\nIL1B functional CD8A\nIL1B functional IL4\nIL1B functional CSF3\nIL1B functional STAT1\nIL1B functional CSF2\nIL1B functional IL3\nIL1B functional IL6\nIL1B functional FOXP3\nIL10 functional JAK1\nIL10 functional CD4\nIL10 functional TNF\nIL10 functional IL2\nIL10 functional CD8A\nIL10 functional IL4\nIL10 functional CSF3\nIL10 functional IFNAR1\nIL10 functional IFNAR2\nIL10 functional STAT1\nIL10 functional CSF2\nIL10 functional IL3\nIL10 functional IL6\nIL10 functional FOXP3\nIL10 functional STAT4\nJAK1 functional CD4\nJAK1 functional TNF\nJAK1 functional IL2\nJAK1 functional IL4\nJAK1 functional CSF3\nJAK1 functional IFNAR1\nJAK1 functional IFNAR2\nJAK1 functional STAT1\nJAK1 functional CSF2\nJAK1 functional IL3\nJAK1 functional IL6\nJAK1 functional STAT4\nCD4 functional TNF\nCD4 functional IL2\nCD4 functional CD8A\nCD4 functional IL4\nCD4 functional CSF3\nCD4 functional STAT1\nCD4 functional CSF2\nCD4 functional IL3\nCD4 functional IL6\nCD4 functional FOXP3\nCD4 functional STAT4\nTNF functional IL2\nTNF functional CD8A\nTNF functional IL4\nTNF functional CSF3\nTNF functional STAT1\nTNF functional CSF2\nTNF functional IL3\nTNF functional IL6\nTNF functional FOXP3\nTNF functional STAT4\nIL2 functional CD8A\nIL2 functional IL4\nIL2 functional CSF3\nIL2 functional IFNAR1\nIL2 functional IFNAR2\nIL2 functional STAT1\nIL2 functional CSF2\nIL2 functional IL3\nIL2 functional IL6\nIL2 functional FOXP3\nIL2 functional STAT4\nCD8A functional IL4\nCD8A functional CSF3\nCD8A functional STAT1\nCD8A functional CSF2\nCD8A functional IL6\nCD8A functional FOXP3\nCD8A functional STAT4\nIL4 functional CSF3\nIL4 functional IFNAR1\nIL4 functional IFNAR2\nIL4 functional STAT1\nIL4 functional CSF2\nIL4 functional IL3\nIL4 functional IL6\nIL4 functional FOXP3\nIL4 functional STAT4\nCSF3 functional IFNAR1\nCSF3 functional IFNAR2\nCSF3 functional STAT1\nCSF3 functional CSF2\nCSF3 functional IL3\nCSF3 functional IL6\nIFNAR1 functional IFNAR2\nIFNAR1 functional STAT1\nIFNAR1 functional CSF2\nIFNAR1 functional IL3\nIFNAR1 functional IL6\nIFNAR1 functional STAT4\nIFNAR2 functional STAT1\nIFNAR2 functional CSF2\nIFNAR2 functional IL3\nIFNAR2 functional IL6\nSTAT1 functional IL6\nSTAT1 functional FOXP3\nSTAT1 functional STAT4\nCSF2 functional IL3\nCSF2 functional IL6\nCSF2 functional FOXP3\nIL3 functional IL6\nIL6 functional FOXP3",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261201,
+        20261202
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 16247,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.21212121212121213,
+      "elapsed_s": 54.238572374975774,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "S100A4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 7.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SH3BGRL3",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TMSB10",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD52",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 15.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "B2M",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 16.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PFN1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 18.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TMSB4X",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 20.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GZMA",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 22.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RAC2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 23.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 24.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ALOX5AP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 26.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD69",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 28.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MYL12A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 29.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-C",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IFITM2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 30.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LSP1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 32.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD48",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 34.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TXNIP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 37.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD3E",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 37.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LCP2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 39.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 41.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CCL5",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 43.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-B",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 45.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CORO1A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 47.5,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 7.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A14",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PERP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A8",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AQP3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 12.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IL1RN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 23.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSG3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 25.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 25.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 27.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A7",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 27.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A9",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 27.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLPI",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 31.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PKP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 35.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PPL",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 36.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CLCA2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 39.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSG1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 39.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SVIL",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 43.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GJA1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 45.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSC3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 46.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 46.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD24",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 47.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "YAP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 49.5,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "GJA1",
+          "protein": "Connexin 43 (Cx43)",
+          "category": "gap_junction",
+          "episolver_target": "gap_junctions",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 45.0,
+          "std_rank": 18.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT1",
+          "protein": "Keratin 1 (spinous/suprabasal marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 1.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT10",
+          "protein": "Keratin 10 (spinous/suprabasal marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 3.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 18.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT14",
+          "protein": "Keratin 14 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 19.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "IVL",
+          "protein": "Involucrin (granular/late-spinous marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 28.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ATP1B3",
+          "protein": "Na+/K+-ATPase beta-3 subunit",
+          "category": "pump",
+          "episolver_target": "pump_alpha",
+          "episolver_side": "basolateral",
+          "evidence": "protein_only",
+          "verdict": "U",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 61.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "TJP1",
+          "protein": "ZO-1 tight-junction scaffold",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 122.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "cytokine-IL1B",
+      "perturbation_text": "IL1B\nIL1B functional IL2\nIL1B functional IL1A\nIL1B functional IL1R2\nIL1B functional CASP1\nIL1B functional MYD88\nIL1B functional IL1R1\nIL1B functional IL1RAP\nIL1B functional IFNG\nIL1B functional IL4\nIL1B functional IL5\nIL1B functional TNF\nIL1B functional CSF2\nIL1B functional TNFRSF1A\nIL1B functional NLRP3\nIL1B functional CSF3\nIL1B functional NFKB1\nIL1B functional IL6\nIL1B functional CXCL8\nIL1B functional IRAK1\nIL1B functional IL10\nIL2 functional IL1A\nIL2 functional MYD88\nIL2 functional IL1R1\nIL2 functional IFNG\nIL2 functional IL4\nIL2 functional IL5\nIL2 functional TNF\nIL2 functional CSF2\nIL2 functional TNFRSF1A\nIL2 functional CSF3\nIL2 functional NFKB1\nIL2 functional IL6\nIL2 functional CXCL8\nIL2 functional IL10\nIL1A functional IL1R2\nIL1A functional CASP1\nIL1A functional MYD88\nIL1A functional IL1R1\nIL1A functional IL1RAP\nIL1A functional IFNG\nIL1A functional IL4\nIL1A functional IL5\nIL1A functional TNF\nIL1A functional CSF2\nIL1A functional TNFRSF1A\nIL1A functional NLRP3\nIL1A functional CSF3\nIL1A functional NFKB1\nIL1A functional IL6\nIL1A functional CXCL8\nIL1A functional IRAK1\nIL1A functional IL10\nIL1R2 functional IL1R1\nIL1R2 functional IL1RAP\nIL1R2 functional IFNG\nIL1R2 functional TNF\nIL1R2 functional IL6\nIL1R2 functional IL10\nCASP1 functional MYD88\nCASP1 functional IL1R1\nCASP1 functional IFNG\nCASP1 functional TNF\nCASP1 functional TNFRSF1A\nCASP1 functional NLRP3\nCASP1 functional NFKB1\nCASP1 functional IL6\nCASP1 functional IL10\nMYD88 functional IL1R1\nMYD88 functional IL1RAP\nMYD88 functional IFNG\nMYD88 functional IL4\nMYD88 functional TNF\nMYD88 functional TNFRSF1A\nMYD88 functional NLRP3\nMYD88 functional NFKB1\nMYD88 functional IL6\nMYD88 functional CXCL8\nMYD88 functional IRAK1\nMYD88 functional IL10\nIL1R1 functional IL1RAP\nIL1R1 functional IFNG\nIL1R1 functional IL4\nIL1R1 functional IL5\nIL1R1 functional TNF\nIL1R1 functional CSF2\nIL1R1 functional TNFRSF1A\nIL1R1 functional NLRP3\nIL1R1 functional NFKB1\nIL1R1 functional IL6\nIL1R1 functional CXCL8\nIL1R1 functional IRAK1\nIL1R1 functional IL10\nIL1RAP functional IRAK1\nIFNG functional IL4\nIFNG functional IL5\nIFNG functional TNF\nIFNG functional CSF2\nIFNG functional TNFRSF1A\nIFNG functional CSF3\nIFNG functional NFKB1\nIFNG functional IL6\nIFNG functional CXCL8\nIFNG functional IRAK1\nIFNG functional IL10\nIL4 functional IL5\nIL4 functional TNF\nIL4 functional CSF2\nIL4 functional CSF3\nIL4 functional NFKB1\nIL4 functional IL6\nIL4 functional CXCL8\nIL4 functional IL10\nIL5 functional TNF\nIL5 functional CSF2\nIL5 functional CSF3\nIL5 functional IL6\nIL5 functional CXCL8\nIL5 functional IL10\nTNF functional CSF2\nTNF functional TNFRSF1A\nTNF functional NLRP3\nTNF functional CSF3\nTNF functional NFKB1\nTNF functional IL6\nTNF functional CXCL8\nTNF functional IRAK1\nTNF functional IL10\nCSF2 functional CSF3\nCSF2 functional NFKB1\nCSF2 functional IL6\nCSF2 functional CXCL8\nCSF2 functional IL10\nTNFRSF1A functional NFKB1\nTNFRSF1A functional IL6\nTNFRSF1A functional CXCL8\nTNFRSF1A functional IL10\nNLRP3 functional NFKB1\nNLRP3 functional IL6\nCSF3 functional IL6\nCSF3 functional CXCL8\nCSF3 functional IL10\nNFKB1 functional IL6\nNFKB1 functional CXCL8\nNFKB1 functional IRAK1\nNFKB1 functional IL10\nIL6 functional CXCL8\nIL6 functional IRAK1\nIL6 functional IL10\nCXCL8 functional IRAK1\nCXCL8 functional IL10\nIRAK1 functional IL10",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261203,
+        20261204
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 15976,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.10497237569060773,
+      "elapsed_s": 48.93627579201711,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "FTH1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ALDOA",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 15.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 37.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "B2M",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 42.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IFI6",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 52.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IFI27",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 53.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ZSCAN31",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 83.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TMSB10",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 85.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "OAZ1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 94.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GPX2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MX1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AKR1C1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IFI44L",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AKR1C2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IFIT1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FTL",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ISG15",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPP1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AKR1C3",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 7.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ALDH3A1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "OAS1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HERC6",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CP",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 10.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GAPDH",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 11.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "OAS3",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 11.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "S100A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 4.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CSTB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PERP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 10.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 16.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 17.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT14",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CLDN1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 27.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CSNK1A1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 31.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "JUNB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 31.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MACF1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 33.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RTN4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 34.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KLF4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 37.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TIAM1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 38.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT17",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 39.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MYC",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 39.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ATP1B3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 42.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSG3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 45.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PKP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 45.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ACTG1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 48.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSTN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 50.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "NFKBIZ",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 53.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 53.5,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT14",
+          "protein": "Keratin 14 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.0,
+          "std_rank": 16.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN1",
+          "protein": "Claudin-1 epidermal tight-junction barrier protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.5,
+          "std_rank": 5.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ATP1B3",
+          "protein": "Na+/K+-ATPase beta-3 subunit",
+          "category": "pump",
+          "episolver_target": "pump_alpha",
+          "episolver_side": "basolateral",
+          "evidence": "protein_only",
+          "verdict": "U",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 42.5,
+          "std_rank": 18.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "EGFR",
+          "protein": "Epidermal growth factor receptor",
+          "category": "migration_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 56.5,
+          "std_rank": 40.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT1",
+          "protein": "Keratin 1 (spinous/suprabasal marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 7.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 21.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "GJA1",
+          "protein": "Connexin 43 (Cx43)",
+          "category": "gap_junction",
+          "episolver_target": "gap_junctions",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 27.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KCNK1",
+          "protein": "TWIK-1 two-pore-domain K+ channel",
+          "category": "k_channel",
+          "episolver_target": "KLeak",
+          "episolver_side": "any",
+          "evidence": "verified_current",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 81.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN4",
+          "protein": "Claudin-4 epidermal tight-junction protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 100.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "IVL",
+          "protein": "Involucrin (granular/late-spinous marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 118.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "drug-amiloride-1mM",
+      "perturbation_text": "Drug name: Amiloride\nDrug SMILES: C1(=C(N=C(C(=N1)Cl)N)N)C(=O)N=C(N)N\nConcentration: 1 mM",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261205,
+        20261206
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 12804,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.3422818791946309,
+      "elapsed_s": 51.07165300002089,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "FTH1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 1.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 2.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-B",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 2.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL39",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 4.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ALDOA",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TMSB10",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 7.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 11.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS17",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 11.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL10",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL22",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 20.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "B2M",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 20.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS25",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 20.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL21",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 29.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS23",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 29.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL30",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 32.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL14",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 32.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL29",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 32.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS18",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 32.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL18A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 33.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL28",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 35.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS3A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 35.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL37A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 36.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS12",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 36.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS27",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 37.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL32",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 38.5,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "EMP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 2.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT10",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TP63",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LYPD3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CMIP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 10.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AKAP13",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 12.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TOP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 15.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT17",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 16.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "BCAR3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 20.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CSNK1A1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLC38A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "OCLN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 25.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AHNAK",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AREG",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 27.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPAG9",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 29.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A11",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 38.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "F2RL1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 39.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PALMD",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 41.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MYC",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 42.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CEBPZ",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 42.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PROSER2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 42.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CAV2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 44.0,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT10",
+          "protein": "Keratin 10 (spinous/suprabasal marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.0,
+          "std_rank": 1.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "OCLN",
+          "protein": "Occludin tight-junction protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 25.5,
+          "std_rank": 2.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN1",
+          "protein": "Claudin-1 epidermal tight-junction barrier protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 20.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "EGFR",
+          "protein": "Epidermal growth factor receptor",
+          "category": "migration_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 21.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN4",
+          "protein": "Claudin-4 epidermal tight-junction protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 49.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "ko-SCNN1A",
+      "perturbation_text": "Gene knockdown: SCNN1A\nSCNN1A functional SCNN1G\nSCNN1A functional SCNN1B\nSCNN1A functional NEDD4L\nSCNN1A functional NEDD4\nSCNN1A functional SCN1B\nSCNN1A functional SCN4A\nSCNN1A functional SCN4B\nSCNN1A functional SCNN1D\nSCNN1A functional SLC12A3\nSCNN1A functional WNK4\nSCNN1A functional WNK1\nSCNN1A functional SGK1\nSCNN1A functional CFTR\nSCNN1A functional SCN2B\nSCNN1A functional TRPM4\nSCNN1A functional SCN5A\nSCNN1A functional SCN10A\nSCNN1A functional NR3C2\nSCNN1A functional SCN3B\nSCNN1A functional REN\nSCNN1G functional SCNN1B\nSCNN1G functional NEDD4L\nSCNN1G functional NEDD4\nSCNN1G functional SCN1B\nSCNN1G functional SCN4A\nSCNN1G functional SCN4B\nSCNN1G functional SCNN1D\nSCNN1G functional SLC12A3\nSCNN1G functional WNK4\nSCNN1G functional WNK1\nSCNN1G functional SGK1\nSCNN1G functional CFTR\nSCNN1G functional SCN2B\nSCNN1G functional TRPM4\nSCNN1G functional SCN5A\nSCNN1G functional SCN10A\nSCNN1G functional NR3C2\nSCNN1G functional SCN3B\nSCNN1G functional REN\nSCNN1B functional NEDD4L\nSCNN1B functional NEDD4\nSCNN1B functional SCN1B\nSCNN1B functional SCN4A\nSCNN1B functional SCN4B\nSCNN1B functional SCNN1D\nSCNN1B functional SLC12A3\nSCNN1B functional WNK4\nSCNN1B functional WNK1\nSCNN1B functional SGK1\nSCNN1B functional CFTR\nSCNN1B functional SCN2B\nSCNN1B functional TRPM4\nSCNN1B functional SCN5A\nSCNN1B functional SCN10A\nSCNN1B functional NR3C2\nSCNN1B functional SCN3B\nSCNN1B functional REN\nNEDD4L functional NEDD4\nNEDD4L functional WNK4\nNEDD4L functional WNK1\nNEDD4L functional SGK1\nNEDD4L functional CFTR\nNEDD4L functional SCN5A\nNEDD4 functional SGK1\nNEDD4 functional SCN5A\nSCN1B functional SCN4A\nSCN1B functional SCN4B\nSCN1B functional SCNN1D\nSCN1B functional SCN2B\nSCN1B functional TRPM4\nSCN1B functional SCN5A\nSCN1B functional SCN10A\nSCN1B functional SCN3B\nSCN4A functional SCN4B\nSCN4A functional SCNN1D\nSCN4A functional SCN2B\nSCN4A functional TRPM4\nSCN4A functional SCN5A\nSCN4A functional SCN10A\nSCN4A functional SCN3B\nSCN4B functional SCNN1D\nSCN4B functional SCN2B\nSCN4B functional TRPM4\nSCN4B functional SCN5A\nSCN4B functional SCN10A\nSCN4B functional SCN3B\nSCNN1D functional SCN2B\nSCNN1D functional TRPM4\nSCNN1D functional SCN5A\nSCNN1D functional SCN10A\nSCNN1D functional SCN3B\nSLC12A3 functional WNK4\nSLC12A3 functional WNK1\nSLC12A3 functional REN\nSCN2B functional TRPM4\nSCN2B functional SCN5A\nSCN2B functional SCN10A\nSCN2B functional SCN3B\nTRPM4 functional SCN5A\nTRPM4 functional SCN10A\nTRPM4 functional SCN3B\nSCN5A functional SCN10A\nSCN5A functional SCN3B\nSCN10A functional SCN3B\nNR3C2 functional REN",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261207,
+        20261208
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 15226,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.25,
+      "elapsed_s": 109.77466120803729,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "CP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IGFBP5",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 7.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "APOD",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 15.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PEG3",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 16.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TXNIP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 21.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PLP1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 25.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINA3",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 26.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CADM1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 28.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SCN9A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 28.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GAS1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PMP2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 32.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "COL9A3",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 34.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TMEM176A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 34.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MFAP4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 34.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LGALS3BP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 35.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ABCA8",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 40.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CYP1B1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 40.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100B",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 47.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ITIH5",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 49.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPAG4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 50.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "COMP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 61.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MT1G",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 66.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-DQA1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 67.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-DMB",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 70.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD8B",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 74.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "FABP5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSG3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SFN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 11.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 12.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 13.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PERP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 15.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT17",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 17.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD55",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 19.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 19.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TACSTD2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CA12",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 23.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A10",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GSTP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 25.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT14",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A11",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 29.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TXN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 29.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "YAP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TM4SF1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 33.0,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 11.0,
+          "std_rank": 7.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT14",
+          "protein": "Keratin 14 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.0,
+          "std_rank": 25.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "SCN9A",
+          "protein": "Nav1.7 voltage-gated Na+ channel",
+          "category": "na_channel",
+          "episolver_target": "Nav1p3",
+          "episolver_side": "any",
+          "evidence": "mrna_only",
+          "verdict": "V",
+          "net_direction": "up",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 28.0,
+          "std_rank": 17.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": [
+            "mrna_only_no_native_current_in_human_keratinocytes"
+          ]
+        },
+        {
+          "symbol": "GJA1",
+          "protein": "Connexin 43 (Cx43)",
+          "category": "gap_junction",
+          "episolver_target": "gap_junctions",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 75.0,
+          "std_rank": 36.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ATP1B3",
+          "protein": "Na+/K+-ATPase beta-3 subunit",
+          "category": "pump",
+          "episolver_target": "pump_alpha",
+          "episolver_side": "basolateral",
+          "evidence": "protein_only",
+          "verdict": "U",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 34.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "IVL",
+          "protein": "Involucrin (granular/late-spinous marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 41.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "SCNN1A",
+          "protein": "ENaC alpha subunit",
+          "category": "na_channel",
+          "episolver_target": "NaLeak",
+          "episolver_side": "apical",
+          "evidence": "verified_current",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 46.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "GJB2",
+          "protein": "Connexin 26 (Cx26)",
+          "category": "gap_junction",
+          "episolver_target": "gap_junctions",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 101.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ITGB1",
+          "protein": "Integrin beta-1",
+          "category": "migration_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 110.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "EGFR",
+          "protein": "Epidermal growth factor receptor",
+          "category": "migration_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 112.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    }
+  ],
+  "all_passed": null,
+  "finished_utc": "2026-12-01T20:37:59+00:00",
+  "baselines": {
+    "hpa:suprabasal keratinocytes": {
+      "source": "HPA rna_single_cell_type (rna_single_cell_type.tsv.zip): suprabasal keratinocytes",
+      "assay_kind": "hpa_single_cell_ncpm_log1p",
+      "matched_decoder": null,
+      "sha256": "1be72e1392e9f23699d192031dac189724c0b2e3c2c6deafd97b3188bd2df5a1",
+      "panel_visibility": {
+        "profile": "hpa:suprabasal keratinocytes",
+        "top_k": 1000,
+        "total_panel_genes": 47,
+        "in_source_top_k_count": 12,
+        "expressed_below_top_k_count": 32,
+        "zero_or_absent_count": 3,
+        "in_source_top_k": [
+          "ATP1A1",
+          "ATP1B3",
+          "GJA1",
+          "GJB2",
+          "CLDN1",
+          "CLDN4",
+          "KRT5",
+          "KRT14",
+          "KRT1",
+          "KRT10",
+          "IVL",
+          "EGFR"
+        ],
+        "expressed_below_top_k": [
+          "SCNN1A",
+          "SCNN1B",
+          "SCNN1G",
+          "SLC9A1",
+          "ASIC1",
+          "ASIC3",
+          "SLC8A1",
+          "SCN5A",
+          "SCN9A",
+          "TRPV3",
+          "TRPV4",
+          "TRPM4",
+          "PIEZO1",
+          "KCNK1",
+          "KCNK2",
+          "KCNK3",
+          "KCNJ2",
+          "KCNC4",
+          "ANO1",
+          "ANO6",
+          "CFTR",
+          "SLC12A2",
+          "CLCN2",
+          "LRRC8A",
+          "ATP1B1",
+          "GJB6",
+          "OCLN",
+          "TJP1",
+          "FLG",
+          "ITGB1",
+          "MMP9",
+          "PTGS2"
+        ],
+        "zero_or_absent": [
+          "KCNK4",
+          "KCNQ2",
+          "CACNA1C"
+        ],
+        "per_gene": {
+          "SCNN1A": {
+            "category": "na_channel",
+            "evidence": "verified_current",
+            "expression": 4.204692840576172,
+            "rank": 3185,
+            "in_source_top_k": false
+          },
+          "SCNN1B": {
+            "category": "na_channel",
+            "evidence": "verified_current",
+            "expression": 3.9926810264587402,
+            "rank": 3770,
+            "in_source_top_k": false
+          },
+          "SCNN1G": {
+            "category": "na_channel",
+            "evidence": "verified_current",
+            "expression": 2.890371799468994,
+            "rank": 7062,
+            "in_source_top_k": false
+          },
+          "SLC9A1": {
+            "category": "cotransporter_exchanger",
+            "evidence": "protein_only",
+            "expression": 4.044804096221924,
+            "rank": 3625,
+            "in_source_top_k": false
+          },
+          "ASIC1": {
+            "category": "na_channel",
+            "evidence": "mrna_only",
+            "expression": 0.09531018137931824,
+            "rank": 15053,
+            "in_source_top_k": false
+          },
+          "ASIC3": {
+            "category": "na_channel",
+            "evidence": "protein_only",
+            "expression": 0.3364722430706024,
+            "rank": 13773,
+            "in_source_top_k": false
+          },
+          "SLC8A1": {
+            "category": "cotransporter_exchanger",
+            "evidence": "mrna_only",
+            "expression": 2.2407095432281494,
+            "rank": 8754,
+            "in_source_top_k": false
+          },
+          "SCN5A": {
+            "category": "na_channel",
+            "evidence": "mrna_only",
+            "expression": 0.18232156336307526,
+            "rank": 14910,
+            "in_source_top_k": false
+          },
+          "SCN9A": {
+            "category": "na_channel",
+            "evidence": "mrna_only",
+            "expression": 1.0296194553375244,
+            "rank": 11625,
+            "in_source_top_k": false
+          },
+          "TRPV3": {
+            "category": "nonselective_cation",
+            "evidence": "verified_current",
+            "expression": 3.0007197856903076,
+            "rank": 6731,
+            "in_source_top_k": false
+          },
+          "TRPV4": {
+            "category": "nonselective_cation",
+            "evidence": "protein_only",
+            "expression": 2.549445152282715,
+            "rank": 7971,
+            "in_source_top_k": false
+          },
+          "TRPM4": {
+            "category": "nonselective_cation",
+            "evidence": "mrna_only",
+            "expression": 2.970414400100708,
+            "rank": 6832,
+            "in_source_top_k": false
+          },
+          "PIEZO1": {
+            "category": "nonselective_cation",
+            "evidence": "protein_only",
+            "expression": 3.613616943359375,
+            "rank": 4931,
+            "in_source_top_k": false
+          },
+          "KCNK1": {
+            "category": "k_channel",
+            "evidence": "verified_current",
+            "expression": 4.825911045074463,
+            "rank": 1750,
+            "in_source_top_k": false
+          },
+          "KCNK2": {
+            "category": "k_channel",
+            "evidence": "mrna_only",
+            "expression": 0.18232156336307526,
+            "rank": 14787,
+            "in_source_top_k": false
+          },
+          "KCNK3": {
+            "category": "k_channel",
+            "evidence": "mrna_only",
+            "expression": 0.18232156336307526,
+            "rank": 14788,
+            "in_source_top_k": false
+          },
+          "KCNK4": {
+            "category": "k_channel",
+            "evidence": "mrna_only",
+            "expression": 0.0,
+            "rank": null,
+            "in_source_top_k": false
+          },
+          "KCNJ2": {
+            "category": "k_channel",
+            "evidence": "mrna_only",
+            "expression": 1.2527629137039185,
+            "rank": 11022,
+            "in_source_top_k": false
+          },
+          "KCNQ2": {
+            "category": "k_channel",
+            "evidence": "protein_only",
+            "expression": 0.0,
+            "rank": null,
+            "in_source_top_k": false
+          },
+          "KCNC4": {
+            "category": "k_channel",
+            "evidence": "mrna_only",
+            "expression": 2.079441547393799,
+            "rank": 9124,
+            "in_source_top_k": false
+          },
+          "ANO1": {
+            "category": "cl_channel",
+            "evidence": "verified_current",
+            "expression": 3.8501474857330322,
+            "rank": 4190,
+            "in_source_top_k": false
+          },
+          "ANO6": {
+            "category": "cl_channel",
+            "evidence": "mrna_only",
+            "expression": 4.795790672302246,
+            "rank": 1809,
+            "in_source_top_k": false
+          },
+          "CFTR": {
+            "category": "cl_channel",
+            "evidence": "absent_human_epidermis",
+            "expression": 1.7578579187393188,
+            "rank": 9840,
+            "in_source_top_k": false
+          },
+          "SLC12A2": {
+            "category": "cotransporter_exchanger",
+            "evidence": "absent_human_epidermis",
+            "expression": 3.6635615825653076,
+            "rank": 4789,
+            "in_source_top_k": false
+          },
+          "CLCN2": {
+            "category": "cl_channel",
+            "evidence": "mrna_only",
+            "expression": 0.9932518005371094,
+            "rank": 11658,
+            "in_source_top_k": false
+          },
+          "LRRC8A": {
+            "category": "cl_channel",
+            "evidence": "protein_only",
+            "expression": 5.109575271606445,
+            "rank": 1272,
+            "in_source_top_k": false
+          },
+          "ATP1A1": {
+            "category": "pump",
+            "evidence": "verified_current",
+            "expression": 5.518657207489014,
+            "rank": 784,
+            "in_source_top_k": true
+          },
+          "ATP1B1": {
+            "category": "pump",
+            "evidence": "verified_current",
+            "expression": 4.7176055908203125,
+            "rank": 1954,
+            "in_source_top_k": false
+          },
+          "ATP1B3": {
+            "category": "pump",
+            "evidence": "protein_only",
+            "expression": 6.349139213562012,
+            "rank": 309,
+            "in_source_top_k": true
+          },
+          "CACNA1C": {
+            "category": "nonselective_cation",
+            "evidence": "protein_only",
+            "expression": 0.0,
+            "rank": null,
+            "in_source_top_k": false
+          },
+          "GJA1": {
+            "category": "gap_junction",
+            "evidence": "structural",
+            "expression": 5.690359592437744,
+            "rank": 613,
+            "in_source_top_k": true
+          },
+          "GJB2": {
+            "category": "gap_junction",
+            "evidence": "structural",
+            "expression": 5.909711837768555,
+            "rank": 485,
+            "in_source_top_k": true
+          },
+          "GJB6": {
+            "category": "gap_junction",
+            "evidence": "structural",
+            "expression": 5.110782146453857,
+            "rank": 1269,
+            "in_source_top_k": false
+          },
+          "CLDN1": {
+            "category": "tight_junction",
+            "evidence": "structural",
+            "expression": 6.7711334228515625,
+            "rank": 215,
+            "in_source_top_k": true
+          },
+          "CLDN4": {
+            "category": "tight_junction",
+            "evidence": "structural",
+            "expression": 6.243778228759766,
+            "rank": 340,
+            "in_source_top_k": true
+          },
+          "OCLN": {
+            "category": "tight_junction",
+            "evidence": "structural",
+            "expression": 1.5475624799728394,
+            "rank": 10293,
+            "in_source_top_k": false
+          },
+          "TJP1": {
+            "category": "tight_junction",
+            "evidence": "structural",
+            "expression": 4.177459239959717,
+            "rank": 3259,
+            "in_source_top_k": false
+          },
+          "KRT5": {
+            "category": "stratum_marker",
+            "evidence": "marker",
+            "expression": 8.12246036529541,
+            "rank": 94,
+            "in_source_top_k": true
+          },
+          "KRT14": {
+            "category": "stratum_marker",
+            "evidence": "marker",
+            "expression": 9.327322959899902,
+            "rank": 10,
+            "in_source_top_k": true
+          },
+          "KRT1": {
+            "category": "stratum_marker",
+            "evidence": "marker",
+            "expression": 8.768060684204102,
+            "rank": 41,
+            "in_source_top_k": true
+          },
+          "KRT10": {
+            "category": "stratum_marker",
+            "evidence": "marker",
+            "expression": 8.98028564453125,
+            "rank": 28,
+            "in_source_top_k": true
+          },
+          "IVL": {
+            "category": "stratum_marker",
+            "evidence": "marker",
+            "expression": 6.038825035095215,
+            "rank": 430,
+            "in_source_top_k": true
+          },
+          "FLG": {
+            "category": "stratum_marker",
+            "evidence": "marker",
+            "expression": 2.928523540496826,
+            "rank": 6948,
+            "in_source_top_k": false
+          },
+          "EGFR": {
+            "category": "migration_marker",
+            "evidence": "marker",
+            "expression": 6.47373628616333,
+            "rank": 275,
+            "in_source_top_k": true
+          },
+          "ITGB1": {
+            "category": "migration_marker",
+            "evidence": "marker",
+            "expression": 4.7899885177612305,
+            "rank": 1816,
+            "in_source_top_k": false
+          },
+          "MMP9": {
+            "category": "migration_marker",
+            "evidence": "marker",
+            "expression": 1.3862943649291992,
+            "rank": 10682,
+            "in_source_top_k": false
+          },
+          "PTGS2": {
+            "category": "migration_marker",
+            "evidence": "marker",
+            "expression": 2.580216884613037,
+            "rank": 7885,
+            "in_source_top_k": false
+          }
+        }
+      }
+    }
+  }
+}
