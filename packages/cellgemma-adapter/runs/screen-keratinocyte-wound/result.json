@@ -12031,10 +12031,3553 @@
           "warnings": []
         }
       ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "drug-pge2-10uM",
+      "perturbation_text": "Drug name: Prostaglandin E2\nDrug SMILES: CCCCCC[C@@H](/C=C/[C@H]1[C@@H](CC(=O)[C@@H]1C/C=C\\CCCC(=O)O)O)O\nConcentration: 10 uM",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261249,
+        20261250
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 12840,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.2345679012345679,
+      "elapsed_s": 91.4678636250319,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD74",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 11.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ALDOA",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 13.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-C",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 17.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IFITM2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 17.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-DPA1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 17.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS26",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 20.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "B2M",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 23.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-B",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 24.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL39",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 25.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "NQO2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 26.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TIMP1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 26.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PSMB9",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 31.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "APOBEC3G",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 40.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TMEM14C",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 43.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MSN",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 45.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LYRM1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 46.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 53.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RHBDF2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 63.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TNFRSF4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 77.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CTSH",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 103.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CSRP1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LCN2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TESC",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "BST2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CSTA",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 4.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PERP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 4.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT13",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 7.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AQP3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ZNF750",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 10.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A14",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 11.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPINK5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 12.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 13.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FGFBP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 13.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LYPD3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 15.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "STEAP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 20.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TRIM29",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 20.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GJA1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KLF4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 23.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FERMT1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 28.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MT-CO1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 28.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MT-CO3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 28.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MT-CO2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 30.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MT-CYB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 34.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A9",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 34.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RNF217",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 40.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GPR87",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 41.0,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.0,
+          "std_rank": 3.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "GJA1",
+          "protein": "Connexin 43 (Cx43)",
+          "category": "gap_junction",
+          "episolver_target": "gap_junctions",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "SCNN1A",
+          "protein": "ENaC alpha subunit",
+          "category": "na_channel",
+          "episolver_target": "NaLeak",
+          "episolver_side": "apical",
+          "evidence": "verified_current",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 71.0,
+          "std_rank": 32.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT10",
+          "protein": "Keratin 10 (spinous/suprabasal marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 5.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "OCLN",
+          "protein": "Occludin tight-junction protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 83.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "drug-forskolin-10uM",
+      "perturbation_text": "Drug name: Forskolin\nDrug SMILES: CC(=O)O[C@H]1[C@H]([C@@H]2[C@]([C@H](CCC2(C)C)O)([C@@]3([C@@]1(O[C@@](CC3=O)(C)C=C)C)O)C)O\nConcentration: 10 uM",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261251,
+        20261252
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 12860,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.26582278481012656,
+      "elapsed_s": 76.27654558396898,
+      "n_samples_unknown_tokens": [
+        1,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 1.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FTH1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL39",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS17",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 10.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TPT1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL37A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 16.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL19",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 19.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EEF1G",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 19.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS12",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 25.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS24",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 25.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL21",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS7",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 30.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS16",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 31.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL37",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 33.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 33.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL26",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 33.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL23A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 34.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS29",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 34.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL41",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 36.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS21",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 37.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS18",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 39.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL13A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 40.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS15A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 40.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS25",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 40.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL18A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 41.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 1.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AQP3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PERP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD44",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 8.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A11",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 16.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TP63",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 17.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CSTB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 17.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AKAP13",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DUSP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLC38A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 20.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLPI",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ETS2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MYC",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 27.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SVIL",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 29.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MYO1E",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 32.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TM4SF1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 35.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RCOR1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 36.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CAV1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 37.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "JUNB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 43.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CAV2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 45.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 46.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CMIP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 48.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ITPKC",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 48.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CTBP2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 49.5,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 12.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "GJA1",
+          "protein": "Connexin 43 (Cx43)",
+          "category": "gap_junction",
+          "episolver_target": "gap_junctions",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 31.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN4",
+          "protein": "Claudin-4 epidermal tight-junction protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 82.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "drug-ani9-10uM",
+      "perturbation_text": "Drug name: Ani9\nDrug SMILES: COC1=C(C=CC=C1)/C=N/NC(=O)COC2=C(C=C(C=C2)Cl)C\nConcentration: 10 uM",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261253,
+        20261254
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 12811,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.11731843575418995,
+      "elapsed_s": 71.35836329200538,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 4.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 6.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HSPA8",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 19.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PPA1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 22.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL22",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 29.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HNRNPA1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 32.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CNN2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 44.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PSMB4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 45.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ATP6V0C",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 51.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS26",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 56.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "BHLHE40",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 57.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RNF114",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 59.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "NDUFS7",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 68.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FHIP2A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 70.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "URM1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 71.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "OOEP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 73.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GET4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 77.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MAN2C1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 80.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LHPP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 82.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PACS1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 87.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RAP2C",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 93.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CNOT8",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 97.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLC39A4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 98.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FBLN7",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 105.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MB21D2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 106.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "AQP3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT10",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 4.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TP63",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 8.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 10.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TAX1BP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 13.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLC38A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 17.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLC20A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AKAP13",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 29.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MT-CYB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CEBPZ",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 33.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 34.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LONRF1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 40.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ETS2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 41.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CTBP2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 41.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLC22A5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 45.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "COG3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 46.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TOP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 48.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ACAP2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 49.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MYC",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 49.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ZFP36L1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 50.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RCOR1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 51.5,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT10",
+          "protein": "Keratin 10 (spinous/suprabasal marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.0,
+          "std_rank": 1.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ATP1B3",
+          "protein": "Na+/K+-ATPase beta-3 subunit",
+          "category": "pump",
+          "episolver_target": "pump_alpha",
+          "episolver_side": "basolateral",
+          "evidence": "protein_only",
+          "verdict": "U",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 10.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "ko-SCNN1A",
+      "perturbation_text": "Gene knockdown: SCNN1A\nSCNN1A functional SCNN1G\nSCNN1A functional SCNN1B\nSCNN1A functional NEDD4L\nSCNN1A functional NEDD4\nSCNN1A functional SCN1B\nSCNN1A functional SCN4A\nSCNN1A functional SCN4B\nSCNN1A functional SCNN1D\nSCNN1A functional SLC12A3\nSCNN1A functional WNK4\nSCNN1A functional WNK1\nSCNN1A functional SGK1\nSCNN1A functional CFTR\nSCNN1A functional SCN2B\nSCNN1A functional TRPM4\nSCNN1A functional SCN5A\nSCNN1A functional SCN10A\nSCNN1A functional NR3C2\nSCNN1A functional SCN3B\nSCNN1A functional REN\nSCNN1G functional SCNN1B\nSCNN1G functional NEDD4L\nSCNN1G functional NEDD4\nSCNN1G functional SCN1B\nSCNN1G functional SCN4A\nSCNN1G functional SCN4B\nSCNN1G functional SCNN1D\nSCNN1G functional SLC12A3\nSCNN1G functional WNK4\nSCNN1G functional WNK1\nSCNN1G functional SGK1\nSCNN1G functional CFTR\nSCNN1G functional SCN2B\nSCNN1G functional TRPM4\nSCNN1G functional SCN5A\nSCNN1G functional SCN10A\nSCNN1G functional NR3C2\nSCNN1G functional SCN3B\nSCNN1G functional REN\nSCNN1B functional NEDD4L\nSCNN1B functional NEDD4\nSCNN1B functional SCN1B\nSCNN1B functional SCN4A\nSCNN1B functional SCN4B\nSCNN1B functional SCNN1D\nSCNN1B functional SLC12A3\nSCNN1B functional WNK4\nSCNN1B functional WNK1\nSCNN1B functional SGK1\nSCNN1B functional CFTR\nSCNN1B functional SCN2B\nSCNN1B functional TRPM4\nSCNN1B functional SCN5A\nSCNN1B functional SCN10A\nSCNN1B functional NR3C2\nSCNN1B functional SCN3B\nSCNN1B functional REN\nNEDD4L functional NEDD4\nNEDD4L functional WNK4\nNEDD4L functional WNK1\nNEDD4L functional SGK1\nNEDD4L functional CFTR\nNEDD4L functional SCN5A\nNEDD4 functional SGK1\nNEDD4 functional SCN5A\nSCN1B functional SCN4A\nSCN1B functional SCN4B\nSCN1B functional SCNN1D\nSCN1B functional SCN2B\nSCN1B functional TRPM4\nSCN1B functional SCN5A\nSCN1B functional SCN10A\nSCN1B functional SCN3B\nSCN4A functional SCN4B\nSCN4A functional SCNN1D\nSCN4A functional SCN2B\nSCN4A functional TRPM4\nSCN4A functional SCN5A\nSCN4A functional SCN10A\nSCN4A functional SCN3B\nSCN4B functional SCNN1D\nSCN4B functional SCN2B\nSCN4B functional TRPM4\nSCN4B functional SCN5A\nSCN4B functional SCN10A\nSCN4B functional SCN3B\nSCNN1D functional SCN2B\nSCNN1D functional TRPM4\nSCNN1D functional SCN5A\nSCNN1D functional SCN10A\nSCNN1D functional SCN3B\nSLC12A3 functional WNK4\nSLC12A3 functional WNK1\nSLC12A3 functional REN\nSCN2B functional TRPM4\nSCN2B functional SCN5A\nSCN2B functional SCN10A\nSCN2B functional SCN3B\nTRPM4 functional SCN5A\nTRPM4 functional SCN10A\nTRPM4 functional SCN3B\nSCN5A functional SCN10A\nSCN5A functional SCN3B\nSCN10A functional SCN3B\nNR3C2 functional REN",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261255,
+        20261256
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 15226,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.03389830508474576,
+      "elapsed_s": 42.227696167014074,
+      "n_samples_unknown_tokens": [
+        1,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "ANKRD42",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EPHX2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 23.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ATG4D",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 35.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "COLQ",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 45.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "STPG4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 67.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SCGB2A1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLC30A1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "COQ7",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PCBD1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GATM",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PHKG1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GNG7",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "NELFE",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CREB3",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PTTG1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FBXO5",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 7.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "COMMD4",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FBXO16",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KIF4A",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "E2F8",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 10.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PAFAH2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 11.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MAD2L1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 12.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ESCO2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 13.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CCNB1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 14.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "BIRC5",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 15.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [],
+      "panel_hits": [
+        {
+          "symbol": "TRPM4",
+          "protein": "TRPM4 Ca2+-activated monovalent cation channel",
+          "category": "nonselective_cation",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "mrna_only",
+          "verdict": "U",
+          "net_direction": "up",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 131.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": [
+            "mrna_only_no_native_current_in_human_keratinocytes"
+          ]
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "ko-ANO1",
+      "perturbation_text": "Gene knockdown: ANO1\nANO1 functional CLCA4\nANO1 functional CLCA2\nANO1 functional KIT\nANO1 functional CFTR\nANO1 functional CLCA1\nANO1 functional RTEL1-TNFRSF6B\nANO1 functional PDGFRA\nANO1 functional CD34\nANO1 functional BRIP1\nANO1 functional CALD1\nANO1 functional LRRC8A\nANO1 functional RDX\nCLCA4 functional CLCA2\nCLCA4 functional CFTR\nCLCA4 functional CLCA1\nCLCA2 functional CFTR\nCLCA2 functional CLCA1\nKIT functional CD34\nCFTR functional CLCA1\nPDGFRA functional CD34\nCD34 functional CALD1",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261257,
+        20261258
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 13204,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.21951219512195122,
+      "elapsed_s": 63.15835737501038,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "CYTH4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 21.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MZB1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 25.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RHBDF2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 35.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TNFRSF17",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 38.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ITGA4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 46.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "NCF1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 46.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RASGRP2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 50.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MOXD1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 51.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IKZF3",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 60.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MS4A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 61.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PLCG2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 62.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LAPTM5",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 64.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "P2RX5",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 69.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LYL1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 80.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "BLK",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 102.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ITGAL",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 108.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "JCHAIN",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LEP",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LAIR2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PEG10",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD4",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FCRLA",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RAD51AP2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DERL3",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TCF7",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FABP5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT17",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HSPB1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 7.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT14",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 7.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AQP3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 11.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 11.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SFN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 12.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 15.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 15.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GSTP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 16.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 17.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD44",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSG3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 19.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PERP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 19.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "JUNB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 22.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TRIM29",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 22.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TXN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LMNA",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MYC",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FOSL1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 28.5,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT14",
+          "protein": "Keratin 14 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 7.5,
+          "std_rank": 0.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "std_rank": 0.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ATP1B3",
+          "protein": "Na+/K+-ATPase beta-3 subunit",
+          "category": "pump",
+          "episolver_target": "pump_alpha",
+          "episolver_side": "basolateral",
+          "evidence": "protein_only",
+          "verdict": "U",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 42.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN1",
+          "protein": "Claudin-1 epidermal tight-junction barrier protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 51.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "ko-TRPV3",
+      "perturbation_text": "Gene knockdown: TRPV3\nTRPV3 functional TRPM8\nTRPV3 functional HIF1AN\nTRPV3 functional ANK1\nTRPV3 functional ANK3\nTRPV3 functional ANK2\nTRPV3 functional TRPM3\nTRPV3 functional TRPM4\nTRPV3 functional TRPA1\nTRPV3 functional TRPC5\nTRPV3 functional TRPM7\nTRPV3 functional CALM3\nTRPV3 functional CALML3\nTRPV3 functional TRPC1\nTRPV3 functional CALML5\nTRPM8 functional ANK1\nTRPM8 functional ANK3\nTRPM8 functional ANK2\nTRPM8 functional TRPA1\nHIF1AN functional TRPA1\nANK1 functional ANK3\nANK1 functional ANK2\nANK1 functional TRPC5\nANK1 functional CALM3\nANK1 functional CALML3\nANK1 functional TRPC1\nANK1 functional CALML5\nANK3 functional ANK2\nANK3 functional TRPC5\nANK3 functional CALM3\nANK3 functional CALML3\nANK3 functional TRPC1\nANK3 functional CALML5\nANK2 functional TRPC5\nANK2 functional CALM3\nANK2 functional CALML3\nANK2 functional TRPC1\nANK2 functional CALML5\nTRPM3 functional TRPA1\nTRPM3 functional TRPC1\nTRPM4 functional TRPA1\nTRPM4 functional TRPC1\nTRPA1 functional TRPC5\nTRPA1 functional TRPM7\nTRPA1 functional CALM3\nTRPA1 functional CALML3\nTRPA1 functional TRPC1\nTRPA1 functional CALML5\nTRPC5 functional CALM3\nTRPC5 functional CALML3\nTRPC5 functional TRPC1\nTRPC5 functional CALML5\nTRPM7 functional TRPC1\nCALM3 functional CALML3\nCALM3 functional TRPC1\nCALM3 functional CALML5\nCALML3 functional TRPC1\nCALML3 functional CALML5\nTRPC1 functional CALML5",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261259,
+        20261260
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 14063,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.16279069767441862,
+      "elapsed_s": 63.701016124978196,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 2.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FTH1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 2.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FTL",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PSAP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 8.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "B2M",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 13.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PDIA3",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 14.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HSPA8",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 18.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-B",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 30.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-C",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 45.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 52.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KLF9",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 64.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TXNIP",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 73.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SARAF",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 83.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GREM1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SQSTM1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SAT1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MAFB",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CBR3",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HLA-E",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 7.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MYO6",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HSPA1A",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CST3",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 10.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HSP90B1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 10.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CALR",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 11.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HSPA1B",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 11.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "FABP5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 4.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SFN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 10.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 10.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 14.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MAST4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 17.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GSTP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 19.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CA12",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A14",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 25.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IVL",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CAV1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 28.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "JUNB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A7",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 31.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TXN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 33.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 35.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ERRFI1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 39.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A11",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 45.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GTF2I",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 45.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "NFKBIA",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 51.0,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.5,
+          "std_rank": 10.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "IVL",
+          "protein": "Involucrin (granular/late-spinous marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.0,
+          "std_rank": 3.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT14",
+          "protein": "Keratin 14 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 54.5,
+          "std_rank": 39.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "EGFR",
+          "protein": "Epidermal growth factor receptor",
+          "category": "migration_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 64.0,
+          "std_rank": 37.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN4",
+          "protein": "Claudin-4 epidermal tight-junction protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 67.0,
+          "std_rank": 25.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "TRPV3",
+          "protein": "TRPV3 non-selective cation channel",
+          "category": "nonselective_cation",
+          "episolver_target": "base_na",
+          "episolver_side": "any",
+          "evidence": "verified_current",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 82.0,
+          "std_rank": 3.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "GJA1",
+          "protein": "Connexin 43 (Cx43)",
+          "category": "gap_junction",
+          "episolver_target": "gap_junctions",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 11.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "TJP1",
+          "protein": "ZO-1 tight-junction scaffold",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 25.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN1",
+          "protein": "Claudin-1 epidermal tight-junction barrier protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 66.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "PTGS2",
+          "protein": "COX-2 (prostaglandin E2 synthase pathway)",
+          "category": "migration_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 76.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "ko-GJA1",
+      "perturbation_text": "Gene knockdown: GJA1\nGJA1 functional TJP1\nGJA1 functional SRC\nGJA1 functional GJA5\nGJA1 functional GJC1\nGJA1 functional GJB6\nGJA1 functional PKP2\nGJA1 functional GJA3\nGJA1 functional GJB1\nGJA1 functional CAV1\nGJA1 functional GJB2\nGJA1 functional CDH2\nGJA1 functional MAPK3\nGJA1 functional GJD2\nGJA1 functional TUBB2A\nGJA1 functional TUBB3\nGJA1 functional MAPK1\nGJA1 functional TUBB6\nGJA1 functional TUBB\nGJA1 functional TUBB2B\nGJA1 functional MAPK7\nTJP1 functional SRC\nTJP1 functional GJC1\nTJP1 functional CDH2\nTJP1 functional GJD2\nSRC functional GJB1\nSRC functional CAV1\nSRC functional CDH2\nSRC functional MAPK3\nSRC functional MAPK1\nGJA5 functional GJC1\nGJA5 functional GJA3\nGJA5 functional GJB1\nGJA5 functional GJB2\nGJC1 functional GJB6\nGJC1 functional GJB1\nGJC1 functional GJB2\nGJC1 functional GJD2\nGJB6 functional GJB1\nGJB6 functional GJB2\nPKP2 functional CDH2\nGJA3 functional GJB1\nGJA3 functional GJB2\nGJB1 functional GJB2\nCAV1 functional MAPK3\nGJB2 functional GJD2\nMAPK3 functional GJD2\nMAPK3 functional MAPK1\nGJD2 functional MAPK1\nGJD2 functional MAPK7\nTUBB2A functional TUBB3\nTUBB2A functional TUBB6\nTUBB2A functional TUBB\nTUBB2A functional TUBB2B",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261261,
+        20261262
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 13870,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.19047619047619047,
+      "elapsed_s": 60.641033500025515,
+      "n_samples_unknown_tokens": [
+        1,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "FTH1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 2.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HNRNPA1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PDE6G",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 26.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CHRNA6",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 67.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLAMF8",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 67.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLC24A4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 71.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "STAR",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 72.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MXRA5",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 75.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HNRNPA1L2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 80.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "WIPF3",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 81.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PPP1R17",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 82.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "WSCD2",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 87.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GNG13",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 88.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ARL6IP5",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "HMGN2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TMEM123",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AK4",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PPP1R15A",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 6.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CD38",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 7.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DAAM2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 7.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GLYATL3",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SHMT2",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "COL4A3",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "JSRP1",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 9.0,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 2.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 2.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A7",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 4.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SFN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 10.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 11.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 16.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EMP2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 16.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT17",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 19.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SLPI",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 19.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR2B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 19.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT14",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 20.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 21.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GSTP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 22.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DEFB1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 22.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 23.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CRIP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 25.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A11",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 27.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSG3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 28.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ALDH1A3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 31.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RTN4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 31.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "AKAP13",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 31.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "JUNB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 31.5,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT14",
+          "protein": "Keratin 14 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 20.5,
+          "std_rank": 19.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 4.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "IVL",
+          "protein": "Involucrin (granular/late-spinous marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 14.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN1",
+          "protein": "Claudin-1 epidermal tight-junction barrier protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 56.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ASIC1",
+          "protein": "Acid-sensing ion channel 1",
+          "category": "na_channel",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "mrna_only",
+          "verdict": "P",
+          "net_direction": "up",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 72.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": [
+            "mrna_only_no_native_current_in_human_keratinocytes"
+          ]
+        },
+        {
+          "symbol": "MMP9",
+          "protein": "Matrix metalloproteinase-9",
+          "category": "migration_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "P",
+          "net_direction": "up",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 118.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "baseline": "hpa:suprabasal keratinocytes",
+      "perturbation_id": "ko-CLDN1",
+      "perturbation_text": "Gene knockdown: CLDN1\nCLDN1 functional TJP1\nCLDN1 functional OCLN\nCLDN1 functional TJP2\nCLDN1 functional CD81\nCLDN1 functional TJP3\nCLDN1 functional F11R\nCLDN1 functional PATJ\nCLDN1 functional CLDN12\nCLDN1 functional CLDN4\nCLDN1 functional SCARB1\nCLDN1 functional TACSTD2\nCLDN1 functional MARVELD2\nCLDN1 functional CDH1\nCLDN1 functional CLDN5\nCLDN1 functional EFNB1\nCLDN1 functional CLDN3\nCLDN1 functional ESAM\nCLDN1 functional CLDN2\nCLDN1 functional CLDN16\nCLDN1 functional CD9\nTJP1 functional OCLN\nTJP1 functional TJP2\nTJP1 functional TJP3\nTJP1 functional F11R\nTJP1 functional PATJ\nTJP1 functional CLDN12\nTJP1 functional CLDN4\nTJP1 functional MARVELD2\nTJP1 functional CDH1\nTJP1 functional CLDN5\nTJP1 functional CLDN3\nTJP1 functional ESAM\nTJP1 functional CLDN2\nTJP1 functional CLDN16\nOCLN functional TJP2\nOCLN functional CD81\nOCLN functional TJP3\nOCLN functional F11R\nOCLN functional PATJ\nOCLN functional CLDN12\nOCLN functional CLDN4\nOCLN functional SCARB1\nOCLN functional MARVELD2\nOCLN functional CDH1\nOCLN functional CLDN5\nOCLN functional CLDN3\nOCLN functional ESAM\nOCLN functional CLDN2\nOCLN functional CLDN16\nTJP2 functional TJP3\nTJP2 functional F11R\nTJP2 functional PATJ\nTJP2 functional CLDN12\nTJP2 functional CLDN4\nTJP2 functional MARVELD2\nTJP2 functional CDH1\nTJP2 functional CLDN5\nTJP2 functional CLDN3\nTJP2 functional CLDN2\nCD81 functional SCARB1\nCD81 functional CD9\nTJP3 functional F11R\nTJP3 functional PATJ\nTJP3 functional CLDN12\nTJP3 functional CLDN4\nTJP3 functional MARVELD2\nTJP3 functional CLDN5\nTJP3 functional CLDN3\nTJP3 functional CLDN2\nTJP3 functional CLDN16\nF11R functional CLDN4\nF11R functional MARVELD2\nF11R functional CDH1\nF11R functional CLDN5\nF11R functional CLDN3\nCLDN12 functional CLDN4\nCLDN12 functional CLDN5\nCLDN12 functional CLDN3\nCLDN12 functional CLDN2\nCLDN12 functional CLDN16\nCLDN4 functional MARVELD2\nCLDN4 functional CDH1\nCLDN4 functional CLDN5\nCLDN4 functional EFNB1\nCLDN4 functional CLDN3\nCLDN4 functional ESAM\nCLDN4 functional CLDN16\nMARVELD2 functional CLDN5\nMARVELD2 functional CLDN3\nMARVELD2 functional CLDN2\nCDH1 functional CLDN3\nCDH1 functional CD9\nCLDN5 functional CLDN3\nCLDN5 functional ESAM\nCLDN5 functional CLDN2\nCLDN5 functional CLDN16\nCLDN3 functional ESAM\nCLDN3 functional CLDN2\nCLDN3 functional CLDN16\nESAM functional CLDN2\nCLDN2 functional CLDN16",
+      "mode": "stage1_rank_only",
+      "decoder_dataset": null,
+      "replicates": 2,
+      "seeds": [
+        20261263,
+        20261264
+      ],
+      "temperature": 0.7,
+      "prompt_chars": 15015,
+      "missing_mean_delta_genes": 0,
+      "mean_pairwise_jaccard_top50": 0.20481927710843373,
+      "elapsed_s": 61.34878112503793,
+      "n_samples_unknown_tokens": [
+        0,
+        0
+      ],
+      "top_up": [
+        {
+          "symbol": "EEF1A1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 1.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "THBS1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "FTH1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 5.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IFITM1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 10.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PCP4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 12.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CHI3L1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 15.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TPT1",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 19.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "MDK",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 26.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TMEM176A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL19",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 43.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "OLFM4",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 49.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL30",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 50.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL21",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 52.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS25",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 52.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL24",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 53.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL26",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 56.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL37A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 60.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS23",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 60.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS12",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 62.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "NACA",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 63.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS6",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 63.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS7",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 64.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPS16",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 65.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL10A",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 65.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "RPL18",
+          "up_rate": 1.0,
+          "down_rate": 0.0,
+          "mean_rank": 65.5,
+          "mean_lfc": null
+        }
+      ],
+      "top_down": [
+        {
+          "symbol": "KRT16",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 1.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CSTB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 2.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LY6D",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 3.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "DSG3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "S100A2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 7.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SFN",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 7.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 8.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "PERP",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 9.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CALML3",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 12.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1A",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 14.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ALDH3A1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 16.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SPRR1B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 17.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "GSTP1",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 18.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "TP63",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 20.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CSTA",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 24.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CLTB",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 26.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "CA12",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 27.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KLF4",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 28.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "EZR",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 30.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "IVL",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 32.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "KRT6B",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 35.5,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "ETS2",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 36.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "SERPINB5",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 36.0,
+          "mean_lfc": null
+        },
+        {
+          "symbol": "LMNA",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 37.5,
+          "mean_lfc": null
+        }
+      ],
+      "panel_hits": [
+        {
+          "symbol": "KRT5",
+          "protein": "Keratin 5 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 6.5,
+          "std_rank": 1.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "IVL",
+          "protein": "Involucrin (granular/late-spinous marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 32.5,
+          "std_rank": 0.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "LRRC8A",
+          "protein": "SWELL1 / VRAC volume-regulated anion channel",
+          "category": "cl_channel",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "protein_only",
+          "verdict": "U",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 1.0,
+          "mean_rank": 84.5,
+          "std_rank": 33.5,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KRT14",
+          "protein": "Keratin 14 (basal stratum marker)",
+          "category": "stratum_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 12.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "KCNJ2",
+          "protein": "Kir2.1 inward-rectifier K+ channel",
+          "category": "k_channel",
+          "episolver_target": "Kir2p1",
+          "episolver_side": "basolateral",
+          "evidence": "mrna_only",
+          "verdict": "V",
+          "net_direction": "up",
+          "up_rate": 0.5,
+          "down_rate": 0.0,
+          "mean_rank": 35.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": [
+            "mrna_only_no_native_current_in_human_keratinocytes"
+          ]
+        },
+        {
+          "symbol": "CLDN4",
+          "protein": "Claudin-4 epidermal tight-junction protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 36.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ATP1B3",
+          "protein": "Na+/K+-ATPase beta-3 subunit",
+          "category": "pump",
+          "episolver_target": "pump_alpha",
+          "episolver_side": "basolateral",
+          "evidence": "protein_only",
+          "verdict": "U",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 42.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "GJA1",
+          "protein": "Connexin 43 (Cx43)",
+          "category": "gap_junction",
+          "episolver_target": "gap_junctions",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 61.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "CLDN1",
+          "protein": "Claudin-1 epidermal tight-junction barrier protein",
+          "category": "tight_junction",
+          "episolver_target": "tight_junction_ohm_cm2",
+          "episolver_side": "any",
+          "evidence": "structural",
+          "verdict": "V",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 66.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        },
+        {
+          "symbol": "ITGB1",
+          "protein": "Integrin beta-1",
+          "category": "migration_marker",
+          "episolver_target": null,
+          "episolver_side": "any",
+          "evidence": "marker",
+          "verdict": "P",
+          "net_direction": "down",
+          "up_rate": 0.0,
+          "down_rate": 0.5,
+          "mean_rank": 77.0,
+          "std_rank": 0.0,
+          "mean_lfc": null,
+          "std_lfc": null,
+          "warnings": []
+        }
+      ]
     }
   ],
   "all_passed": null,
-  "finished_utc": "2026-12-01T21:24:27+00:00",
+  "finished_utc": "2026-12-01T21:33:18+00:00",
   "baselines": {
     "hpa:basal keratinocytes": {
       "source": "HPA rna_single_cell_type (rna_single_cell_type.tsv.zip): basal keratinocytes",
