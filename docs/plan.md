@@ -398,6 +398,25 @@ Pre-registered Phase 0 checks (`G1`–`G6`), fixed 2026-12-01 before running `go
 
 **Results (2026-12-01, Apple M4 Max MPS `bfloat16`, rev `6212145e`):** Record `packages/cellgemma-adapter/runs/phase0/result.json`. **G1–G4 pass** (100% single-token & KG coverage across all 47 curated genes; exact greedy repeat on MPS; stochastic top-50 Jaccard `0.499`). **G5** shows only `10/47` (basal) and `12/47` (suprabasal) panel genes enter CellGemma's top-1,000 `Source:` input (`ATP1A1`, `GJA1`, `CLDN1` enter; low-copy channels `SCNN1A`, `ANO1`, `TRPV3`, `KCNK1` sit below rank 1,000). Across all three versioned live screens (`runs/screen-tahoe-epithelial/`, `runs/screen-k562-channels/`, `runs/screen-keratinocyte-wound/`) and both `episolver` bridges: matched-decoder drug LFCs (`tahoe[68]`) move forearm battery by `< 1.1 mV` and wound field by `< 0.5%`; K562 channel knockdowns yield zero reproducible bioelectric compensation hits; and OOD HPA keratinocytes show 2.5–3× lower stability (mean Jaccard `0.18–0.22`), zero-mean-shift downregulation bias on top `Source:` genes, and PBMC bleed-through on cytokines (`docs/cellgemma.md`).
 
+## Held-out multi-drug validation: rat corneal epithelium (H2, fixed 2026-12-02 before running)
+
+Specified in `docs/cornea.md`, using `episolver`'s 3D polarized prism epithelium (`solver.py` extended with `nkcc_flux` from `flux.py`). Calibrated **only** on intact normal corneal physiology (`TEP = 30.0 mV`, `[Cl⁻]i = 35.0 mM`, `50/50 Na⁺/Cl⁻` split in Reid 2005's Artificial Tear Solution) with zero fitting to any wound or drug measurement. Record: `packages/epithelium-solver/runs/cornea/result.json`.
+
+| Id | Check | Measured (primary source) | Tolerance (fixed before running) |
+| --- | --- | --- | --- |
+| COR1 | Kirchhoff residual & charge conservation across all corneal runs | exact physics | KCL $\le 10^{-9}$, charge $\le 10^{-6}$ |
+| COR2 | Intact baseline calibration accuracy | `30 mV`, `35 mM [Cl⁻]i`, `50/50 Na⁺/Cl⁻` | `±0.5 mV`, `±0.5 mM`, `±2%` |
+| H2_na_free | Na⁺-free apical ATS (zero free parameters) | `-60.5%` (`n=8`, Reid 2005 `PMC1459277`) | `-35%` to `-85%` |
+| H2_cl_free | Cl⁻-free apical ATS (zero free parameters) | `+137%` (`237%` of normal, `n=12`, Reid 2005) | `>= +40%` |
+| H2_furosemide | 20 µM furosemide (`nkcc_alpha = 0`, pre-equilibrated) | `-36%` (`n=10`, Reid 2005) | `-15%` to `-65%` |
+| H2_dids | 200 µM DIDS (`apical ClLeak = 0`) | ~`-50%` ("almost halved", Vieira 2011 `PMC3045448`) | `-25%` to `-75%` |
+| H2_ouabain_apical | 2 mM apical ouabain (basolateral pump shielded) | no effect (`P>0.09, n=7`, Reid 2005) | `|Δ| <= 5%` |
+| H2_aminophylline | 10 mM aminophylline (`3× apical ClLeak`; `2×, 5×` reported) | `+48%` (`n=6`, Reid 2005) | `>= +15%` |
+
+**Results (2026-12-02, frozen first run, zero tuning):** Record `packages/epithelium-solver/runs/cornea/result.json` (`episolver cornea --workers 6`). **7 / 8 checks pass (5 / 6 held-out interventions pass)** with exact conservation (`KCL 1.43e-11`, `charge 1.47e-12` across 31 full 3D runs) and intact baseline `TEP = 30.00 mV`, `[Cl⁻]i = 34.96 mM`, `50.0% Na⁺` (`V_ap = -51.5 mV`, `V_bl = -81.5 mV`):
+- **PASS:** `H2_na_free` **`-45.7%`** (vs `-60.5%`), `H2_furosemide` **`-38.8%`** (vs `-36.0%`), `H2_dids` **`-58.5%`** (vs `~-50%`), `H2_ouabain_apical` **`0.0%`** (vs n.s., internal basolateral control `-32.8%`), `H2_aminophylline` **`+56.2%`** (vs `+48.0%`; `2×: +31.6%`, `5×: +94.0%`). All 5 remain inside bounds across `1,000 µm` apical tear bath and `R_t = 1,000–4,000 Ω·cm²`.
+- **FAIL:** `H2_cl_free` predicts **`-9.1%`** outward wound current (despite intact TEP rising `+14.3%` and radial apical E-field rising `+24.0%`) vs measured **`+137%`**. Post-hoc physical diagnosis (`docs/cornea.md`): `solver.py`'s purely Ohmic tight-junction and wound-shunt resistors omit Nernst-Planck Cl⁻/methanesulfonate liquid-junction electrodiffusion across the `131 → 0 mM` stroma-to-tear Cl⁻ step, while GHK apical Cl⁻ conductance and apical bath conductivity (`-25%`) drop under zero external Cl⁻.
+
 ## Open items
 
 - Licences: the Blender extension must be GPL-3.0-or-later; the bundle and adapter packages are undecided. BETSE ships BSD 2-clause text with an MIT classifier.

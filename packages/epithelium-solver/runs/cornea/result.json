@@ -1,0 +1,624 @@
+{
+  "run": "cornea",
+  "started_utc": "2026-12-01T22:16:52+00:00",
+  "note": "H2 was preregistered in docs/cornea.md and docs/plan.md before any corneal simulation ran: intact-only baseline calibration (30 mV TEP, 35 mM [Cl-]i, 50/50 Na+/Cl-), frozen config hashes, and pass tolerances. Machine-checked, not human-confirmed.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.3"
+  },
+  "checks": {
+    "COR1": {
+      "passed": true,
+      "value": {
+        "max_kcl_residual": 1.430824288031639e-11,
+        "max_charge_error": 1.4706140213283113e-12,
+        "runs": 31
+      },
+      "tolerance": "KCL <= 1e-9, charge <= 1e-6",
+      "detail": "Exact Kirchhoff and charge conservation across all corneal runs"
+    },
+    "COR2": {
+      "passed": true,
+      "value": {
+        "intact_tep_mV": 30.000018329129173,
+        "cl_i_mM": 34.958959263857246,
+        "na_current_pct": 50.000000000000156,
+        "vmem_apical_mV": -51.49057324988276,
+        "vmem_basolateral_mV": -81.49059157901193
+      },
+      "tolerance": "TEP 30 +- 0.5 mV, [Cl-]i 35 +- 0.5 mM, Na+ split 50 +- 2%",
+      "detail": "Intact normal-ATS baseline calibration verified in 3D sheet (zero wound/drug fit)"
+    },
+    "H2_na_free": {
+      "passed": true,
+      "value": {
+        "predicted_pct": -45.74,
+        "measured_pct": -60.5,
+        "wound_current_uA_cm2": 182.426,
+        "radial_ring_change_pct": -45.74,
+        "intact_tep_mV": 18.79,
+        "intact_tep_change_pct": -37.37,
+        "conc_final_mM": {
+          "na": 9.45,
+          "k": 135.95,
+          "cl": 29.4
+        }
+      },
+      "tolerance": "-85% to -35% (measured -60.5%)",
+      "detail": "Zero-parameter bath substitution: [Na+]_ap = 0, [choline+]_ap = 153.1 mM"
+    },
+    "H2_cl_free": {
+      "passed": false,
+      "value": {
+        "predicted_pct": -9.11,
+        "measured_pct": 137.0,
+        "wound_current_uA_cm2": 305.556,
+        "radial_ring_change_pct": -9.11,
+        "intact_tep_mV": 34.27,
+        "intact_tep_change_pct": 14.25,
+        "conc_final_mM": {
+          "na": 12.3,
+          "k": 127.86,
+          "cl": 24.16
+        }
+      },
+      "tolerance": ">= +40% (measured +137%)",
+      "detail": "Zero-parameter bath substitution: [Cl-]_ap = 0, [m-]_ap = 158.2 mM"
+    },
+    "H2_furosemide": {
+      "passed": true,
+      "value": {
+        "predicted_pct": -38.82,
+        "measured_pct": -36.0,
+        "wound_current_uA_cm2": 205.671,
+        "radial_ring_change_pct": -38.82,
+        "intact_tep_mV": 20.43,
+        "intact_tep_change_pct": -31.9,
+        "conc_final_mM": {
+          "na": 10.87,
+          "k": 122.98,
+          "cl": 17.85
+        }
+      },
+      "tolerance": "-65% to -15% (measured -36%)",
+      "detail": "Basolateral nkcc_alpha = 0, pre-equilibrated 30 min intact before wounding"
+    },
+    "H2_dids": {
+      "passed": true,
+      "value": {
+        "predicted_pct": -58.54,
+        "measured_pct": -50.0,
+        "wound_current_uA_cm2": 139.391,
+        "radial_ring_change_pct": -58.53,
+        "intact_tep_mV": 18.8,
+        "intact_tep_change_pct": -37.33,
+        "conc_final_mM": {
+          "na": 12.6,
+          "k": 157.13,
+          "cl": 53.73
+        }
+      },
+      "tolerance": "-75% to -25% (measured ~-50%)",
+      "detail": "Apical ClLeak = 0, pre-equilibrated 30 min intact before wounding"
+    },
+    "H2_ouabain_apical": {
+      "passed": true,
+      "value": {
+        "predicted_pct": 0.0,
+        "measured_pct": 0.0,
+        "wound_current_uA_cm2": 336.188,
+        "radial_ring_change_pct": 0.0,
+        "intact_tep_mV": 30.0,
+        "intact_tep_change_pct": 0.0,
+        "conc_final_mM": {
+          "na": 12.39,
+          "k": 138.57,
+          "cl": 34.96
+        }
+      },
+      "tolerance": "|delta| <= 5% (measured n.s., P>0.09)",
+      "detail": "Apical pump_alpha blocked only; basolateral Na/K-ATPase shielded behind TJs"
+    },
+    "H2_aminophylline": {
+      "passed": true,
+      "value": {
+        "predicted_pct": 56.16,
+        "measured_pct": 48.0,
+        "wound_current_uA_cm2": 524.999,
+        "radial_ring_change_pct": 56.14,
+        "intact_tep_mV": 32.29,
+        "intact_tep_change_pct": 7.64,
+        "conc_final_mM": {
+          "na": 12.35,
+          "k": 132.43,
+          "cl": 28.78
+        }
+      },
+      "tolerance": ">= +15% (measured +48%)",
+      "detail": "Primary 3x apical ClLeak activation (2x and 5x reported as sensitivity)"
+    }
+  },
+  "reported": {
+    "baseline": {
+      "value": {
+        "tep_mV": 30.000018329129173,
+        "wound_current_uA_cm2": 336.18750681937956,
+        "wound_edge_radial_uA_cm2": 321.4342122413685,
+        "wound_edge_efield_mV_per_mm": 0.6907281145712324,
+        "vmem_apical_mV": -51.49057324988276,
+        "vmem_basolateral_mV": -81.49059157901193,
+        "na_i_mM": 12.377244737995621,
+        "k_i_mM": 138.62275526200438,
+        "cl_i_mM": 35.0,
+        "na_current_fraction": 0.5000000000000016,
+        "d_na_apical_m2_s": 1.513113362734412e-17,
+        "d_cl_apical_m2_s": 1.6211101228599555e-16,
+        "nkcc_alpha_mol_m2_s": 1.0713180269844565e-07,
+        "bundle_path": "/Users/ly3xqhl8g9/Data/i/theings/piatra/research/galvanomics/packages/epithelium-solver/data/work/cornea-rat/cornea-rat.tbundle"
+      },
+      "detail": "Calibrated intact baseline and untreated corneal wound metrics"
+    },
+    "conservation": {
+      "value": {
+        "max_kcl": 1.430824288031639e-11,
+        "max_charge": 1.4706140213283113e-12
+      },
+      "detail": "Maximum Kirchhoff residual and charge error across all corneal simulations"
+    },
+    "predictions": {
+      "value": [
+        {
+          "id": "H2_na_free",
+          "label": "Na+-free apical ATS (choline+ substitution)",
+          "short_label": "Na+-free",
+          "predicted_pct": -45.74,
+          "measured_pct": -60.5,
+          "measured_sem": 0.0,
+          "predicted_uA_cm2": 182.426,
+          "radial_ring_change_pct": -45.74,
+          "intact_tep_mV": 18.79,
+          "intact_tep_change_pct": -37.37,
+          "source": "Reid 2005 PMC1459277 (39.5% of normal, n=8, P<0.03)"
+        },
+        {
+          "id": "H2_cl_free",
+          "label": "Cl--free apical ATS (methanesulfonate substitution)",
+          "short_label": "Cl--free",
+          "predicted_pct": -9.11,
+          "measured_pct": 137.0,
+          "measured_sem": 0.0,
+          "predicted_uA_cm2": 305.556,
+          "radial_ring_change_pct": -9.11,
+          "intact_tep_mV": 34.27,
+          "intact_tep_change_pct": 14.25,
+          "source": "Reid 2005 PMC1459277 (237% of normal, n=12, P<0.001)"
+        },
+        {
+          "id": "H2_furosemide",
+          "label": "Furosemide 20 uM (basolateral NKCC1 block)",
+          "short_label": "Furosemide",
+          "predicted_pct": -38.82,
+          "measured_pct": -36.0,
+          "measured_sem": 0.0,
+          "predicted_uA_cm2": 205.671,
+          "radial_ring_change_pct": -38.82,
+          "intact_tep_mV": 20.43,
+          "intact_tep_change_pct": -31.9,
+          "source": "Reid 2005 PMC1459277 (-36%, n=10, P<0.01; intact TCPD -72%)"
+        },
+        {
+          "id": "H2_dids",
+          "label": "DIDS 200 uM (apical Cl- channel block)",
+          "short_label": "DIDS",
+          "predicted_pct": -58.54,
+          "measured_pct": -50.0,
+          "measured_sem": 0.0,
+          "predicted_uA_cm2": 139.391,
+          "radial_ring_change_pct": -58.53,
+          "intact_tep_mV": 18.8,
+          "intact_tep_change_pct": -37.33,
+          "source": "Vieira 2011 PMC3045448 ('almost halved', P<0.03)"
+        },
+        {
+          "id": "H2_ouabain_apical",
+          "label": "Topical apical ouabain 2 mM (pump shielded by tight junctions)",
+          "short_label": "Ap. ouabain",
+          "predicted_pct": 0.0,
+          "measured_pct": 0.0,
+          "measured_sem": 0.0,
+          "predicted_uA_cm2": 336.188,
+          "radial_ring_change_pct": 0.0,
+          "intact_tep_mV": 30.0,
+          "intact_tep_change_pct": 0.0,
+          "source": "Reid 2005 PMC1459277 (no significant effect, n=7, P>0.09)"
+        },
+        {
+          "id": "H2_aminophylline",
+          "label": "Aminophylline 10 mM (cAMP 3x apical Cl- activation)",
+          "short_label": "Aminoph. 3x",
+          "predicted_pct": 56.16,
+          "measured_pct": 48.0,
+          "measured_sem": 0.0,
+          "predicted_uA_cm2": 524.999,
+          "radial_ring_change_pct": 56.14,
+          "intact_tep_mV": 32.29,
+          "intact_tep_change_pct": 7.64,
+          "source": "Reid 2005 PMC1459277 (+48%, n=6, P<0.04; intact TCPD +188%)"
+        }
+      ],
+      "detail": "Frozen held-out pharmacological predictions vs. Reid 2005 / Vieira 2011"
+    },
+    "controls_and_sensitivity": {
+      "value": {
+        "controls": {
+          "ouabain_basal": {
+            "label": "Basolateral ouabain (negative control: basolateral pump blocked)",
+            "predicted_pct": -32.8,
+            "wound_current_uA_cm2": 225.908,
+            "intact_tep_mV": 20.09,
+            "intact_tep_change_pct": -33.02,
+            "conc_final_mM": {
+              "na": 70.96,
+              "k": 77.85,
+              "cl": 32.81
+            }
+          },
+          "aminophylline_2x": {
+            "label": "Aminophylline sensitivity (2x apical ClLeak)",
+            "predicted_pct": 31.64,
+            "wound_current_uA_cm2": 442.552,
+            "intact_tep_mV": 31.68,
+            "intact_tep_change_pct": 5.6,
+            "conc_final_mM": {
+              "na": 12.36,
+              "k": 134.31,
+              "cl": 30.67
+            }
+          },
+          "aminophylline_5x": {
+            "label": "Aminophylline sensitivity (5x apical ClLeak)",
+            "predicted_pct": 94.04,
+            "wound_current_uA_cm2": 652.344,
+            "intact_tep_mV": 32.78,
+            "intact_tep_change_pct": 9.28,
+            "conc_final_mM": {
+              "na": 12.34,
+              "k": 130.68,
+              "cl": 27.03
+            }
+          }
+        },
+        "deep_tear_bath_1000um": {
+          "baseline_wound_uA_cm2": 337.566,
+          "baseline_tep_mV": 30.0,
+          "deltas_pct": {
+            "H2_na_free": -45.75,
+            "H2_cl_free": -9.06,
+            "H2_furosemide": -38.85,
+            "H2_dids": -58.59,
+            "H2_ouabain_apical": 0.0,
+            "H2_aminophylline": 56.45
+          }
+        },
+        "rt_1000_ohm_cm2": {
+          "baseline_wound_uA_cm2": 717.562,
+          "baseline_tep_mV": 30.0,
+          "deltas_pct": {
+            "H2_na_free": -39.1,
+            "H2_cl_free": -13.42,
+            "H2_furosemide": -46.49,
+            "H2_dids": -60.03,
+            "H2_ouabain_apical": 0.0,
+            "H2_aminophylline": 43.57
+          }
+        },
+        "rt_4000_ohm_cm2": {
+          "baseline_wound_uA_cm2": 166.115,
+          "baseline_tep_mV": 30.0,
+          "deltas_pct": {
+            "H2_na_free": -44.6,
+            "H2_cl_free": -2.3,
+            "H2_furosemide": -27.3,
+            "H2_dids": -58.43,
+            "H2_ouabain_apical": 0.0,
+            "H2_aminophylline": 71.24
+          }
+        },
+        "primary_runs": {
+          "normal": {
+            "intact_tep_mV": 30.000018329129173,
+            "intact_vmem_apical_mV": -51.49057324988276,
+            "intact_vmem_basolateral_mV": -81.49059157901193,
+            "wound_current_uA_cm2": 336.18750681937956,
+            "wound_current_nA": 407.3928160583311,
+            "wound_area_mm2": 0.1211802365628082,
+            "wound_edge_radial_uA_cm2": 321.4342122413685,
+            "wound_edge_efield_mV_per_mm": 0.6907281145712324,
+            "conc_final_mM": {
+              "na": 12.386863861688557,
+              "k": 138.5704123121491,
+              "cl": 34.958959263857246
+            },
+            "max_kcl_residual": 9.62041977200984e-12,
+            "max_charge_error": 1.0750030897532502e-12,
+            "steps": 220
+          },
+          "H2_na_free": {
+            "intact_tep_mV": 18.78891587135606,
+            "intact_vmem_apical_mV": -63.48514149890226,
+            "intact_vmem_basolateral_mV": -82.27405737025832,
+            "wound_current_uA_cm2": 182.42561149106794,
+            "wound_current_nA": 221.06378755602555,
+            "wound_area_mm2": 0.1211802365628082,
+            "wound_edge_radial_uA_cm2": 174.42491519133938,
+            "wound_edge_efield_mV_per_mm": 0.40279048504429016,
+            "conc_final_mM": {
+              "na": 9.447397354729192,
+              "k": 135.94948962064333,
+              "cl": 29.39798999032738
+            },
+            "max_kcl_residual": 5.129592048640343e-12,
+            "max_charge_error": 1.254507619147645e-12,
+            "steps": 220
+          },
+          "H2_cl_free": {
+            "intact_tep_mV": 34.27410161233379,
+            "intact_vmem_apical_mV": -44.241340153945245,
+            "intact_vmem_basolateral_mV": -78.51544176627903,
+            "wound_current_uA_cm2": 305.55631107468224,
+            "wound_current_nA": 370.27386059289,
+            "wound_area_mm2": 0.1211802365628082,
+            "wound_edge_radial_uA_cm2": 292.14469576781903,
+            "wound_edge_efield_mV_per_mm": 0.8561983494982579,
+            "conc_final_mM": {
+              "na": 12.296341259128361,
+              "k": 127.86107591290084,
+              "cl": 24.159490465592537
+            },
+            "max_kcl_residual": 1.0936973784678506e-11,
+            "max_charge_error": 1.0491943357405894e-12,
+            "steps": 220
+          },
+          "H2_furosemide": {
+            "intact_tep_mV": 20.431147327845913,
+            "intact_vmem_apical_mV": -59.343854550316195,
+            "intact_vmem_basolateral_mV": -79.77500187816213,
+            "wound_current_uA_cm2": 205.67095119054036,
+            "wound_current_nA": 249.23254519367458,
+            "wound_area_mm2": 0.1211802365628082,
+            "wound_edge_radial_uA_cm2": 196.65104184217043,
+            "wound_edge_efield_mV_per_mm": 0.4225822833635171,
+            "conc_final_mM": {
+              "na": 10.866847735498602,
+              "k": 122.97707070477054,
+              "cl": 17.845097877610872
+            },
+            "max_kcl_residual": 6.837389022455334e-12,
+            "max_charge_error": 1.1332352169115975e-12,
+            "steps": 220
+          },
+          "H2_dids": {
+            "intact_tep_mV": 18.802327080724513,
+            "intact_vmem_apical_mV": -68.10823987385712,
+            "intact_vmem_basolateral_mV": -86.91056695458163,
+            "wound_current_uA_cm2": 139.3912000037473,
+            "wound_current_nA": 168.91458591227808,
+            "wound_area_mm2": 0.1211802365628082,
+            "wound_edge_radial_uA_cm2": 133.28658956043898,
+            "wound_edge_efield_mV_per_mm": 0.2864187793288763,
+            "conc_final_mM": {
+              "na": 12.596577323172268,
+              "k": 157.1325931272393,
+              "cl": 53.73036616004803
+            },
+            "max_kcl_residual": 5.398228545759139e-12,
+            "max_charge_error": 1.0378442631924931e-12,
+            "steps": 220
+          },
+          "H2_ouabain_apical": {
+            "intact_tep_mV": 30.000018329129173,
+            "intact_vmem_apical_mV": -51.49057324988276,
+            "intact_vmem_basolateral_mV": -81.49059157901193,
+            "wound_current_uA_cm2": 336.18750681937956,
+            "wound_current_nA": 407.3928160583311,
+            "wound_area_mm2": 0.1211802365628082,
+            "wound_edge_radial_uA_cm2": 321.4342122413685,
+            "wound_edge_efield_mV_per_mm": 0.6907281145712324,
+            "conc_final_mM": {
+              "na": 12.386863861688557,
+              "k": 138.5704123121491,
+              "cl": 34.958959263857246
+            },
+            "max_kcl_residual": 9.62041977200984e-12,
+            "max_charge_error": 1.0750030897532502e-12,
+            "steps": 220
+          },
+          "H2_aminophylline": {
+            "intact_tep_mV": 32.292952608702805,
+            "intact_vmem_apical_mV": -47.56657979455207,
+            "intact_vmem_basolateral_mV": -79.85953240325487,
+            "wound_current_uA_cm2": 524.998854336373,
+            "wound_current_nA": 636.1948536368496,
+            "wound_area_mm2": 0.1211802365628082,
+            "wound_edge_radial_uA_cm2": 501.89407792861863,
+            "wound_edge_efield_mV_per_mm": 1.0785172733939778,
+            "conc_final_mM": {
+              "na": 12.352405738725126,
+              "k": 132.42764956341475,
+              "cl": 28.781564539732237
+            },
+            "max_kcl_residual": 9.615282500778738e-12,
+            "max_charge_error": 1.1781889356844505e-12,
+            "steps": 220
+          }
+        }
+      },
+      "detail": "Negative control (basolateral ouabain), aminophylline fold sensitivity (2x, 5x), apical bath depth (1000 um), and tight-junction resistance (1000, 4000 ohm*cm^2) sensitivities; reported, not judged"
+    }
+  },
+  "baseline_calibration": {
+    "rt_ohm_cm2": 2000.0,
+    "pump_alpha": 3e-07,
+    "k_leak_bl": 5e-16,
+    "d_na_ap": 1.513113362734412e-17,
+    "d_cl_ap": 1.6211101228599555e-16,
+    "nkcc_alpha": 1.0713180269844565e-07,
+    "v_ap_v": -0.05149089617526333,
+    "v_bl_v": -0.08149089617526334,
+    "tep_mv": 30.000000000000007,
+    "na_i_mm": 12.377244737995621,
+    "k_i_mm": 138.62275526200438,
+    "cl_i_mm": 35.0,
+    "na_current_fraction": 0.5000000000000016,
+    "intact_current_uA_cm2": 15.0
+  },
+  "frozen_config_sha256": {
+    "normal": "6b86f716405c82ceb1ac6cb42bb8f795d92c9d3f9d8a1101c09833cd3850c3a6",
+    "H2_na_free": "9865657c07c62209f79dc86edf849c64f08776946d46538d41aceeb4c9ecfee1",
+    "H2_cl_free": "7e08dc7a9220aff22c2870025979dd53f47ac1c3aed6735686704518c2c0428f",
+    "H2_furosemide": "b93b831f457d671806fc22ba35545ec442df58cdb10b0504384bab17ceb04671",
+    "H2_dids": "9592f18d8793bc9403480e8eece4f8d76de640dd0a1b5f3a769bc17e496ad731",
+    "H2_ouabain_apical": "443c3ab1e3f95424610e78ea2f6e88486a8eb7fe6442b044728aeca5ef3e11fc",
+    "H2_aminophylline": "cf127a6ef485374b73f6b27e8fb673d04209109b2462794849b9a9e8ca2acd2d",
+    "ouabain_basal": "e8169cf5f508988b2b74fd5ef56df9683cd3f2231fb92682fdbd857410bb31ab",
+    "aminophylline_2x": "aaa3891da1f7a37f28b638026442d1321426d51b6dc85fcc97b813138f461ce8",
+    "aminophylline_5x": "30f3cbfeb248bdbfb379e7eb8bd4c6e71047dc182e02b7756927e6ebf9633d6d",
+    "deep_normal": "9bdb6845d8a430064828060309271d3722eeab0d4a15afd0b022d888ec3e69f5",
+    "deep_H2_na_free": "b9553d10d00307e06368d8bc84e9f0f26ad29479103bcc0fc3b105a0a0a20899",
+    "deep_H2_cl_free": "0e1a4d8122436d8ac004f284d96c24915f29055001b393bfffad07353d534abb",
+    "deep_H2_furosemide": "1dd939529a469b01a74dae058c4116de75c0e5d659a37e37c8c84270ef36ba0a",
+    "deep_H2_dids": "ab4d7cceb8227e95edb7f941c306c8b899eb35fb81668ed1174a8beadd8ef390",
+    "deep_H2_ouabain_apical": "893b78100ac6be9a6bcdd0b3300a40deeeffef052e247cddbe4882eb9e842542",
+    "deep_H2_aminophylline": "ab84b1cb5cdaa43dbc9e8a3632a279bfe9dca8cfc74642d8d08a6217319e255e",
+    "rt1000_normal": "87d28885be4506bf3cebe0df33ff601710933ebc3e291d88366edd79d24ccaee",
+    "rt1000_H2_na_free": "1e3e306fa19b20fe1c652487190f062ac12b7d33e44cc87496884bbb69a242d2",
+    "rt1000_H2_cl_free": "d22f80b49b12325298d9b3c2d12f8ccf8982981fec789e8c92ae2a934447e215",
+    "rt1000_H2_furosemide": "299d9acce9ccd0e2503641031900e82f46d08a393bb16c0d5b3bbb2570b5fd76",
+    "rt1000_H2_dids": "71cd39f0d19c03875525cbaa5720ffa9bb9d0ce6960d8831df7d6ce36641b929",
+    "rt1000_H2_ouabain_apical": "b3b5b78f627606854c70841632e097d84c000a6c665e889d772232da0e8bb4e0",
+    "rt1000_H2_aminophylline": "af601fde45fce2643ffcc46792d745ce496807dff8f49635db053e9722c3e8ab",
+    "rt4000_normal": "9beb0e60f970ed919417b24b5972124bd653f0f3faab4fbf32efed73714be6b4",
+    "rt4000_H2_na_free": "d7f4842fc5d025628849c15bd04b48ce34ea68badbdf366d5d9a0fa64d6c87c6",
+    "rt4000_H2_cl_free": "2d6d553ec6f088e13b70da92ec1ccd97e86c51f5dcda128f6285e0a10759acf5",
+    "rt4000_H2_furosemide": "ea7fa0fb7c6821ecfe79a9e35701c1a0a6661e92800542e78f89d6973414ba8a",
+    "rt4000_H2_dids": "2efd3b01f4ab77f915e52176488bad7f2e26165a09a319db15e2ccdabc55a8ec",
+    "rt4000_H2_ouabain_apical": "4683d6c6c9bc6e199e6b814bc0c04d327f30617fcffd2063bbf9e6c6e1e54a1e",
+    "rt4000_H2_aminophylline": "6d181204c737ce8ef643b9d395a78b0e07aadf9482594cffc9dc4d67c327a1d0"
+  },
+  "preincubation_s": 1800.0,
+  "equilibrated_intact_states": {
+    "normal": {
+      "na_i_mm": 12.377244737995172,
+      "k_i_mm": 138.6227552620052,
+      "cl_i_mm": 35.00000000000037,
+      "v_ap_v": -0.05149089617526181,
+      "v_bl_v": -0.08149089617526317,
+      "tep_mv": 30.000000000001357,
+      "intact_current_uA_cm2": 15.000000000000679,
+      "final_dna_dt_mm_s": 2.213337053820058e-18,
+      "final_dcl_dt_mm_s": 1.0402684152954272e-16
+    },
+    "H2_na_free": {
+      "na_i_mm": 9.447923209273144,
+      "k_i_mm": 135.9754779435427,
+      "cl_i_mm": 29.423401152815853,
+      "v_ap_v": -0.06348530418007052,
+      "v_bl_v": -0.08227428661747403,
+      "tep_mv": 18.78898243740351,
+      "intact_current_uA_cm2": 9.394491218701756,
+      "final_dna_dt_mm_s": 2.7933088660434576e-05,
+      "final_dcl_dt_mm_s": -0.001077293616384305
+    },
+    "H2_cl_free": {
+      "na_i_mm": 12.283671270283147,
+      "k_i_mm": 127.90000907345356,
+      "cl_i_mm": 24.183680343736718,
+      "v_ap_v": -0.04424179177212789,
+      "v_bl_v": -0.07851595047589993,
+      "tep_mv": 34.27415870377204,
+      "intact_current_uA_cm2": 17.13707935188602,
+      "final_dna_dt_mm_s": 0.0001267352326200242,
+      "final_dcl_dt_mm_s": -0.0020845497750869896
+    },
+    "H2_furosemide": {
+      "na_i_mm": 10.859587857550265,
+      "k_i_mm": 123.01504616577252,
+      "cl_i_mm": 17.874634023322795,
+      "v_ap_v": -0.05934371186725801,
+      "v_bl_v": -0.07977533541465452,
+      "tep_mv": 20.431623547396512,
+      "intact_current_uA_cm2": 10.215811773698256,
+      "final_dna_dt_mm_s": 0.00010445838223649688,
+      "final_dcl_dt_mm_s": -0.00444722508673571
+    },
+    "H2_dids": {
+      "na_i_mm": 12.589182811341532,
+      "k_i_mm": 157.12665186911912,
+      "cl_i_mm": 53.71583468046066,
+      "v_ap_v": -0.06810861225673691,
+      "v_bl_v": -0.08691067654417345,
+      "tep_mv": 18.80206428743654,
+      "intact_current_uA_cm2": 9.40103214371827,
+      "final_dna_dt_mm_s": -0.0002542270090937529,
+      "final_dcl_dt_mm_s": 0.006686386174690306
+    },
+    "H2_ouabain_apical": {
+      "na_i_mm": 12.377244737995172,
+      "k_i_mm": 138.6227552620052,
+      "cl_i_mm": 35.00000000000037,
+      "v_ap_v": -0.05149089617526181,
+      "v_bl_v": -0.08149089617526317,
+      "tep_mv": 30.000000000001357,
+      "intact_current_uA_cm2": 15.000000000000679,
+      "final_dna_dt_mm_s": 2.213337053820058e-18,
+      "final_dcl_dt_mm_s": 1.0402684152954272e-16
+    },
+    "H2_aminophylline": {
+      "na_i_mm": 12.34545502248914,
+      "k_i_mm": 132.5403353105996,
+      "cl_i_mm": 28.885790333088746,
+      "v_ap_v": -0.047566768981431015,
+      "v_bl_v": -0.07985985036560198,
+      "tep_mv": 32.29308138417096,
+      "intact_current_uA_cm2": 16.14654069208548,
+      "final_dna_dt_mm_s": 7.658541021281725e-05,
+      "final_dcl_dt_mm_s": -0.000892295554886042
+    },
+    "ouabain_basal": {
+      "na_i_mm": 70.8934975522263,
+      "k_i_mm": 77.94500457832503,
+      "cl_i_mm": 32.83850213055133,
+      "v_ap_v": -0.04502780722594234,
+      "v_bl_v": -0.06512208305258836,
+      "tep_mv": 20.094275826646026,
+      "intact_current_uA_cm2": 10.047137913323013,
+      "final_dna_dt_mm_s": 0.02903023595200977,
+      "final_dcl_dt_mm_s": 0.0004887482195048853
+    },
+    "aminophylline_2x": {
+      "na_i_mm": 12.353524771780227,
+      "k_i_mm": 134.39620093649341,
+      "cl_i_mm": 30.749725708273647,
+      "v_ap_v": -0.04866862849441182,
+      "v_bl_v": -0.0803478177944881,
+      "tep_mv": 31.67918930007628,
+      "intact_current_uA_cm2": 15.839594650038139,
+      "final_dna_dt_mm_s": 5.473786290361297e-05,
+      "final_dcl_dt_mm_s": -0.0006946301794077918
+    },
+    "aminophylline_5x": {
+      "na_i_mm": 12.339402695995076,
+      "k_i_mm": 130.837823780858,
+      "cl_i_mm": 27.177226476853082,
+      "v_ap_v": -0.04663632480570092,
+      "v_bl_v": -0.07942068293165601,
+      "tep_mv": 32.78435812595509,
+      "intact_current_uA_cm2": 16.39217906297754,
+      "final_dna_dt_mm_s": 9.513817068090521e-05,
+      "final_dcl_dt_mm_s": -0.0010111931544052283
+    }
+  },
+  "all_passed": false,
+  "finished_utc": "2026-12-01T22:18:45+00:00"
+}

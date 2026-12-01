@@ -17,7 +17,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
 from episolver.channels import CHANNELS, ChannelModel, GapJunctionGate
-from episolver.flux import Constants, PumpParameters, electroflux, pump_nak
+from episolver.flux import Constants, PumpParameters, electroflux, nkcc_flux, pump_nak
 from episolver.geometry import UM, BathGrid, Tissue, point_in_polygon
 from episolver.params import RunConfig
 
@@ -91,9 +91,11 @@ class Epithelium:
             for d in DOMAINS
         }
         self.alpha = {d: getattr(config, d).pump_alpha for d in DOMAINS}
+        self.nkcc = {d: getattr(config, d).nkcc_alpha for d in DOMAINS}
         self.has_pump = "na" in self.ions and "k" in self.ions
         self.i_na = self.ions.index("na") if self.has_pump else -1
         self.i_k = self.ions.index("k") if self.has_pump else -1
+        self.i_cl = self.ions.index("cl") if "cl" in self.ions else -1
         v0 = config.initial_vmem_mv * 1e-3
         self.channels: dict[str, list[ChannelState]] = {}
         for d in DOMAINS:
@@ -201,6 +203,19 @@ class Epithelium:
             )
             flux[self.i_na] += f_na
             flux[self.i_k] += f_k
+        if self.has_pump and self.i_cl >= 0 and self.nkcc[domain] > 0:
+            j = nkcc_flux(
+                self.conc[self.i_na],
+                self.conc[self.i_k],
+                self.conc[self.i_cl],
+                out[self.i_na],
+                out[self.i_k],
+                out[self.i_cl],
+                self.nkcc[domain],
+            )
+            flux[self.i_na] += j
+            flux[self.i_k] += j
+            flux[self.i_cl] += 2.0 * j
         return flux
 
     def pump_rate(self, domain: str, v: np.ndarray) -> np.ndarray:
@@ -425,6 +440,27 @@ class Epithelium:
         self.shunt_nodes = np.concatenate(nodes) if nodes else np.zeros(0, int)
         self.shunt_g = np.concatenate(conductance) if conductance else np.zeros(0)
         self.shunt_fallback = np.array(fallback, dtype=int)
+
+    def wound_shunt_current_a(self) -> float:
+        """Total outward electrical current [A] from basal to apical bath via the wound shunt."""
+        if not self.wounded:
+            return 0.0
+        phi_ap = self.phi_bath("apical")
+        phi_bl = self.phi_bath("basolateral")
+        total = 0.0
+        if len(self.shunt_nodes):
+            total += float(
+                np.sum(self.shunt_g * (phi_bl[self.shunt_nodes] - phi_ap[self.shunt_nodes]))
+            )
+        if len(self.shunt_fallback):
+            cidx, cw = self.cell_nodes
+            dead = self.shunt_fallback
+            dv = (phi_bl[cidx[dead]] * cw[dead]).sum(axis=1) - (
+                phi_ap[cidx[dead]] * cw[dead]
+            ).sum(axis=1)
+            g = self.shunt_sigma * self.tissue.area_m2[dead] / self.tissue.height_m
+            total += float(np.sum(g * dv))
+        return total
 
     def snapshot(self) -> Frame:
         frame = Frame(self.time_s)

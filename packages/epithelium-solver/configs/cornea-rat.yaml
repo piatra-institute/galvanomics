@@ -1,0 +1,118 @@
+# Rat corneal epithelium baseline (H2; docs/cornea.md).
+# Generated purely from intact normal-ATS steady-state calibration
+# (TEP = 30.0 mV, [Cl-]i = 35.0 mM, 50/50 Na+/Cl- split; zero wound/drug fit).
+name: cornea-rat
+description: 'Rat corneal epithelium (H2): Normal ATS control'
+footprint:
+  kind: hex
+  cols: 30
+  rows: 30
+  radius_um: 27.0
+  bundle: null
+height_um: 50.0
+wound:
+  kind: circle
+  x_um: 736.554605918665
+  y_um: 614.25
+  r_um: 200.0
+ions:
+- name: na
+  z: 1
+  d_free: 1.33e-09
+  cell: 12.377244737995172
+  bath_apical: 153.1
+  bath_basal: 153.1
+- name: k
+  z: 1
+  d_free: 1.96e-09
+  cell: 138.6227552620052
+  bath_apical: 5.1
+  bath_basal: 5.1
+- name: cl
+  z: -1
+  d_free: 2.03e-09
+  cell: 35.00000000000037
+  bath_apical: 131.34
+  bath_basal: 131.34
+- name: m
+  z: -1
+  d_free: 1.0e-09
+  cell: 12.0
+  bath_apical: 26.86
+  bath_basal: 26.86
+- name: p
+  z: -1
+  d_free: 0.0
+  cell: 104.0
+  bath_apical: 0.0
+  bath_basal: 0.0
+- name: ch
+  z: 1
+  d_free: 1.1e-09
+  cell: 0.0
+  bath_apical: 0.0
+  bath_basal: 0.0
+initial_conc_from_bundle: false
+apical:
+  base_d:
+    na: 2.0e-18
+    k: 1.0e-18
+    cl: 1.0e-18
+    m: 0.0
+    p: 0.0
+    ch: 0.0
+  pump_alpha: 0.0
+  nkcc_alpha: 0.0
+  channels:
+  - type: NaLeak
+    max_d: 1.513113362734412e-17
+  - type: ClLeak
+    max_d: 1.6211101228599555e-16
+basolateral:
+  base_d:
+    na: 2.0e-18
+    k: 1.0e-18
+    cl: 1.0e-18
+    m: 0.0
+    p: 0.0
+    ch: 0.0
+  pump_alpha: 3.0e-07
+  nkcc_alpha: 1.0713180269844565e-07
+  channels:
+  - type: KLeak
+    max_d: 5.0e-16
+gap_junctions:
+  enabled: true
+  surface: 5.0e-08
+  pore_m: 2.6e-08
+  voltage_gated: true
+  threshold_mv: 15.0
+  minimum: 0.1
+tight_junctions:
+  resistance_ohm_cm2: 2000.0
+baths:
+  apical_thickness_um: 200.0
+  basal_thickness_um: 200.0
+  spacing_um: 20.0
+  margin_um: 100.0
+time:
+  init_dt_s: 0.01
+  init_s: 0.2
+  dt_s: 0.01
+  sim_s: 2.0
+  sample_s: 0.1
+constants:
+  temperature_k: 310.0
+  gas_constant: 8.314
+  faraday: 96485.0
+  membrane_thickness_m: 7.5e-09
+  capacitance_f_per_m2: 0.05
+pump:
+  km_na: 12.0
+  km_k: 0.2
+  km_atp: 0.5
+  atp: 1.5
+  adp: 0.1
+  pi: 0.1
+  delta_g_atp: -37000.0
+initial_vmem_mv: -51.49089617526181

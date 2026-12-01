@@ -202,5 +202,20 @@ def skin_rivals(
     typer.echo(f"wrote {(run_rivals_b2 if b2 else run_rivals)(runs_dir)}")
 
 
+@app.command("cornea")
+def cornea(
+    runs_dir: Path = typer.Option(DEFAULT_RUNS),
+    work_root: Path = typer.Option(DEFAULT_WORK),
+    workers: int = typer.Option(6, min=1, help="parallel corneal simulations"),
+) -> None:
+    """Held-out multi-drug rat corneal study (H2); writes runs/cornea/result.json and
+    exports data/work/cornea-rat/cornea-rat.tbundle."""
+    from episolver.cornea import run_cornea_study
+
+    cfg_out = PACKAGE_ROOT / "configs" / "cornea-rat.yaml"
+    out = run_cornea_study(runs_dir, work_root, config_out=cfg_out, workers=workers)
+    typer.echo(f"wrote {out}")
+
+
 if __name__ == "__main__":
     app()
