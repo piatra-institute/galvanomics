@@ -24,7 +24,7 @@ from episolver.solver import Epithelium
 
 
 def test_ats_baths_are_electroneutral() -> None:
-    for variant in ("normal", "na_free", "cl_free"):
+    for variant in ("normal", "na_free", "cl_free", "high_k"):
         ions = ats_ions(variant, na_i=12.0, k_i=139.0, cl_i=35.0)
         ap_charge = sum(i.z * i.bath_apical for i in ions)
         bl_charge = sum(i.z * i.bath_basal for i in ions)
@@ -93,3 +93,71 @@ def test_nkcc_block_drains_intracellular_chloride() -> None:
     st = equilibrate_intact_column(bl, furo, preincubate_s=1800.0)
     assert st.cl_i_mm < 25.0
     assert st.tep_mv < bl.tep_mv
+
+
+def test_electrodiffusive_shunt_matches_ohmic_on_symmetric_bath() -> None:
+    """For symmetric baths, GHK electrodiffusive shunts must match Ohmic shunts identically."""
+    bl = calibrate_intact_baseline()
+    normal = InterventionSpec(id="normal", label="Normal", short_label="Ctrl")
+    st = equilibrate_intact_column(bl, normal, preincubate_s=0.0)
+    fast = TimeSpec(init_dt_s=0.01, init_s=0.1, dt_s=0.01, sim_s=0.2, sample_s=0.1)
+
+    cfg_ohm = build_cornea_config(
+        "ohm", bl, st, normal, cols=8, rows=8, wound_radius_um=60.0, time_spec=fast
+    )
+    cfg_ghk = build_cornea_config(
+        "ghk",
+        bl,
+        st,
+        normal,
+        cols=8,
+        rows=8,
+        wound_radius_um=60.0,
+        time_spec=fast,
+        electrodiffusive=True,
+    )
+    m_ohm = Epithelium(cfg_ohm, build_tissue(cfg_ohm))
+    m_ohm.run()
+    m_ghk = Epithelium(cfg_ghk, build_tissue(cfg_ghk))
+    m_ghk.run()
+
+    assert m_ghk.diag.max_kcl_residual <= 1e-9
+    assert m_ghk.diag.max_charge_error <= 1e-6
+    i_ohm = m_ohm.wound_shunt_current_a()
+    i_ghk = m_ghk.wound_shunt_current_a()
+    assert abs(i_ghk - i_ohm) / abs(i_ohm) < 1e-8
+
+
+def test_electrodiffusive_asymmetric_bath_conservation_and_flux_identity() -> None:
+    """Asymmetric Cl--free & high-K+ runs must conserve KCL/charge and satisfy I = F sum(z Phi)."""
+    bl = calibrate_intact_baseline()
+    fast = TimeSpec(init_dt_s=0.01, init_s=0.1, dt_s=0.01, sim_s=0.2, sample_s=0.1)
+    for variant in ("cl_free", "high_k"):
+        spec = InterventionSpec(
+            id=variant, label=variant, short_label=variant, apical_bath=variant
+        )
+        st = equilibrate_intact_column(bl, spec, preincubate_s=60.0, electrodiffusive=True)
+        cfg = build_cornea_config(
+            f"asym-{variant}",
+            bl,
+            st,
+            spec,
+            cols=8,
+            rows=8,
+            wound_radius_um=60.0,
+            time_spec=fast,
+            electrodiffusive=True,
+        )
+        model = Epithelium(cfg, build_tissue(cfg))
+        model.run()
+        assert model.diag.max_kcl_residual <= 1e-9
+        assert model.diag.max_charge_error <= 1e-6
+        fluxes = model.wound_shunt_ion_fluxes_mol_s()
+        i_from_flux = model.const.faraday * sum(
+            model.z[i] * fluxes[ion] for i, ion in enumerate(model.ions)
+        )
+        assert abs(model.wound_shunt_current_a() - i_from_flux) < 1e-18
+        if variant == "high_k":
+            # 20 mM apical K+ vs 5.1 mM basal K+ must drive inward K+ influx (< 0 outward).
+            assert fluxes["k"] < 0.0
+

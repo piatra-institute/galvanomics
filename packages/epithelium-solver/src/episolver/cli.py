@@ -207,9 +207,17 @@ def cornea(
     runs_dir: Path = typer.Option(DEFAULT_RUNS),
     work_root: Path = typer.Option(DEFAULT_WORK),
     workers: int = typer.Option(6, min=1, help="parallel corneal simulations"),
+    electrodiffusive: bool = typer.Option(
+        False, help="run follow-up H2b with ion-resolved GHK tight junctions & wound shunts"
+    ),
 ) -> None:
-    """Held-out multi-drug rat corneal study (H2); writes runs/cornea/result.json and
-    exports data/work/cornea-rat/cornea-rat.tbundle."""
+    """Held-out multi-drug rat corneal study (H2, or with --electrodiffusive H2b)."""
+    if electrodiffusive:
+        from episolver.cornea import run_cornea_electrodiffusive_study
+
+        out = run_cornea_electrodiffusive_study(runs_dir, workers=workers)
+        typer.echo(f"wrote {out}")
+        return
     from episolver.cornea import run_cornea_study
 
     cfg_out = PACKAGE_ROOT / "configs" / "cornea-rat.yaml"

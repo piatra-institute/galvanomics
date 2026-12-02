@@ -52,6 +52,7 @@ def collect_data() -> dict[str, Any]:
         ("Skin Rivals B2", EPI_RUNS / "skin-rivals-b2" / "result.json"),
         ("CellGemma Phase 0", CG_RUNS / "phase0" / "result.json"),
         ("Rat Cornea (H2)", EPI_RUNS / "cornea" / "result.json"),
+        ("Rat Cornea GHK (H2b)", EPI_RUNS / "cornea-electrodiffusive" / "result.json"),
     ]
     for suite, path in sources:
         rec = _load_json(path)
@@ -172,8 +173,9 @@ def collect_data() -> dict[str, Any]:
     kc_bridge = _load_json(CG_WORK / "keratinocyte-bridge" / "bridge.json")
     tahoe_bridge = _load_json(CG_WORK / "tahoe-scenarios" / "bridge.json")
 
-    # 4. Rat Cornea held-out validation (populated once Step 2 completes).
+    # 4. Rat Cornea held-out validation (H2 Ohmic + H2b GHK electrodiffusive).
     cornea_rec = _load_json(EPI_RUNS / "cornea" / "result.json")
+    cornea_h2b = _load_json(EPI_RUNS / "cornea-electrodiffusive" / "result.json")
 
     # 5. Embedded figures (Blender renders + existing PNGs).
     figures = {
@@ -200,6 +202,7 @@ def collect_data() -> dict[str, Any]:
             "tahoe": tahoe_bridge,
         },
         "cornea": cornea_rec,
+        "cornea_h2b": cornea_h2b,
         "figures": figures,
     }
 
@@ -821,6 +824,40 @@ function svgEl(tag, attrs, text) {
       }).join("") + `</tr>`;
     });
     html += `</tbody></table></div>`;
+  }
+
+  const h2b = DATA.cornea_h2b;
+  if (h2b) {
+    const diag = h2b.reported?.diagnostics?.value || {};
+    const h2bChecks = Object.entries(h2b.checks || {});
+    const h2bPass = h2bChecks.filter(([, v]) => v.passed).length;
+    const share = diag.normal_ion_current_share || {};
+    const clIn = h2b.checks?.H2b_cl_influx?.value || {};
+    const hiK = h2b.checks?.H2b_high_k_reversal?.value || {};
+    html += `<div class="card"><h2>Follow-Up H2b: Ion-Resolved GHK Electrodiffusion &amp; Vieira 2011 Flux Tests (${h2bPass}/${h2bChecks.length} PASS)</h2>
+      <p class="sub">Zero-free-parameter upgrade of tight junctions &amp; wound shunt from Ohmic resistors to ion-resolved Nernst–Planck/GHK electrodiffusion. Symmetric baths match Ohmic H2 to <code>&lt; 1.4e-12%</code>; both untouched Vieira 2011 ion-flux tests pass; and all passive mechanisms fail to reproduce Reid 2005's <code>+137%</code> Cl⁻-free surge — proving active low-[Cl⁻] channel regulation is required.</p>
+      <div class="grid-2">
+        <div>
+          <h3>Untouched Vieira 2011 Ion-Specific Wound Flux Checks</h3>
+          <table><thead><tr><th>Check</th><th>Frozen Model Result</th><th>Verdict</th></tr></thead><tbody>
+            <tr><td><code>H2b_cl_influx</code></td><td>Inward Cl⁻ <code>${(clIn.cl_outward_flux_nmol_cm2_s ?? 0).toFixed(2)} nmol/cm²/s</code> carrying <b>${((share.cl ?? 0)*100).toFixed(1)}%</b> of outward wound current (Na⁺ ${((share.na ?? 0)*100).toFixed(1)}%, K⁺ ${((share.k ?? 0)*100).toFixed(1)}%)</td><td><span class="pill ${h2b.checks?.H2b_cl_influx?.passed ? "pass" : "fail"}">${h2b.checks?.H2b_cl_influx?.passed ? "PASS" : "FAIL"}</span></td></tr>
+            <tr><td><code>H2b_high_k_reversal</code></td><td>Wound K⁺ reverses from <code>+${(hiK.normal_5mM_k_outward_nmol_cm2_s ?? 0).toFixed(3)}</code> (5.1 mM) to <code>${(hiK.high_k_20mM_k_outward_nmol_cm2_s ?? 0).toFixed(2)} nmol/cm²/s</code> (20 mM K⁺, inward)</td><td><span class="pill ${h2b.checks?.H2b_high_k_reversal?.passed ? "pass" : "fail"}">${h2b.checks?.H2b_high_k_reversal?.passed ? "PASS" : "FAIL"}</span></td></tr>
+            <tr><td><code>H2b_na_free</code></td><td><code>${(h2b.checks?.H2b_na_free?.value?.predicted_pct ?? 0).toFixed(1)}%</code> vs. Reid 2005 <code>-60.5%</code></td><td><span class="pill ${h2b.checks?.H2b_na_free?.passed ? "pass" : "fail"}">${h2b.checks?.H2b_na_free?.passed ? "PASS" : "FAIL"}</span></td></tr>
+            <tr><td><code>H2b_cl_free</code></td><td><code>${(h2b.checks?.H2b_cl_free?.value?.predicted_pct ?? 0).toFixed(1)}%</code> (intact TEP <code>${(h2b.checks?.H2b_cl_free?.value?.intact_tep_mV ?? 0).toFixed(1)} mV</code>) vs. Reid 2005 <code>+137%</code></td><td><span class="pill ${h2b.checks?.H2b_cl_free?.passed ? "pass" : "fail"}">${h2b.checks?.H2b_cl_free?.passed ? "PASS" : "FAIL"}</span></td></tr>
+          </tbody></table>
+        </div>
+        <div>
+          <h3>Passive Ceiling on Cl⁻-Free Surge (Reported Diagnostics)</h3>
+          <table><thead><tr><th>Passive Model Variant</th><th>Intact TEP</th><th>[Cl⁻]i</th><th>Cl⁻-free Δ%</th></tr></thead><tbody>
+            <tr><td>H2 Ohmic shunt</td><td><code>34.3 mV</code></td><td><code>24.2 mM</code></td><td><code>-9.1%</code></td></tr>
+            <tr><td>H2b GHK free-solution (0 params)</td><td><code>${(diag.free_solution?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)} mV</code></td><td><code>${(diag.free_solution?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)} mM</code></td><td><code>${(diag.free_solution?.H2_cl_free?.predicted_pct ?? 0).toFixed(1)}%</code></td></tr>
+            <tr><td>H2b + 10:1 anion-selective TJs</td><td><code>${(diag.tj_anion_10x?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)} mV</code></td><td><code>${(diag.tj_anion_10x?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)} mM</code></td><td><code>+${(diag.tj_anion_10x?.H2_cl_free?.predicted_pct ?? 0).toFixed(1)}%</code></td></tr>
+            <tr><td>H2b + 10:1 cation-selective TJs</td><td><code>${(diag.tj_cation_10x?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)} mV</code></td><td><code>${(diag.tj_cation_10x?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)} mM</code></td><td><code>${(diag.tj_cation_10x?.H2_cl_free?.predicted_pct ?? 0).toFixed(1)}%</code></td></tr>
+            <tr><td>H2b + acute 0 s switch</td><td><code>${(diag.acute_0s_switch?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)} mV</code></td><td><code>${(diag.acute_0s_switch?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)} mM</code></td><td><code>+${(diag.acute_0s_switch?.H2_cl_free?.predicted_pct ?? 0).toFixed(1)}%</code></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>`;
   }
   wrap.innerHTML = html;
 

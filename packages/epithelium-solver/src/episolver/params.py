@@ -100,6 +100,17 @@ class GapJunctions(Model):
 
 class TightJunctions(Model):
     resistance_ohm_cm2: float = Field(500.0, description="Assumption: paracellular resistance")
+    electrodiffusive: bool = Field(
+        False,
+        description="Use ion-resolved GHK electrodiffusion for tight junctions and wound shunts "
+        "(reduces exactly to Ohmic for symmetric baths; generates liquid-junction EMF for "
+        "asymmetric baths)",
+    )
+    ion_weights: dict[str, float] | None = Field(
+        None,
+        description="Optional per-ion relative paracellular permeability weights (default 1.0 = "
+        "free-solution mobility ratios, normalized to resistance_ohm_cm2 in the basal bath)",
+    )
 
 
 class Baths(Model):

@@ -140,6 +140,22 @@ class Epithelium:
         junction_per_area = tissue.pair_len_m.sum() / tissue.area_m2.sum()
         r_t = config.tight_junctions.resistance_ohm_cm2 * 1e-4
         self.tj_per_length = 1.0 / (r_t * junction_per_area) if junction_per_area > 0 else 0.0
+        self.electrodiffusive_shunts = config.tight_junctions.electrodiffusive
+        tj_w = config.tight_junctions.ion_weights
+        self.tj_weights = (
+            np.array([float(tj_w.get(name, 1.0)) for name in self.ions], dtype=float)
+            if tj_w is not None
+            else np.ones(len(self.ions), dtype=float)
+        )
+        self.d_tj = self.d_free * self.tj_weights
+        sigma_tj_ref = (
+            self.const.faraday**2
+            / rt
+            * float(np.sum(self.z**2 * self.d_tj * self.bath["basolateral"]))
+        )
+        self.tj_geom_per_length = (
+            self.tj_per_length / sigma_tj_ref if sigma_tj_ref > 0.0 else 0.0
+        )
 
         self.alive = np.ones(n, bool)
         self.wounded = False
@@ -249,6 +265,48 @@ class Epithelium:
             self.const,
         )
 
+    def _bath_branch_ion_fluxes(
+        self, geom: np.ndarray, dv_ap_minus_bl: np.ndarray, d_ions: np.ndarray
+    ) -> np.ndarray:
+        """Ion-resolved GHK molar fluxes [n_ions, M] from apical -> basal bath [mol/s]."""
+        c_ap = self.bath["apical"][:, None]
+        c_bl = self.bath["basolateral"][:, None]
+        flux_per_m = electroflux(
+            c_ap,
+            c_bl,
+            d_ions[:, None],
+            1.0,
+            self.z[:, None],
+            -dv_ap_minus_bl[None, :],
+            self.const,
+        )
+        return flux_per_m * geom[None, :]
+
+    def _bath_branch_current_ap_to_bl(
+        self, geom: np.ndarray, dv_ap_minus_bl: np.ndarray, d_ions: np.ndarray
+    ) -> np.ndarray:
+        """Electrical current [A] from apical -> basal bath across an electrodiffusive branch."""
+        flux = self._bath_branch_ion_fluxes(geom, dv_ap_minus_bl, d_ions)
+        return self.const.faraday * (self.z[:, None] * flux).sum(axis=0)
+
+    def _stamp_electrodiffusive(
+        self,
+        acc: list,
+        a_idx,
+        a_w,
+        b_idx,
+        b_w,
+        geom: np.ndarray,
+        dv0: np.ndarray,
+        d_ions: np.ndarray,
+    ) -> None:
+        i0 = self._bath_branch_current_ap_to_bl(geom, dv0, d_ions)
+        g = (
+            self._bath_branch_current_ap_to_bl(geom, dv0 + DV, d_ions)
+            - self._bath_branch_current_ap_to_bl(geom, dv0 - DV, d_ions)
+        ) / (2 * DV)
+        self._stamp(acc, a_idx, a_w, b_idx, b_w, g, i0 - g * dv0)
+
     # ------------------------------------------------------------------ assembly
     def _stamp(self, acc: list, a_idx, a_w, b_idx, b_w, conductance, source) -> None:
         idx = np.concatenate((a_idx, b_idx), axis=1)
@@ -319,39 +377,84 @@ class Epithelium:
 
         idx, w = self.pair_nodes
         k = pairs_live
+        phi_ap_old = self.phi_bath("apical")
+        phi_bl_old = self.phi_bath("basolateral")
         if self.tj_per_length > 0 and len(k):
-            self._stamp(
-                acc,
-                idx[k] + n,
-                w[k],
-                idx[k] + n + g,
-                w[k],
-                self.tj_per_length * tissue.pair_len_m[k],
-                np.zeros(len(k)),
-            )
+            if self.electrodiffusive_shunts:
+                dv_tj = (phi_ap_old[idx[k]] * w[k]).sum(axis=1) - (
+                    phi_bl_old[idx[k]] * w[k]
+                ).sum(axis=1)
+                self._stamp_electrodiffusive(
+                    acc,
+                    idx[k] + n,
+                    w[k],
+                    idx[k] + n + g,
+                    w[k],
+                    self.tj_geom_per_length * tissue.pair_len_m[k],
+                    dv_tj,
+                    self.d_tj,
+                )
+            else:
+                self._stamp(
+                    acc,
+                    idx[k] + n,
+                    w[k],
+                    idx[k] + n + g,
+                    w[k],
+                    self.tj_per_length * tissue.pair_len_m[k],
+                    np.zeros(len(k)),
+                )
         if self.wounded and len(self.shunt_nodes):
             one = np.ones((len(self.shunt_nodes), 1))
-            self._stamp(
-                acc,
-                self.shunt_nodes[:, None] + n,
-                one,
-                self.shunt_nodes[:, None] + n + g,
-                one,
-                self.shunt_g,
-                np.zeros(len(self.shunt_nodes)),
-            )
+            if self.electrodiffusive_shunts:
+                dv_sh = phi_ap_old[self.shunt_nodes] - phi_bl_old[self.shunt_nodes]
+                self._stamp_electrodiffusive(
+                    acc,
+                    self.shunt_nodes[:, None] + n,
+                    one,
+                    self.shunt_nodes[:, None] + n + g,
+                    one,
+                    self.shunt_geom,
+                    dv_sh,
+                    self.d_free,
+                )
+            else:
+                self._stamp(
+                    acc,
+                    self.shunt_nodes[:, None] + n,
+                    one,
+                    self.shunt_nodes[:, None] + n + g,
+                    one,
+                    self.shunt_g,
+                    np.zeros(len(self.shunt_nodes)),
+                )
         if self.wounded and len(self.shunt_fallback):
             cidx, cw = self.cell_nodes
             dead = self.shunt_fallback
-            self._stamp(
-                acc,
-                cidx[dead] + n,
-                cw[dead],
-                cidx[dead] + n + g,
-                cw[dead],
-                self.shunt_sigma * tissue.area_m2[dead] / tissue.height_m,
-                np.zeros(len(dead)),
-            )
+            if self.electrodiffusive_shunts:
+                dv_fb = (phi_ap_old[cidx[dead]] * cw[dead]).sum(axis=1) - (
+                    phi_bl_old[cidx[dead]] * cw[dead]
+                ).sum(axis=1)
+                self._stamp_electrodiffusive(
+                    acc,
+                    cidx[dead] + n,
+                    cw[dead],
+                    cidx[dead] + n + g,
+                    cw[dead],
+                    tissue.area_m2[dead] / tissue.height_m,
+                    dv_fb,
+                    self.d_free,
+                )
+            else:
+                self._stamp(
+                    acc,
+                    cidx[dead] + n,
+                    cw[dead],
+                    cidx[dead] + n + g,
+                    cw[dead],
+                    self.shunt_sigma * tissue.area_m2[dead] / tissue.height_m,
+                    np.zeros(len(dead)),
+                )
         e = self.grid_edges
         one = np.ones((len(e), 1))
         for d, offset in (("apical", n), ("basolateral", n + g)):
@@ -427,24 +530,56 @@ class Epithelium:
         self.shunt_sigma = 0.5 * (self.sigma["apical"] + self.sigma["basolateral"])
         gx, gy = self.grid.coordinates()
         points = np.column_stack((gx.ravel(), gy.ravel()))
-        nodes, conductance, fallback = [], [], []
+        nodes, conductance, geom_list, area_list, fallback = [], [], [], [], []
         for cell in np.flatnonzero(t.wounded):
             poly = t.verts_um[t.offsets[cell] : t.offsets[cell + 1]]
             inside = np.flatnonzero(point_in_polygon(points, poly))
-            total = self.shunt_sigma * t.area_m2[cell] / t.height_m
+            geom_total = t.area_m2[cell] / t.height_m
+            total = self.shunt_sigma * geom_total
             if len(inside):
                 nodes.append(inside)
                 conductance.append(np.full(len(inside), total / len(inside)))
+                geom_list.append(np.full(len(inside), geom_total / len(inside)))
+                area_list.append(np.full(len(inside), t.area_m2[cell] / len(inside)))
             else:
                 fallback.append(cell)
         self.shunt_nodes = np.concatenate(nodes) if nodes else np.zeros(0, int)
         self.shunt_g = np.concatenate(conductance) if conductance else np.zeros(0)
+        self.shunt_geom = np.concatenate(geom_list) if geom_list else np.zeros(0)
+        self.shunt_area = np.concatenate(area_list) if area_list else np.zeros(0)
         self.shunt_fallback = np.array(fallback, dtype=int)
+
+    def wound_shunt_ion_fluxes_mol_s(self) -> dict[str, float]:
+        """Outward molar ion fluxes [mol/s] (basal -> apical) across the wound shunt.
+
+        Negative values represent influx from tear bath into stroma (matching Vieira 2011).
+        """
+        if not self.wounded:
+            return {ion: 0.0 for ion in self.ions}
+        phi_ap = self.phi_bath("apical")
+        phi_bl = self.phi_bath("basolateral")
+        flux_out = np.zeros(len(self.ions), dtype=float)
+        if len(self.shunt_nodes):
+            dv = phi_ap[self.shunt_nodes] - phi_bl[self.shunt_nodes]
+            flux_out -= self._bath_branch_ion_fluxes(self.shunt_geom, dv, self.d_free).sum(axis=1)
+        if len(self.shunt_fallback):
+            cidx, cw = self.cell_nodes
+            dead = self.shunt_fallback
+            dv = (phi_ap[cidx[dead]] * cw[dead]).sum(axis=1) - (
+                phi_bl[cidx[dead]] * cw[dead]
+            ).sum(axis=1)
+            geom = self.tissue.area_m2[dead] / self.tissue.height_m
+            flux_out -= self._bath_branch_ion_fluxes(geom, dv, self.d_free).sum(axis=1)
+        return {ion: float(flux_out[i]) for i, ion in enumerate(self.ions)}
 
     def wound_shunt_current_a(self) -> float:
         """Total outward electrical current [A] from basal to apical bath via the wound shunt."""
         if not self.wounded:
             return 0.0
+        if self.electrodiffusive_shunts:
+            flux_out = self.wound_shunt_ion_fluxes_mol_s()
+            net_charge = sum(self.z[i] * flux_out[ion] for i, ion in enumerate(self.ions))
+            return float(self.const.faraday * net_charge)
         phi_ap = self.phi_bath("apical")
         phi_bl = self.phi_bath("basolateral")
         total = 0.0
@@ -461,6 +596,34 @@ class Epithelium:
             g = self.shunt_sigma * self.tissue.area_m2[dead] / self.tissue.height_m
             total += float(np.sum(g * dv))
         return total
+
+    def wound_shunt_center_vs_edge_uA_cm2(self) -> tuple[float, float]:
+        """Outward shunt current density [uA/cm^2]: inner core (<0.5 R) vs edge (>=0.5 R)."""
+        if not self.wounded or not len(self.shunt_nodes):
+            return 0.0, 0.0
+        phi_ap = self.phi_bath("apical")
+        phi_bl = self.phi_bath("basolateral")
+        if self.electrodiffusive_shunts:
+            dv = phi_ap[self.shunt_nodes] - phi_bl[self.shunt_nodes]
+            i_out = -self._bath_branch_current_ap_to_bl(self.shunt_geom, dv, self.d_free)
+        else:
+            i_out = self.shunt_g * (phi_bl[self.shunt_nodes] - phi_ap[self.shunt_nodes])
+        gx, gy = self.grid.coordinates()
+        xs, ys = gx.ravel()[self.shunt_nodes], gy.ravel()[self.shunt_nodes]
+        r = np.hypot(xs - self.config.wound.x_um, ys - self.config.wound.y_um)
+        core = r < 0.5 * self.config.wound.r_um
+        edge = ~core
+        j_core = (
+            float((i_out[core].sum() / self.shunt_area[core].sum()) * 100.0)
+            if np.any(core)
+            else 0.0
+        )
+        j_edge = (
+            float((i_out[edge].sum() / self.shunt_area[edge].sum()) * 100.0)
+            if np.any(edge)
+            else 0.0
+        )
+        return j_core, j_edge
 
     def snapshot(self) -> Frame:
         frame = Frame(self.time_s)

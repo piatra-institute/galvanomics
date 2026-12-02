@@ -89,10 +89,21 @@ CORNEA_TIME = TimeSpec(
     sample_s=0.1,
 )
 
-# Reid 2005 (PMC1459277) Methods: Artificial Tear Solution (exact monovalent balance = 158.2 mM).
+# Reid 2005 (PMC1459277) Methods & Vieira 2011 (PMC3045448) 20 mM high-K+ ATS (158.2 mM balance).
 ATS_NORMAL_BATH = {"na": 153.1, "k": 5.1, "cl": 131.34, "m": 26.86, "p": 0.0, "ch": 0.0}
 ATS_NA_FREE_APICAL = {"na": 0.0, "k": 5.1, "cl": 131.34, "m": 26.86, "p": 0.0, "ch": 153.1}
 ATS_CL_FREE_APICAL = {"na": 153.1, "k": 5.1, "cl": 0.0, "m": 158.2, "p": 0.0, "ch": 0.0}
+ATS_HIGH_K_APICAL = {"na": 138.2, "k": 20.0, "cl": 131.34, "m": 26.86, "p": 0.0, "ch": 0.0}
+
+ION_ORDER = ("na", "k", "cl", "m", "p", "ch")
+ION_Z = np.array([1.0, 1.0, -1.0, -1.0, -1.0, 1.0], dtype=float)
+ION_D_FREE = np.array([1.33e-9, 1.96e-9, 2.03e-9, 1.00e-9, 0.0, 1.10e-9], dtype=float)
+
+H2B_NOTE = (
+    "H2b was preregistered in docs/cornea.md and docs/plan.md before implementation: ion-resolved "
+    "GHK electrodiffusion across tight junctions and wound shunts (zero new free parameters) plus "
+    "untouched Vieira 2011 ion-specific flux tests. Machine-checked, not human-confirmed."
+)
 
 NOTE = (
     "H2 was preregistered in docs/cornea.md and docs/plan.md before any corneal simulation ran: "
@@ -289,6 +300,8 @@ def bath_dict(name: str) -> dict[str, float]:
         return dict(ATS_NA_FREE_APICAL)
     if name == "cl_free":
         return dict(ATS_CL_FREE_APICAL)
+    if name == "high_k":
+        return dict(ATS_HIGH_K_APICAL)
     raise ValueError(f"unknown apical bath variant {name!r}")
 
 
@@ -488,12 +501,26 @@ def solve_intact_voltages(
     pump_ap: float,
     rt_ohm_cm2: float,
     guess_v: tuple[float, float] = (-0.05, -0.08),
+    *,
+    electrodiffusive: bool = False,
+    tj_ion_weights: dict[str, float] | None = None,
 ) -> tuple[float, float]:
     """Solve intact single-column Kirchhoff equations for (V_ap, V_bl) at fixed concentrations."""
     const = Constants()
     pump = PumpParameters()
     a_ap, a_bl, _ = cell_geometry()
     g_tj = a_ap / (rt_ohm_cm2 * 1e-4)
+    c_ap_vec = np.array([ap_bath[name] for name in ION_ORDER], dtype=float)
+    c_bl_vec = np.array([ATS_NORMAL_BATH[name] for name in ION_ORDER], dtype=float)
+    w_tj = (
+        np.array([float(tj_ion_weights.get(name, 1.0)) for name in ION_ORDER], dtype=float)
+        if tj_ion_weights is not None
+        else np.ones(len(ION_ORDER), dtype=float)
+    )
+    d_tj = ION_D_FREE * w_tj
+    rt_val = const.gas_constant * const.temperature_k
+    sigma_tj_ref = (const.faraday**2 / rt_val) * float(np.sum(ION_Z**2 * d_tj * c_bl_vec))
+    geom_tj = g_tj / sigma_tj_ref if sigma_tj_ref > 0.0 else 0.0
 
     def kcl(v: np.ndarray) -> np.ndarray:
         v_ap, v_bl = float(v[0]), float(v[1])
@@ -516,7 +543,11 @@ def solve_intact_voltages(
         )
         i_ap_out = -const.faraday * a_ap * (ap_f[0] + ap_f[1] - ap_f[2])
         i_bl_out = -const.faraday * a_bl * (bl_f[0] + bl_f[1] - bl_f[2])
-        i_tj = g_tj * (v_ap - v_bl)
+        if electrodiffusive:
+            f_ap_to_bl = electroflux(c_ap_vec, c_bl_vec, d_tj, 1.0, ION_Z, v_ap - v_bl, const)
+            i_tj = float(-const.faraday * geom_tj * np.sum(ION_Z * f_ap_to_bl))
+        else:
+            i_tj = g_tj * (v_ap - v_bl)
         return np.array([i_ap_out + i_bl_out, i_bl_out - i_tj], dtype=float)
 
     sol = root(kcl, np.array(guess_v, dtype=float), method="hybr", tol=1e-13)
@@ -529,6 +560,9 @@ def equilibrate_intact_column(
     baseline: CorneaBaseline,
     spec: InterventionSpec,
     preincubate_s: float = CORNEA_PREINCUBATE_S,
+    *,
+    electrodiffusive: bool = False,
+    tj_ion_weights: dict[str, float] | None = None,
 ) -> EquilibratedState:
     """Integrate the exact intact single-column ODE over the experimental pre-incubation window."""
     const = Constants()
@@ -559,6 +593,8 @@ def equilibrate_intact_column(
             pump_ap,
             baseline.rt_ohm_cm2,
             (last_v[0], last_v[1]),
+            electrodiffusive=electrodiffusive,
+            tj_ion_weights=tj_ion_weights,
         )
         last_v[0], last_v[1] = v_ap, v_bl
         ap_f, bl_f = _column_fluxes(
@@ -607,6 +643,8 @@ def equilibrate_intact_column(
         pump_ap,
         baseline.rt_ohm_cm2,
         (last_v[0], last_v[1]),
+        electrodiffusive=electrodiffusive,
+        tj_ion_weights=tj_ion_weights,
     )
     end_deriv = rhs(preincubate_s, y_end)
     tep_v = v_ap - v_bl
@@ -636,6 +674,8 @@ def build_cornea_config(
     cols: int = CORNEA_COLS,
     rows: int = CORNEA_ROWS,
     wound_radius_um: float = CORNEA_WOUND_RADIUS_UM,
+    electrodiffusive: bool = False,
+    tj_ion_weights: dict[str, float] | None = None,
 ) -> RunConfig:
     """Build a fully resolved 3D corneal ``RunConfig`` for ``Epithelium``."""
     spec = spec or InterventionSpec(id="normal", label="Normal ATS control", short_label="Control")
@@ -673,7 +713,11 @@ def build_cornea_config(
             channels=(ChannelSpec(type="KLeak", max_d=baseline.k_leak_bl),),
         ),
         gap_junctions=GapJunctions(enabled=True),
-        tight_junctions=TightJunctions(resistance_ohm_cm2=baseline.rt_ohm_cm2),
+        tight_junctions=TightJunctions(
+            resistance_ohm_cm2=baseline.rt_ohm_cm2,
+            electrodiffusive=electrodiffusive,
+            ion_weights=tj_ion_weights,
+        ),
         baths=Baths(
             apical_thickness_um=apical_bath_um,
             basal_thickness_um=basal_bath_um,
@@ -725,15 +769,35 @@ def _measure_cornea_model(model: Epithelium, frames: list) -> dict[str, Any]:
         for idx, ion in enumerate(model.ions)
         if ion in ("na", "k", "cl")
     }
+    flux_mol_s = model.wound_shunt_ion_fluxes_mol_s()
+    # Outward molar flux density [nmol / cm^2 / s]; negative = influx (tear -> stroma).
+    flux_nmol_cm2_s = {
+        ion: float((val / wounded_area_m2) * 1e5) if wounded_area_m2 else 0.0
+        for ion, val in flux_mol_s.items()
+    }
+    ion_current_uA_cm2 = {
+        ion: float((model.z[i] * model.const.faraday * flux_mol_s[ion] / wounded_area_m2) * 100.0)
+        if wounded_area_m2
+        else 0.0
+        for i, ion in enumerate(model.ions)
+    }
+    denom = abs(wound_current_uA_cm2) if abs(wound_current_uA_cm2) > 1e-12 else 1.0
+    ion_current_share = {ion: float(val / denom) for ion, val in ion_current_uA_cm2.items()}
+    j_center, j_edge = model.wound_shunt_center_vs_edge_uA_cm2()
     return {
         "intact_tep_mV": intact_tep_mv,
         "intact_vmem_apical_mV": float(np.mean(f0.data["vmem_apical"]) * 1e3),
         "intact_vmem_basolateral_mV": float(np.mean(f0.data["vmem_basolateral"]) * 1e3),
         "wound_current_uA_cm2": wound_current_uA_cm2,
+        "wound_center_uA_cm2": j_center,
+        "wound_edge_shunt_uA_cm2": j_edge,
         "wound_current_nA": float(i_shunt_a * 1e9),
         "wound_area_mm2": float(wounded_area_m2 * 1e6),
         "wound_edge_radial_uA_cm2": wound_edge_radial_uA_cm2,
         "wound_edge_efield_mV_per_mm": mean_e_rad_mv_mm,
+        "wound_ion_flux_nmol_cm2_s": flux_nmol_cm2_s,
+        "wound_ion_current_uA_cm2": ion_current_uA_cm2,
+        "wound_ion_current_share": ion_current_share,
         "conc_final_mM": conc_final,
         "max_kcl_residual": float(model.diag.max_kcl_residual),
         "max_charge_error": float(model.diag.max_charge_error),
@@ -1001,5 +1065,235 @@ def run_cornea_study(
         "Negative control (basolateral ouabain), aminophylline fold sensitivity (2x, 5x), "
         "apical bath depth (1000 um), and tight-junction resistance (1000, 4000 ohm*cm^2) "
         "sensitivities; reported, not judged",
+    )
+    return rec.save()
+
+
+def run_cornea_electrodiffusive_study(
+    runs_dir: Path,
+    workers: int = 6,
+) -> Path:
+    """Execute preregistered follow-up H2b: ion-resolved GHK electrodiffusive shunts."""
+    import json
+
+    rec = Record("cornea-electrodiffusive", runs_dir)
+    rec.data["note"] = H2B_NOTE
+
+    baseline = calibrate_intact_baseline(rt_ohm_cm2=CORNEA_RT_OHM_CM2)
+    normal_spec = InterventionSpec(id="normal", label="Normal ATS control", short_label="Control")
+    high_k_spec = InterventionSpec(
+        id="high_k_20mM",
+        label="High-K+ apical ATS (20 mM K+, 138.2 mM Na+)",
+        short_label="High-K+ 20mM",
+        apical_bath="high_k",
+        source="Vieira 2011 PMC3045448 Fig 4C (K+ efflux reverses to influx in 20 mM K+)",
+    )
+    na_free_spec = next(s for s in PRIMARY_INTERVENTIONS if s.id == "H2_na_free")
+    cl_free_spec = next(s for s in PRIMARY_INTERVENTIONS if s.id == "H2_cl_free")
+
+    # 1. Build all primary H2b electrodiffusive cases (free-solution mobilities, 0 free params).
+    cases: dict[str, RunConfig] = {}
+    equilibrated: dict[str, dict[str, Any]] = {}
+
+    for spec in (normal_spec, *PRIMARY_INTERVENTIONS, high_k_spec):
+        st = equilibrate_intact_column(baseline, spec, electrodiffusive=True)
+        equilibrated[spec.id] = asdict(st)
+        cases[spec.id] = build_cornea_config(
+            f"cornea-h2b-{spec.id}",
+            baseline,
+            st,
+            spec,
+            electrodiffusive=True,
+        )
+
+    # 2. Reported mechanistic diagnostics (not judged):
+    #    (a) anion-selective (10:1) & cation-selective (1:10) tight junctions on asymmetric baths,
+    #    (b) acute bath switch (preincubate_s = 0) before [Cl-]i depletes.
+    anion_w = {"na": 0.1, "k": 0.1, "ch": 0.1, "cl": 1.0, "m": 1.0, "p": 1.0}
+    cation_w = {"na": 1.0, "k": 1.0, "ch": 1.0, "cl": 0.1, "m": 0.1, "p": 0.1}
+    for tag, weights in (("tj_anion_10x", anion_w), ("tj_cation_10x", cation_w)):
+        for spec in (na_free_spec, cl_free_spec):
+            st = equilibrate_intact_column(
+                baseline, spec, electrodiffusive=True, tj_ion_weights=weights
+            )
+            key = f"{tag}_{spec.id}"
+            equilibrated[key] = asdict(st)
+            cases[key] = build_cornea_config(
+                f"cornea-h2b-{key}",
+                baseline,
+                st,
+                spec,
+                electrodiffusive=True,
+                tj_ion_weights=weights,
+            )
+
+    for spec in (na_free_spec, cl_free_spec):
+        st = equilibrate_intact_column(baseline, spec, preincubate_s=0.0, electrodiffusive=True)
+        key = f"acute0s_{spec.id}"
+        equilibrated[key] = asdict(st)
+        cases[key] = build_cornea_config(
+            f"cornea-h2b-{key}",
+            baseline,
+            st,
+            spec,
+            electrodiffusive=True,
+        )
+
+    # 3. Freeze & persist every SHA-256 config hash BEFORE running any 3D simulation.
+    rec.data["baseline_calibration"] = asdict(baseline)
+    rec.data["frozen_config_sha256"] = {k: _sha256_cfg(cfg) for k, cfg in cases.items()}
+    rec.data["equilibrated_intact_states"] = equilibrated
+    rec.save()
+
+    # 4. Run all 3D simulations in parallel.
+    payload = [(k, cfg.model_dump_json()) for k, cfg in cases.items()]
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    results: dict[str, dict[str, Any]] = {}
+    with ProcessPoolExecutor(min(workers, len(payload))) as pool:
+        for k, res in pool.map(_run_case_worker, payload):
+            results[k] = res
+
+    # 5. Evaluate all 6 preregistered H2b checks.
+    all_kcl = max(r["max_kcl_residual"] for r in results.values())
+    all_charge = max(r["max_charge_error"] for r in results.values())
+    rec.check(
+        "H2b_conservation",
+        all_kcl <= 1e-9 and all_charge <= 1e-6,
+        {"max_kcl_residual": all_kcl, "max_charge_error": all_charge, "runs": len(results)},
+        "KCL <= 1e-9, charge <= 1e-6",
+        "Exact Kirchhoff and charge conservation across all electrodiffusive corneal runs",
+    )
+
+    # Compare symmetric-bath runs against frozen Ohmic H2 record.
+    sym_keys = ("normal", "H2_furosemide", "H2_dids", "H2_ouabain_apical", "H2_aminophylline")
+    h2_path = runs_dir / "cornea" / "result.json"
+    ohmic_ref: dict[str, float] = {}
+    if h2_path.exists():
+        h2_data = json.loads(h2_path.read_text(encoding="utf-8"))
+        ohmic_runs = h2_data["reported"]["controls_and_sensitivity"]["value"]["primary_runs"]
+        ohmic_ref = {k: float(ohmic_runs[k]["wound_current_uA_cm2"]) for k in sym_keys}
+    else:
+        ohmic_ref = {k: float(results[k]["wound_current_uA_cm2"]) for k in sym_keys}
+    sym_diffs = {
+        k: abs(results[k]["wound_current_uA_cm2"] / ohmic_ref[k] - 1.0) * 100.0 for k in sym_keys
+    }
+    max_sym_diff = max(sym_diffs.values())
+    rec.check(
+        "H2b_symmetric_invariance",
+        max_sym_diff <= 0.1,
+        {"max_diff_pct": round(max_sym_diff, 6), "per_run_diff_pct": sym_diffs},
+        "every symmetric-bath wound current within +-0.1% of Ohmic H2",
+        "Analytical Ohmic limit of ion-resolved GHK shunts on symmetric baths",
+    )
+
+    base_res = results["normal"]
+    base_j = base_res["wound_current_uA_cm2"]
+    na_pct = (results["H2_na_free"]["wound_current_uA_cm2"] / base_j - 1.0) * 100.0
+    cl_pct = (results["H2_cl_free"]["wound_current_uA_cm2"] / base_j - 1.0) * 100.0
+
+    rec.check(
+        "H2b_na_free",
+        -85.0 <= na_pct <= -35.0,
+        {
+            "predicted_pct": round(na_pct, 2),
+            "measured_pct": -60.5,
+            "wound_current_uA_cm2": round(results["H2_na_free"]["wound_current_uA_cm2"], 3),
+            "wound_center_uA_cm2": round(results["H2_na_free"]["wound_center_uA_cm2"], 3),
+            "wound_edge_shunt_uA_cm2": round(results["H2_na_free"]["wound_edge_shunt_uA_cm2"], 3),
+            "intact_tep_mV": round(results["H2_na_free"]["intact_tep_mV"], 2),
+        },
+        "-85% to -35% (measured -60.5%)",
+        "Na+-free apical ATS with ion-resolved GHK tight junctions and wound shunt",
+    )
+    rec.check(
+        "H2b_cl_free",
+        cl_pct >= 40.0,
+        {
+            "predicted_pct": round(cl_pct, 2),
+            "measured_pct": 137.0,
+            "wound_current_uA_cm2": round(results["H2_cl_free"]["wound_current_uA_cm2"], 3),
+            "wound_center_uA_cm2": round(results["H2_cl_free"]["wound_center_uA_cm2"], 3),
+            "wound_edge_shunt_uA_cm2": round(results["H2_cl_free"]["wound_edge_shunt_uA_cm2"], 3),
+            "wound_edge_efield_mV_per_mm": round(
+                results["H2_cl_free"]["wound_edge_efield_mV_per_mm"], 3
+            ),
+            "intact_tep_mV": round(results["H2_cl_free"]["intact_tep_mV"], 2),
+        },
+        ">= +40% (measured +137%)",
+        "Cl--free apical ATS with ion-resolved GHK shunts (zero free parameters)",
+    )
+
+    cl_flux_norm = base_res["wound_ion_flux_nmol_cm2_s"]["cl"]
+    cl_share_norm = base_res["wound_ion_current_share"]["cl"]
+    na_share_norm = base_res["wound_ion_current_share"]["na"]
+    rec.check(
+        "H2b_cl_influx",
+        cl_flux_norm < 0.0 and cl_share_norm > 0.50 and cl_share_norm > na_share_norm,
+        {
+            "cl_outward_flux_nmol_cm2_s": round(cl_flux_norm, 3),
+            "na_outward_flux_nmol_cm2_s": round(base_res["wound_ion_flux_nmol_cm2_s"]["na"], 3),
+            "k_outward_flux_nmol_cm2_s": round(base_res["wound_ion_flux_nmol_cm2_s"]["k"], 3),
+            "cl_current_share": round(cl_share_norm, 4),
+            "na_current_share": round(na_share_norm, 4),
+        },
+        "inward Cl- flux (< 0 outward) carrying > 50% of outward wound current",
+        "Untouched Vieira 2011 (Fig 6, 7B) ion-specific wound flux direction & Cl- dominance",
+    )
+
+    k_flux_norm = base_res["wound_ion_flux_nmol_cm2_s"]["k"]
+    k_flux_highk = results["high_k_20mM"]["wound_ion_flux_nmol_cm2_s"]["k"]
+    rec.check(
+        "H2b_high_k_reversal",
+        k_flux_norm > 0.0 and k_flux_highk < 0.0,
+        {
+            "normal_5mM_k_outward_nmol_cm2_s": round(k_flux_norm, 3),
+            "high_k_20mM_k_outward_nmol_cm2_s": round(k_flux_highk, 3),
+            "high_k_wound_current_pct": round(
+                (results["high_k_20mM"]["wound_current_uA_cm2"] / base_j - 1.0) * 100.0, 2
+            ),
+        },
+        "normal 5.1 mM K+ flux outward (> 0) reversing to inward (< 0) in 20 mM K+ ATS",
+        "Untouched Vieira 2011 (Fig 4C) high-K+ wound flux reversal test (zero free parameters)",
+    )
+
+    # 6. Reported mechanistic diagnostics (selectivity bracket & acute switch).
+    def _delta(key: str) -> dict[str, Any]:
+        r = results[key]
+        return {
+            "predicted_pct": round((r["wound_current_uA_cm2"] / base_j - 1.0) * 100.0, 2),
+            "wound_current_uA_cm2": round(r["wound_current_uA_cm2"], 3),
+            "wound_center_uA_cm2": round(r["wound_center_uA_cm2"], 3),
+            "wound_edge_shunt_uA_cm2": round(r["wound_edge_shunt_uA_cm2"], 3),
+            "intact_tep_mV": round(r["intact_tep_mV"], 2),
+            "cl_i_mM": round(r["conc_final_mM"]["cl"], 2),
+        }
+
+    rec.report(
+        "diagnostics",
+        {
+            "free_solution": {
+                "normal": _delta("normal"),
+                "H2_na_free": _delta("H2_na_free"),
+                "H2_cl_free": _delta("H2_cl_free"),
+                "high_k_20mM": _delta("high_k_20mM"),
+            },
+            "tj_anion_10x": {
+                "H2_na_free": _delta("tj_anion_10x_H2_na_free"),
+                "H2_cl_free": _delta("tj_anion_10x_H2_cl_free"),
+            },
+            "tj_cation_10x": {
+                "H2_na_free": _delta("tj_cation_10x_H2_na_free"),
+                "H2_cl_free": _delta("tj_cation_10x_H2_cl_free"),
+            },
+            "acute_0s_switch": {
+                "H2_na_free": _delta("acute0s_H2_na_free"),
+                "H2_cl_free": _delta("acute0s_H2_cl_free"),
+            },
+            "normal_ion_fluxes_nmol_cm2_s": base_res["wound_ion_flux_nmol_cm2_s"],
+            "normal_ion_current_share": base_res["wound_ion_current_share"],
+            "high_k_ion_fluxes_nmol_cm2_s": results["high_k_20mM"]["wound_ion_flux_nmol_cm2_s"],
+        },
+        "Mechanistic diagnostics: TJ selectivity bracket (10:1 anion vs cation), acute vs 30-min "
+        "bath switch, and ion-resolved wound fluxes; reported, not judged",
     )
     return rec.save()

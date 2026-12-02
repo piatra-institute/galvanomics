@@ -85,3 +85,57 @@ In `H2_cl_free`, intact TEP rises `+14.3%` (`30.0 → 34.3 mV`) and the apical w
 3. **Missing physiological regulatory feedback:** Fixed `nkcc_alpha` and `d_cl_ap` omit WNK/SPAK low-`[Cl⁻]i` upregulation of NKCC1/CFTR and the wound-edge Cl⁻ flux redistribution observed directly by Vieira 2011.
 
 Next physical step suggested by this falsification: replace the Ohmic paracellular/wound shunt in `solver.py` with full Goldman-Hodgkin-Katz electrodiffusive ion fluxes across tight junctions and wound beds so asymmetric-bath liquid-junction potentials emerge from first principles.
+
+---
+
+## Follow-up study H2b: ion-resolved GHK electrodiffusive shunts (fixed 2026-12-02 before running)
+
+Written **before** implementing or running `H2b` (`runs/cornea-electrodiffusive/result.json`; the original Ohmic-shunt record `runs/cornea/result.json` remains frozen and unchanged).
+
+### Physics upgrade (zero new free parameters)
+Replace the concentration-blind Ohmic branches in `episolver/solver.py` (tight junctions and wound shunt, gated by `TightJunctions.electrodiffusive: bool = False`) with exact ion-resolved Goldman-Hodgkin-Katz electrodiffusion (`electroflux` summed over all bath ions using each ion's `d_free`):
+- **Symmetric baths** ($c^{\text{ap}}_i = c^{\text{bl}}_i$): analytically reduces to the exact Ohmic conductance $G (\phi_{\text{ap}} - \phi_{\text{bl}})$, so intact baseline calibration (`COR2`) and all symmetric-bath drug runs (`furosemide`, `dids`, `ouabain_apical`, `aminophylline`) remain invariant.
+- **Asymmetric baths** (`na_free`, `cl_free`, `high_k_20mM`): liquid-junction potentials ($V_{\text{LJ}}$) and ion-resolved wound fluxes ($\text{nmol/cm}^2/\text{s}$ per ion, negative = influx tear → stroma) emerge directly from Nernst–Planck physics with zero free parameters.
+- **Pre-registered thermodynamic analysis:** For free-solution mobilities (`d_free`), the open-circuit liquid-junction EMF across the `131.34 → 0 mM` Cl⁻ step is $V_{\text{LJ}} = +8.29\text{ mV}$ (basal/stroma positive, because $D_{\text{Cl}} = 2.03 > D_{\text{Ms}} = 1.00\times 10^{-9}\text{ m}^2/\text{s}$), whereas for `Na⁺-free` ($D_{\text{Na}} = 1.33 > D_{\text{choline}} = 1.10$) it is $V_{\text{LJ}} = -1.92\text{ mV}$. Because $V_{\text{LJ}} = +8.29\text{ mV}$ opposes outward wound current when tight junctions and wound share identical free-solution selectivity, `H2b` explicitly tests **both** whether free-solution electrodiffusion rescues `H2_cl_free` **and** (as reported mechanistic diagnostics, not tuned to H2) how much change can come from (a) paracellular claudin ion selectivity (`P_Cl:P_Na = 10:1` vs `1:10`) and (b) acute bath switching (`preincubate_s = 0` before `[Cl⁻]i` depletes from `35 → 24 mM`).
+
+### Pre-registered checks for H2b (fixed before running)
+
+| Id | Check | Intervention / Observable | Primary-source benchmark | Pass rule (fixed before running) |
+| --- | --- | --- | --- | --- |
+| **H2b_conservation** | Conservation | All H2b runs (GHK electrodiffusive shunts) | exact physics | KCL $\le 10^{-9}$, charge $\le 10^{-6}$ |
+| **H2b_symmetric_invariance** | Exact Ohmic limit | Symmetric-bath runs (`normal`, `furosemide`, `dids`, `ouabain_apical`, `aminophylline`) vs Ohmic H2 | analytical identity | every symmetric-bath wound current within `± 0.1%` of Ohmic H2 |
+| **H2b_na_free** | Na⁺-free apical ATS (GHK shunts) | `[Na+]_ap = 0, [choline+]_ap = 153.1 mM` | **`-60.5%`** (Reid 2005 `PMC1459277`) | `-85%` to `-35%` |
+| **H2b_cl_free** | Cl⁻-free apical ATS (GHK shunts, zero free params) | `[Cl-]_ap = 0, [m-]_ap = 158.2 mM` | **`+137%`** (Reid 2005 `PMC1459277`) | `>= +40%` (same rule as H2; failure proves passive free-solution electrodiffusion alone cannot explain `+137%`) |
+| **H2b_cl_influx** | Untouched ion-specific flux (normal ATS) | Ion-resolved `Cl⁻` flux at wound shunt | Large sustained **inward `Cl⁻` flux** carrying the largest share of wound current (Vieira 2011 `PMC3045448` Fig 6, 7B) | Net `Cl⁻` flux is **inward** (`< 0` outward) AND `|I_Cl| > |I_Na|` (`> 50%` of outward electrical wound current) |
+| **H2b_high_k_reversal** | Untouched ion-specific flux (`20 mM K⁺` ATS) | Apical `[K+] = 20.0 mM, [Na+] = 138.2 mM` (basal `5.1 mM K⁺`) | Wound `K⁺` flux reverses from efflux in normal ATS (`5.1 mM`) to sustained **inward `K⁺` influx** in `20 mM K⁺` ATS (Vieira 2011 `PMC3045448` Fig 4C) | Normal ATS wound `K⁺` flux is outward (`> 0`) AND `20 mM K⁺` ATS wound `K⁺` flux reverses to **inward** (`< 0`) |
+
+Reported diagnostics (not judged): anion-selective (`10:1`) and cation-selective (`1:10`) tight junctions on `na_free` and `cl_free`, acute (`0 s` pre-incubation) vs. 30-min pre-equilibrated `cl_free` and `na_free`, and wound-center vs. wound-edge shunt current density profiles.
+
+### H2b Results (2026-12-02, frozen first run, zero tuning)
+
+Record: `packages/epithelium-solver/runs/cornea-electrodiffusive/result.json` (`episolver cornea --electrodiffusive --workers 6`). Original H2 record (`runs/cornea/result.json`) unchanged. Machine-checked, not human-confirmed.
+
+**Pre-registered H2b verdict table (5 / 6 PASS; both untouched Vieira 2011 ion-flux tests PASS):**
+
+| Id | Verdict | Frozen prediction | Benchmark (primary source) |
+| --- | --- | --- | --- |
+| **H2b_conservation** | **PASS** | KCL `1.94e-11`, charge `1.30e-12` (14 runs) | `<= 1e-9`, `<= 1e-6` |
+| **H2b_symmetric_invariance** | **PASS** | max diff `1.4e-12%` across all 5 symmetric-bath runs | `<= 0.1%` |
+| **H2b_na_free** | **PASS** | **`-44.8%`** (intact TEP `17.7 mV`) | **`-60.5%`** (Reid 2005) |
+| **H2b_cl_free** | **FAIL** | **`-10.9%`** (intact TEP **`46.2 mV`**, `+54%`; E-field `+21.5%`) | **`+137.0%`** (Reid 2005) |
+| **H2b_cl_influx** | **PASS** | `Cl⁻` outward flux **`-1.832 nmol/cm²/s`** (**inward**), carrying **`52.6%`** of outward wound current (`Na⁺: 40.2%`, `m⁻: 5.3%`, `K⁺: 2.0%`) | Inward `Cl⁻` flux carrying largest share (Vieira 2011 Fig 6, 7B) |
+| **H2b_high_k_reversal** | **PASS** | `K⁺` outward flux reverses from **`+0.069`** (`5.1 mM`) to **`-57.35 nmol/cm²/s`** (`20 mM`, inward); total wound current `-4.4%` | `K⁺` efflux reverses to sustained influx (Vieira 2011 Fig 4C) |
+
+Additionally, across every H2b run the outer wound edge (`r >= 0.5 R`) carries `2.13×` higher outward current density than the inner wound center (`389.1` vs `183.0 µA/cm²` in normal ATS), matching Reid 2005 Fig 3E's edge peak purely from 3D geometry.
+
+**Mechanistic proof table for `H2_cl_free` (reported diagnostics, not judged):**
+
+| Passive mechanism tested on `Cl⁻-free` ATS | Intact TEP (mV) | `[Cl⁻]i` (mM) | Wound current Δ% |
+| --- | --- | --- | --- |
+| H2 Ohmic shunt | `34.3` | `24.2` | **`-9.1%`** |
+| H2b GHK free-solution (`0` free params) | `46.2` | `26.8` | **`-10.9%`** |
+| H2b + 10:1 anion-selective tight junctions | `56.0` | `29.2` | **`+2.9%`** |
+| H2b + 10:1 cation-selective tight junctions | `36.4` | `24.6` | **`-27.1%`** |
+| H2b + acute `0 s` switch (no `[Cl⁻]i` depletion) | `51.0` | `35.0` | **`+5.9%`** |
+
+**Conclusion from H2 + H2b:** Fixed-conductance GHK + NKCC1 electrophysiology quantitatively predicts **7 independent held-out corneal observables** (`Na⁺-free`, `furosemide`, `DIDS`, `apical ouabain`, `aminophylline`, normal `Cl⁻` wound influx dominance, and `20 mM K⁺` flux reversal) with zero fit to wound or drug data. At the same time, H2b **rules out passive liquid-junction / driving-force explanations of `Cl⁻-free` (`+137%`)**: at a short-circuited wound (`V_ap ≈ -80 mV ≈ -3 RT/F`), `exp(-3) = 0.05` limits passive relief from removing external `[Cl⁻]_ap` to `~19%`, which is offset by the `+8.29 mV` stroma-positive Cl⁻/methanesulfonate liquid-junction EMF and lower bath conductivity. Reproducing Reid 2005's `+137%` surge therefore requires active low-`[Cl⁻]` upregulation of Cl⁻ transport (e.g. WNK/SPAK → NKCC1/CFTR or wound-edge channel recruitment as observed in Vieira 2011).

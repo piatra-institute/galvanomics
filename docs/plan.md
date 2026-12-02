@@ -417,6 +417,21 @@ Specified in `docs/cornea.md`, using `episolver`'s 3D polarized prism epithelium
 - **PASS:** `H2_na_free` **`-45.7%`** (vs `-60.5%`), `H2_furosemide` **`-38.8%`** (vs `-36.0%`), `H2_dids` **`-58.5%`** (vs `~-50%`), `H2_ouabain_apical` **`0.0%`** (vs n.s., internal basolateral control `-32.8%`), `H2_aminophylline` **`+56.2%`** (vs `+48.0%`; `2×: +31.6%`, `5×: +94.0%`). All 5 remain inside bounds across `1,000 µm` apical tear bath and `R_t = 1,000–4,000 Ω·cm²`.
 - **FAIL:** `H2_cl_free` predicts **`-9.1%`** outward wound current (despite intact TEP rising `+14.3%` and radial apical E-field rising `+24.0%`) vs measured **`+137%`**. Post-hoc physical diagnosis (`docs/cornea.md`): `solver.py`'s purely Ohmic tight-junction and wound-shunt resistors omit Nernst-Planck Cl⁻/methanesulfonate liquid-junction electrodiffusion across the `131 → 0 mM` stroma-to-tear Cl⁻ step, while GHK apical Cl⁻ conductance and apical bath conductivity (`-25%`) drop under zero external Cl⁻.
 
+### Follow-up H2b: ion-resolved GHK electrodiffusive shunts (fixed 2026-12-02 before running)
+
+Specified in `docs/cornea.md` before implementation (`runs/cornea-electrodiffusive/result.json`, leaving `runs/cornea/result.json` frozen). Upgrades tight junctions and wound shunts in `solver.py` to ion-resolved GHK electrodiffusion (zero new free parameters; exact Ohmic limit on symmetric baths) and adds two untouched ion-specific wound-flux checks from Vieira 2011 (`PMC3045448`):
+
+| Id | Check | Tolerance (fixed before running) |
+| --- | --- | --- |
+| H2b_conservation | Kirchhoff & charge conservation across all H2b runs | KCL $\le 10^{-9}$, charge $\le 10^{-6}$ |
+| H2b_symmetric_invariance | Symmetric-bath runs vs Ohmic H2 | every symmetric-bath wound current within `±0.1%` |
+| H2b_na_free | Na⁺-free apical ATS (GHK shunts) | `-85%` to `-35%` (measured `-60.5%`) |
+| H2b_cl_free | Cl⁻-free apical ATS (GHK shunts, zero free params) | `>= +40%` (measured `+137%`; failure proves passive free-solution electrodiffusion alone cannot explain `+137%`) |
+| H2b_cl_influx | Normal-ATS wound `Cl⁻` flux direction & current share (Vieira 2011 Fig 6, 7B) | inward `Cl⁻` flux (`< 0` outward) carrying `> 50%` of wound shunt electrical current |
+| H2b_high_k_reversal | `20 mM K⁺` apical ATS wound `K⁺` flux reversal (Vieira 2011 Fig 4C) | normal ATS `K⁺` flux outward (`> 0`) reversing to inward (`< 0`) in `20 mM K⁺` ATS |
+
+**H2b Results (2026-12-02, frozen first run):** Record `packages/epithelium-solver/runs/cornea-electrodiffusive/result.json`. **5 / 6 checks pass** (`H2b_conservation` KCL `1.94e-11`, `H2b_symmetric_invariance` `< 1.4e-12%`, `H2b_na_free` **`-44.8%`**, and both untouched Vieira 2011 ion-specific tests: `H2b_cl_influx` inward `Cl⁻` `-1.83 nmol/cm²/s` carrying **`52.6%`** of outward wound current; `H2b_high_k_reversal` `K⁺` reversing from `+0.069` to **`-57.35 nmol/cm²/s`** in `20 mM K⁺`). **`H2b_cl_free` fails** at **`-10.9%`** (and stays between `-27.1%` and `+5.9%` across `10:1` anion/cation TJ selectivity and `0 s` acute switching despite intact TEP rising to `46–56 mV`), quantitatively falsifying passive liquid-junction / driving-force explanations of Reid 2005's `+137%` and isolating active low-`[Cl⁻]` transport regulation (`docs/cornea.md`).
+
 ## Open items
 
 - Licences: the Blender extension must be GPL-3.0-or-later; the bundle and adapter packages are undecided. BETSE ships BSD 2-clause text with an MIT classifier.

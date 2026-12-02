@@ -1,0 +1,395 @@
+{
+  "run": "cornea-electrodiffusive",
+  "started_utc": "2026-12-01T23:58:02+00:00",
+  "note": "H2b was preregistered in docs/cornea.md and docs/plan.md before implementation: ion-resolved GHK electrodiffusion across tight junctions and wound shunts (zero new free parameters) plus untouched Vieira 2011 ion-specific flux tests. Machine-checked, not human-confirmed.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.3"
+  },
+  "checks": {
+    "H2b_conservation": {
+      "passed": true,
+      "value": {
+        "max_kcl_residual": 1.937054116133557e-11,
+        "max_charge_error": 1.304651469076269e-12,
+        "runs": 14
+      },
+      "tolerance": "KCL <= 1e-9, charge <= 1e-6",
+      "detail": "Exact Kirchhoff and charge conservation across all electrodiffusive corneal runs"
+    },
+    "H2b_symmetric_invariance": {
+      "passed": true,
+      "value": {
+        "max_diff_pct": 0.0,
+        "per_run_diff_pct": {
+          "normal": 1.2434497875801753e-12,
+          "H2_furosemide": 1.0880185641326534e-12,
+          "H2_dids": 1.3655743202889425e-12,
+          "H2_ouabain_apical": 1.2434497875801753e-12,
+          "H2_aminophylline": 1.7763568394002505e-13
+        }
+      },
+      "tolerance": "every symmetric-bath wound current within +-0.1% of Ohmic H2",
+      "detail": "Analytical Ohmic limit of ion-resolved GHK shunts on symmetric baths"
+    },
+    "H2b_na_free": {
+      "passed": true,
+      "value": {
+        "predicted_pct": -44.78,
+        "measured_pct": -60.5,
+        "wound_current_uA_cm2": 185.657,
+        "wound_center_uA_cm2": 101.011,
+        "wound_edge_shunt_uA_cm2": 214.877,
+        "intact_tep_mV": 17.7
+      },
+      "tolerance": "-85% to -35% (measured -60.5%)",
+      "detail": "Na+-free apical ATS with ion-resolved GHK tight junctions and wound shunt"
+    },
+    "H2b_cl_free": {
+      "passed": false,
+      "value": {
+        "predicted_pct": -10.9,
+        "measured_pct": 137.0,
+        "wound_current_uA_cm2": 299.544,
+        "wound_center_uA_cm2": 162.347,
+        "wound_edge_shunt_uA_cm2": 346.904,
+        "wound_edge_efield_mV_per_mm": 0.839,
+        "intact_tep_mV": 46.17
+      },
+      "tolerance": ">= +40% (measured +137%)",
+      "detail": "Cl--free apical ATS with ion-resolved GHK shunts (zero free parameters)"
+    },
+    "H2b_cl_influx": {
+      "passed": true,
+      "value": {
+        "cl_outward_flux_nmol_cm2_s": -1.832,
+        "na_outward_flux_nmol_cm2_s": 1.399,
+        "k_outward_flux_nmol_cm2_s": 0.069,
+        "cl_current_share": 0.5258,
+        "na_current_share": 0.4015
+      },
+      "tolerance": "inward Cl- flux (< 0 outward) carrying > 50% of outward wound current",
+      "detail": "Untouched Vieira 2011 (Fig 6, 7B) ion-specific wound flux direction & Cl- dominance"
+    },
+    "H2b_high_k_reversal": {
+      "passed": true,
+      "value": {
+        "normal_5mM_k_outward_nmol_cm2_s": 0.069,
+        "high_k_20mM_k_outward_nmol_cm2_s": -57.348,
+        "high_k_wound_current_pct": -4.44
+      },
+      "tolerance": "normal 5.1 mM K+ flux outward (> 0) reversing to inward (< 0) in 20 mM K+ ATS",
+      "detail": "Untouched Vieira 2011 (Fig 4C) high-K+ wound flux reversal test (zero free parameters)"
+    }
+  },
+  "reported": {
+    "diagnostics": {
+      "value": {
+        "free_solution": {
+          "normal": {
+            "predicted_pct": 0.0,
+            "wound_current_uA_cm2": 336.188,
+            "wound_center_uA_cm2": 182.954,
+            "wound_edge_shunt_uA_cm2": 389.084,
+            "intact_tep_mV": 30.0,
+            "cl_i_mM": 34.96
+          },
+          "H2_na_free": {
+            "predicted_pct": -44.78,
+            "wound_current_uA_cm2": 185.657,
+            "wound_center_uA_cm2": 101.011,
+            "wound_edge_shunt_uA_cm2": 214.877,
+            "intact_tep_mV": 17.7,
+            "cl_i_mM": 28.96
+          },
+          "H2_cl_free": {
+            "predicted_pct": -10.9,
+            "wound_current_uA_cm2": 299.544,
+            "wound_center_uA_cm2": 162.347,
+            "wound_edge_shunt_uA_cm2": 346.904,
+            "intact_tep_mV": 46.17,
+            "cl_i_mM": 26.83
+          },
+          "high_k_20mM": {
+            "predicted_pct": -4.44,
+            "wound_current_uA_cm2": 321.272,
+            "wound_center_uA_cm2": 174.836,
+            "wound_edge_shunt_uA_cm2": 371.823,
+            "intact_tep_mV": 29.33,
+            "cl_i_mM": 34.59
+          }
+        },
+        "tj_anion_10x": {
+          "H2_na_free": {
+            "predicted_pct": -41.06,
+            "wound_current_uA_cm2": 198.134,
+            "wound_center_uA_cm2": 107.799,
+            "wound_edge_shunt_uA_cm2": 229.318,
+            "intact_tep_mV": 18.62,
+            "cl_i_mM": 29.33
+          },
+          "H2_cl_free": {
+            "predicted_pct": 2.94,
+            "wound_current_uA_cm2": 346.083,
+            "wound_center_uA_cm2": 187.571,
+            "wound_edge_shunt_uA_cm2": 400.802,
+            "intact_tep_mV": 55.99,
+            "cl_i_mM": 29.16
+          }
+        },
+        "tj_cation_10x": {
+          "H2_na_free": {
+            "predicted_pct": -49.62,
+            "wound_current_uA_cm2": 169.362,
+            "wound_center_uA_cm2": 92.146,
+            "wound_edge_shunt_uA_cm2": 196.018,
+            "intact_tep_mV": 16.45,
+            "cl_i_mM": 28.47
+          },
+          "H2_cl_free": {
+            "predicted_pct": -27.13,
+            "wound_current_uA_cm2": 244.983,
+            "wound_center_uA_cm2": 132.775,
+            "wound_edge_shunt_uA_cm2": 283.717,
+            "intact_tep_mV": 36.45,
+            "cl_i_mM": 24.64
+          }
+        },
+        "acute_0s_switch": {
+          "H2_na_free": {
+            "predicted_pct": -30.39,
+            "wound_current_uA_cm2": 234.009,
+            "wound_center_uA_cm2": 127.317,
+            "wound_edge_shunt_uA_cm2": 270.839,
+            "intact_tep_mV": 21.74,
+            "cl_i_mM": 34.95
+          },
+          "H2_cl_free": {
+            "predicted_pct": 5.94,
+            "wound_current_uA_cm2": 356.168,
+            "wound_center_uA_cm2": 193.039,
+            "wound_edge_shunt_uA_cm2": 412.481,
+            "intact_tep_mV": 50.96,
+            "cl_i_mM": 34.95
+          }
+        },
+        "normal_ion_fluxes_nmol_cm2_s": {
+          "na": 1.3991222898107416,
+          "k": 0.06868392278351738,
+          "cl": -1.8319849168993587,
+          "m": -0.18455884013258078,
+          "p": 0.0,
+          "ch": 0.0
+        },
+        "normal_ion_current_share": {
+          "na": 0.40154470762328137,
+          "k": 0.019712119443296275,
+          "cl": 0.5257752329327281,
+          "m": 0.05296794000069409,
+          "p": -0.0,
+          "ch": 0.0
+        },
+        "high_k_ion_fluxes_nmol_cm2_s": {
+          "na": 48.00213963078756,
+          "k": -57.34788177544196,
+          "cl": -11.5154156833742,
+          "m": -1.1600923908069647,
+          "p": 0.0,
+          "ch": 0.0
+        }
+      },
+      "detail": "Mechanistic diagnostics: TJ selectivity bracket (10:1 anion vs cation), acute vs 30-min bath switch, and ion-resolved wound fluxes; reported, not judged"
+    }
+  },
+  "baseline_calibration": {
+    "rt_ohm_cm2": 2000.0,
+    "pump_alpha": 3e-07,
+    "k_leak_bl": 5e-16,
+    "d_na_ap": 1.513113362734412e-17,
+    "d_cl_ap": 1.6211101228599555e-16,
+    "nkcc_alpha": 1.0713180269844565e-07,
+    "v_ap_v": -0.05149089617526333,
+    "v_bl_v": -0.08149089617526334,
+    "tep_mv": 30.000000000000007,
+    "na_i_mm": 12.377244737995621,
+    "k_i_mm": 138.62275526200438,
+    "cl_i_mm": 35.0,
+    "na_current_fraction": 0.5000000000000016,
+    "intact_current_uA_cm2": 15.0
+  },
+  "frozen_config_sha256": {
+    "normal": "42cc5e44659e1b10683e9379c62ebff0f12b1801425e581c3c125f2852d50d22",
+    "H2_na_free": "93b4f59f2fb55bd00b9349615895714c4fe4f737c2f88c0c193f1469c956ba6a",
+    "H2_cl_free": "97ad231591b6814ba73eda4a8a0c1ca140a6a61bd2708a7648ab4d32b4d626bc",
+    "H2_furosemide": "ac97b704efa9aebf6177703b7a14e2fecc8dddb4e74d03b7ca83a1227d28f6d4",
+    "H2_dids": "db37825f76592341b853a87b772fd74a974e0048d4e664f798e9a8529eea3e42",
+    "H2_ouabain_apical": "430179dce479c28c0959052ff05fd00469b57c3bc1ba771d62168adef43560ff",
+    "H2_aminophylline": "a0f9eb64248748bdc8efca63654bbed77c0c7a1706e3f42a88c6f80392bb2267",
+    "high_k_20mM": "d8294cb182e141fa47d9b5f806547da0fa71ca014921ca100abfb3ca26ec82f7",
+    "tj_anion_10x_H2_na_free": "b1ea1329a6451cc4b5db78c6053172697aa1c6318da4e517a5042f47ea3855c6",
+    "tj_anion_10x_H2_cl_free": "47d2eee958340f74b03586cd6ce909919885f727feffba7fa0ea2e999512a8ca",
+    "tj_cation_10x_H2_na_free": "3e3551183875694894382fe4878dd6507169c51bfe584eaecbf95c3071d24910",
+    "tj_cation_10x_H2_cl_free": "d666d3c2a8b181cf4e75919ca1cb2775a6c5c62c2f3a6e54080f36ed724082e6",
+    "acute0s_H2_na_free": "b47c1fbd4d647c9f41d6650518705b223f66f8a09a24f13bea258bb08a7eba3a",
+    "acute0s_H2_cl_free": "e43aab1a5d61526513d1340704668e654db59f7545e29c9fff5d932ac59c04f5"
+  },
+  "equilibrated_intact_states": {
+    "normal": {
+      "na_i_mm": 12.377244737995174,
+      "k_i_mm": 138.6227552620052,
+      "cl_i_mm": 35.00000000000037,
+      "v_ap_v": -0.05149089617526181,
+      "v_bl_v": -0.08149089617526317,
+      "tep_mv": 30.000000000001357,
+      "intact_current_uA_cm2": 15.000000000000679,
+      "final_dna_dt_mm_s": -2.213337053820058e-18,
+      "final_dcl_dt_mm_s": 1.0402684152954272e-16
+    },
+    "H2_na_free": {
+      "na_i_mm": 9.454647753360533,
+      "k_i_mm": 135.5291305118276,
+      "cl_i_mm": 28.983778265188135,
+      "v_ap_v": -0.06445113471048024,
+      "v_bl_v": -0.08214872800621394,
+      "tep_mv": 17.6975932957337,
+      "intact_current_uA_cm2": 8.84879664786685,
+      "final_dna_dt_mm_s": 2.9984384085738914e-05,
+      "final_dcl_dt_mm_s": -0.0011677893909120365
+    },
+    "H2_cl_free": {
+      "na_i_mm": 11.799060534723878,
+      "k_i_mm": 131.06262356974676,
+      "cl_i_mm": 26.861684104470637,
+      "v_ap_v": -0.03345196967791693,
+      "v_bl_v": -0.0796229482710001,
+      "tep_mv": 46.17097859308317,
+      "intact_current_uA_cm2": 23.085489296541585,
+      "final_dna_dt_mm_s": 9.759424308593291e-05,
+      "final_dcl_dt_mm_s": -0.0017706695886492048
+    },
+    "H2_furosemide": {
+      "na_i_mm": 10.859587857550263,
+      "k_i_mm": 123.01504616577255,
+      "cl_i_mm": 17.874634023322816,
+      "v_ap_v": -0.059343711867257995,
+      "v_bl_v": -0.07977533541465452,
+      "tep_mv": 20.431623547396526,
+      "intact_current_uA_cm2": 10.215811773698263,
+      "final_dna_dt_mm_s": 0.00010445838223650573,
+      "final_dcl_dt_mm_s": -0.004447225086735719
+    },
+    "H2_dids": {
+      "na_i_mm": 12.589182811341532,
+      "k_i_mm": 157.12665186911914,
+      "cl_i_mm": 53.71583468046069,
+      "v_ap_v": -0.06810861225673691,
+      "v_bl_v": -0.08691067654417343,
+      "tep_mv": 18.802064287436526,
+      "intact_current_uA_cm2": 9.401032143718263,
+      "final_dna_dt_mm_s": -0.0002542270090937596,
+      "final_dcl_dt_mm_s": 0.006686386174690294
+    },
+    "H2_ouabain_apical": {
+      "na_i_mm": 12.377244737995174,
+      "k_i_mm": 138.6227552620052,
+      "cl_i_mm": 35.00000000000037,
+      "v_ap_v": -0.05149089617526181,
+      "v_bl_v": -0.08149089617526317,
+      "tep_mv": 30.000000000001357,
+      "intact_current_uA_cm2": 15.000000000000679,
+      "final_dna_dt_mm_s": -2.213337053820058e-18,
+      "final_dcl_dt_mm_s": 1.0402684152954272e-16
+    },
+    "H2_aminophylline": {
+      "na_i_mm": 12.345455022489137,
+      "k_i_mm": 132.5403353105996,
+      "cl_i_mm": 28.885790333088746,
+      "v_ap_v": -0.047566768981431015,
+      "v_bl_v": -0.07985985036560198,
+      "tep_mv": 32.29308138417096,
+      "intact_current_uA_cm2": 16.14654069208548,
+      "final_dna_dt_mm_s": 7.658541021283717e-05,
+      "final_dcl_dt_mm_s": -0.0008922955548860354
+    },
+    "high_k_20mM": {
+      "na_i_mm": 12.095483011731737,
+      "k_i_mm": 138.5387274972826,
+      "cl_i_mm": 34.63421050901434,
+      "v_ap_v": -0.052246484436662424,
+      "v_bl_v": -0.08157797178002503,
+      "tep_mv": 29.331487343362607,
+      "intact_current_uA_cm2": 14.665743671681303,
+      "final_dna_dt_mm_s": 3.953428364868884e-06,
+      "final_dcl_dt_mm_s": -6.715146558943661e-05
+    },
+    "tj_anion_10x_H2_na_free": {
+      "na_i_mm": 9.44900092951565,
+      "k_i_mm": 135.90448690984414,
+      "cl_i_mm": 29.353487839359794,
+      "v_ap_v": -0.06363749092010466,
+      "v_bl_v": -0.08225432691331089,
+      "tep_mv": 18.616835993206223,
+      "intact_current_uA_cm2": 9.308417996603112,
+      "final_dna_dt_mm_s": 2.826350148103622e-05,
+      "final_dcl_dt_mm_s": -0.0010916771518269478
+    },
+    "tj_anion_10x_H2_cl_free": {
+      "na_i_mm": 11.432989989603154,
+      "k_i_mm": 133.7598329433175,
+      "cl_i_mm": 29.19282293292065,
+      "v_ap_v": -0.024569892009376294,
+      "v_bl_v": -0.08056225437241155,
+      "tep_mv": 55.99236236303525,
+      "intact_current_uA_cm2": 27.996181181517628,
+      "final_dna_dt_mm_s": 7.037506706869919e-05,
+      "final_dcl_dt_mm_s": -0.0013723643649596387
+    },
+    "tj_cation_10x_H2_na_free": {
+      "na_i_mm": 9.462050192614486,
+      "k_i_mm": 135.0279979914065,
+      "cl_i_mm": 28.49004818402098,
+      "v_ap_v": -0.06556178223285554,
+      "v_bl_v": -0.08200756862043251,
+      "tep_mv": 16.445786387576973,
+      "intact_current_uA_cm2": 8.222893193788487,
+      "final_dna_dt_mm_s": 3.2213201052504457e-05,
+      "final_dcl_dt_mm_s": -0.0012696051254758194
+    },
+    "tj_cation_10x_H2_cl_free": {
+      "na_i_mm": 12.191622699826349,
+      "k_i_mm": 128.4673083773997,
+      "cl_i_mm": 24.658931077226054,
+      "v_ap_v": -0.04226805578383218,
+      "v_bl_v": -0.07871513667373248,
+      "tep_mv": 36.4470808899003,
+      "intact_current_uA_cm2": 18.22354044495015,
+      "final_dna_dt_mm_s": 0.00012173191427083224,
+      "final_dcl_dt_mm_s": -0.00204075773109229
+    },
+    "acute0s_H2_na_free": {
+      "na_i_mm": 12.377244737995621,
+      "k_i_mm": 138.62275526200438,
+      "cl_i_mm": 35.0,
+      "v_ap_v": -0.06109454911357356,
+      "v_bl_v": -0.08283525196290518,
+      "tep_mv": 21.740702849331626,
+      "intact_current_uA_cm2": 10.870351424665813,
+      "final_dna_dt_mm_s": -0.015537455253048274,
+      "final_dcl_dt_mm_s": -0.008426123001574495
+    },
+    "acute0s_H2_cl_free": {
+      "na_i_mm": 12.377244737995621,
+      "k_i_mm": 138.62275526200438,
+      "cl_i_mm": 35.0,
+      "v_ap_v": -0.029601427480395362,
+      "v_bl_v": -0.08055829736928444,
+      "tep_mv": 50.956869888889074,
+      "intact_current_uA_cm2": 25.478434944444533,
+      "final_dna_dt_mm_s": -0.004468466762742417,
+      "final_dcl_dt_mm_s": -0.009570952473553487
+    }
+  },
+  "all_passed": false,
+  "finished_utc": "2026-12-01T23:58:58+00:00"
+}
