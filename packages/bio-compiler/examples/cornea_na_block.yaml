@@ -1,0 +1,24 @@
+schema_version: bio-program/v1
+name: cornea_60pct_na_block
+description: >
+  Example declarative bio-program: block 60% of apical Na+ conductance in rat cornea
+  and verify the vibrating-probe wound current drop against a 3-valued FeatureContract.
+target: cornea_rat_10x10
+instrument: vibrating_probe_cornea
+intervention:
+  apical_bath: normal
+  d_na_scale: 0.4
+  preincubate_s: 1800.0
+contract:
+  name: cornea_partial_na_drop
+  quantity: wound_current_change_pct
+  unit: "%"
+  frame: cornea_wound_edge_vibrating_probe
+  n_sites: 1
+  clauses:
+    - name: expected_partial_drop
+      operation: ratio_change_pct
+      sites: [1]
+      minimum: -45.0
+      maximum: -10.0
+      description: "60% apical Na+ block reduces outward wound current by 10-45%"

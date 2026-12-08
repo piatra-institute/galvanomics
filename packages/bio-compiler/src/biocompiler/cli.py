@@ -7,7 +7,11 @@ from pathlib import Path
 
 import typer
 
+from biocompiler.compiler import compile_and_run, load_program
+from biocompiler.cornea_rivals_v2 import run_phase3_cornea_c3c4_study
 from biocompiler.empirical import DEFAULT_WORKBENCH_ZIP, replay_chen2024_fig4
+from biocompiler.memory import DEFAULT_MEMORY_BUNDLE, run_bioelectric_memory_study
+from biocompiler.registry import DEFAULT_REGISTRY_PATH, load_registry
 from biocompiler.rehearsal import DEFAULT_BUNDLE_OUT, run_assembloid_rehearsal_study
 from biocompiler.studies import (
     DEFAULT_RUNS,
@@ -17,6 +21,16 @@ from biocompiler.studies import (
 )
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+
+
+def _guard_frozen_record(runs_dir: Path, study_name: str, overwrite: bool) -> None:
+    """Refuse to overwrite an existing frozen study record unless --overwrite is explicit."""
+    target = runs_dir / study_name / "result.json"
+    if target.exists() and not overwrite:
+        raise typer.BadParameter(
+            f"Refusing to overwrite frozen record {target}. "
+            f"Pass --runs-dir <fresh_dir> for a new run, or --overwrite to replace."
+        )
 
 
 @app.command("replay-chen2024")
@@ -45,21 +59,44 @@ def phase3_cornea(
     d5_followup: bool = typer.Option(
         False, help="Run follow-up D5 (+ [Na+]i microelectrode) into runs/phase3-cornea-d5/"
     ),
+    overwrite: bool = typer.Option(
+        False, help="Explicitly allow replacing an existing frozen result.json"
+    ),
 ) -> None:
     """Run preregistered Phase 3 corneal identifiability (P3_id) & rival planner (P3_rivals)."""
     if d5_followup:
+        _guard_frozen_record(runs_dir, "phase3-cornea-d5", overwrite)
         out = run_phase3_cornea_d5_followup(runs_dir=runs_dir)
         typer.echo(f"wrote {out}")
         return
+    _guard_frozen_record(runs_dir, "phase3-cornea", overwrite)
     out = run_phase3_cornea_study(runs_dir=runs_dir, workers=workers)
+    typer.echo(f"wrote {out}")
+
+
+@app.command("phase3-cornea-rivals")
+def phase3_cornea_rivals(
+    runs_dir: Path = typer.Option(DEFAULT_RUNS, help="Directory for runs/<study>/result.json"),
+    workers: int = typer.Option(6, min=1, help="Parallel 3D simulation workers"),
+    overwrite: bool = typer.Option(
+        False, help="Explicitly allow replacing an existing frozen result.json"
+    ),
+) -> None:
+    """Run preregistered 3-way corneal rival study C1 vs C3 vs C4 (P3_c3c4)."""
+    _guard_frozen_record(runs_dir, "phase3-cornea-c3c4", overwrite)
+    out = run_phase3_cornea_c3c4_study(runs_dir=runs_dir, workers=workers)
     typer.echo(f"wrote {out}")
 
 
 @app.command("phase3-metrology")
 def phase3_metrology(
     runs_dir: Path = typer.Option(DEFAULT_RUNS, help="Directory for runs/<study>/result.json"),
+    overwrite: bool = typer.Option(
+        False, help="Explicitly allow replacing an existing frozen result.json"
+    ),
 ) -> None:
     """Run preregistered Phase 3 metrology & sequential deadline benchmark (P3_metrology)."""
+    _guard_frozen_record(runs_dir, "phase3-metrology", overwrite)
     out = run_phase3_metrology_study(runs_dir=runs_dir)
     typer.echo(f"wrote {out}")
 
@@ -70,10 +107,60 @@ def rehearse(
     bundle_out: Path = typer.Option(
         DEFAULT_BUNDLE_OUT, help="Path for exported 3D sender-boundary .tbundle"
     ),
+    overwrite: bool = typer.Option(
+        False, help="Explicitly allow replacing an existing frozen result.json"
+    ),
 ) -> None:
     """Run preregistered Phase D Adamala-Levin-Pasca assembloid rehearsal (AS1-AS6)."""
+    _guard_frozen_record(runs_dir, "assembloid-rehearsal", overwrite)
     out = run_assembloid_rehearsal_study(runs_dir=runs_dir, bundle_out=bundle_out)
     typer.echo(f"wrote {out}")
+
+
+@app.command("memory")
+def memory(
+    runs_dir: Path = typer.Option(DEFAULT_RUNS, help="Directory for runs/<study>/result.json"),
+    bundle_out: Path = typer.Option(
+        DEFAULT_MEMORY_BUNDLE, help="Path for exported 3D memory-boundary .tbundle"
+    ),
+    overwrite: bool = typer.Option(
+        False, help="Explicitly allow replacing an existing frozen result.json"
+    ),
+) -> None:
+    """Run preregistered Kir2p1+Nav1p3 bioelectric memory & closed-loop CaV1.2 study."""
+    _guard_frozen_record(runs_dir, "bioelectric-memory", overwrite)
+    out = run_bioelectric_memory_study(runs_dir=runs_dir, bundle_out=bundle_out)
+    typer.echo(f"wrote {out}")
+
+
+@app.command("compile")
+def compile_program(
+    program_path: Path = typer.Argument(..., help="Path to a bio-program/v1 YAML specification"),
+    bundle_out: Path = typer.Option(None, help="Optional path to export a validated .tbundle"),
+    out: Path = typer.Option(None, help="Optional JSON output path for the 3-valued verdict"),
+) -> None:
+    """Compile and execute a declarative YAML bio-program with 3-valued contract verification."""
+    prog = load_program(program_path)
+    result = compile_and_run(prog, bundle_out=bundle_out)
+    text = json.dumps(result, indent=2)
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text + "\n", encoding="utf-8")
+        typer.echo(f"wrote {out}")
+    else:
+        typer.echo(text)
+
+
+@app.command("lookup")
+def lookup_registry(
+    query: str = typer.Argument("", help="Substring to search across parameters & benchmarks"),
+    registry_path: Path = typer.Option(DEFAULT_REGISTRY_PATH, help="Path to registry.yaml"),
+) -> None:
+    """Query the provenance-verdicted biophysical parameter & wet-lab benchmark registry."""
+    reg = load_registry(registry_path)
+    hits = reg.search(query)
+    payload = [e.model_dump(mode="json") for e in hits]
+    typer.echo(json.dumps(payload, indent=2))
 
 
 if __name__ == "__main__":

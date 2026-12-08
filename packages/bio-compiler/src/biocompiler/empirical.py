@@ -199,8 +199,9 @@ def replay_chen2024_fig4(
     source: Path = DEFAULT_WORKBENCH_ZIP,
     *,
     dag: IncrementalDAG | None = None,
+    verify_sha256: bool = True,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Load, SHA-256 verify, and analyze Chen et al. 2024 Fig. 4 from xlsx or workbench zip."""
     raw = _load_xlsx_bytes(source, ZIP_FIG4_MEMBER)
-    digest, records = parse_chen2024_fig4_bytes(raw, verify_sha256=True)
+    digest, records = parse_chen2024_fig4_bytes(raw, verify_sha256=verify_sha256)
     return analyze_chen2024_fig4(records, source_sha256=digest, dag=dag), records

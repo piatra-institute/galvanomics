@@ -46,6 +46,8 @@ MODIFIER_TARGETS = frozenset(
         "Kv3p4",
         "Nav1p3",
         "HCN2",
+        "CaV1p2_WT",
+        "CaV1p2_TS",
         "nkcc",
         "base_cl",
         "base_na",

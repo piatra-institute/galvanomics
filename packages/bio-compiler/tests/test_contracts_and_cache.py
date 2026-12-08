@@ -112,6 +112,64 @@ def test_borderline_interval_returns_unknown_not_pass() -> None:
     assert rec.verdict == "UNKNOWN"
 
 
+def test_unanchored_and_offset_ratio_change_never_false_pass() -> None:
+    """Regression for docs/project-critique.md Defect 1: common offset stays in ratio denom."""
+    contract = FeatureContract(
+        name="ratio_check",
+        quantity="transmembrane_voltage",
+        unit="mV",
+        frame="paired_sites",
+        n_sites=2,
+        clauses=(
+            ClauseSpec(
+                name="pct_gain",
+                operation="ratio_change_pct",
+                sites=(1, 2),
+                minimum=90.0,
+                maximum=110.0,
+            ),
+        ),
+    )
+    target = TargetManifest(
+        target_id="t",
+        species="human",
+        preparation="sheet",
+        supported_quantities=("transmembrane_voltage",),
+    )
+    # 1. Exact instrument (zero local error, zero shared offset): (20/10 - 1)*100 = 100% -> PASS.
+    rec_exact = evaluate_contract(contract, target, EXACT_SOLVER_VMEM, [10.0, 20.0])
+    assert rec_exact.verdict == "PASS"
+
+    # 2. Unknown shared offset (shared_offset_bound=None): true (20, 30) gives 50% -> UNKNOWN!
+    inst_unanchored = InstrumentModel(
+        name="unanchored_zero_noise",
+        kind="flim_voltage_dye",
+        quantity="transmembrane_voltage",
+        unit="mV",
+        local_error_halfwidth=0.0,
+        shared_offset_bound=None,
+    )
+    rec_unanchored = evaluate_contract(contract, target, inst_unanchored, [10.0, 20.0])
+    assert rec_unanchored.verdict == "UNKNOWN"
+    assert rec_unanchored.clauses[0].interval is None
+
+    # 3. Finite shared offset +-5.0 mV: (20+d)/(10+d)-1 spans [66.67%, 200.0%] -> UNKNOWN!
+    inst_offset = InstrumentModel(
+        name="offset_5mv",
+        kind="flim_voltage_dye",
+        quantity="transmembrane_voltage",
+        unit="mV",
+        local_error_halfwidth=0.0,
+        shared_offset_bound=5.0,
+    )
+    rec_offset = evaluate_contract(contract, target, inst_offset, [10.0, 20.0])
+    assert rec_offset.verdict == "UNKNOWN"
+    iv = rec_offset.clauses[0].interval
+    assert iv is not None
+    assert abs(iv[0] - (25.0 / 15.0 - 1.0) * 100.0) < 1e-6
+    assert abs(iv[1] - (15.0 / 5.0 - 1.0) * 100.0) < 1e-6
+
+
 def test_illegal_lowering_rejected() -> None:
     """3D event-resolved contract must be rejected on a 2D coarse target."""
     contract_3d = FeatureContract(

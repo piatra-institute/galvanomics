@@ -35,6 +35,9 @@ class SenderSpec:
     cue_off_s: float | None = None
     latency_s: float = 0.0
     transition_width_um: float = 12.0
+    erase_window_s: tuple[float, float] | None = None
+    erase_scale: float = 0.05
+    erase_channel: str | None = None
 
 
 @dataclass(frozen=True)
@@ -169,12 +172,21 @@ class SyntheticSender:
 
     def channel_scale(self, time_s: float) -> np.ndarray:
         spec = self.spec
+        if spec.erase_window_s is not None and spec.erase_channel is None:
+            t_lo, t_hi = spec.erase_window_s
+            if t_lo <= time_s < t_hi:
+                return np.full_like(self.spatial_weights, spec.erase_scale)
         act = self.active_fraction(time_s)
         return spec.base_scale + (spec.max_fold - spec.base_scale) * act * self.spatial_weights
 
     def apply(self, model: Epithelium, time_s: float) -> np.ndarray:
         scale = self.channel_scale(time_s)
         model.set_channel_scale(self.spec.target_domain, self.spec.target_channel, scale)
+        if self.spec.erase_window_s is not None and self.spec.erase_channel is not None:
+            t_lo, t_hi = self.spec.erase_window_s
+            er_val = self.spec.erase_scale if (t_lo <= time_s < t_hi) else 1.0
+            for dom in ("apical", "basolateral"):
+                model.set_channel_scale(dom, self.spec.erase_channel, er_val)
         return scale
 
     def sample(self, model: Epithelium, time_s: float | None = None) -> SenderSample:

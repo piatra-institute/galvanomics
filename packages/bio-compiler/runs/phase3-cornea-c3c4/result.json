@@ -1,0 +1,617 @@
+{
+  "run": "phase3-cornea-c3c4",
+  "started_utc": "2026-12-08T10:42:58+00:00",
+  "note": "Phase 3 follow-up comparing fixed-conductance C1 vs external-[Cl-]ap-gated Cl-/NKCC1 (C3) vs external-[Cl-]ap ENaC disinhibition (C4, Collier & Snyder 2009 JBC). Pre-registered in docs/cornea.md before running. Prior frozen records untouched.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.5"
+  },
+  "checks": {
+    "P3_c3c4_conservation": {
+      "passed": true,
+      "value": {
+        "max_kcl_residual": 2.7547085765547406e-11,
+        "max_charge_error": 1.6348093402528183e-12,
+        "max_normal_ats_diff_pct": 0.0,
+        "unique_physics_runs": 17
+      },
+      "tolerance": "KCL <= 1e-9, charge <= 1e-6, all 5 normal-ATS drugs unchanged within +-0.05% vs C1",
+      "detail": "Verifies exact conservation & zero collateral damage on normal-ATS corneal drugs"
+    },
+    "P3_c3c4_joint_fit": {
+      "passed": true,
+      "value": {
+        "C1_h2_pass_count": 5,
+        "C3_h2_pass_count": 6,
+        "C4_h2_pass_count": 6,
+        "C1_cl_free_pct": -10.68,
+        "C3_cl_free_pct": 133.62,
+        "C4_cl_free_pct": 133.9,
+        "C3_f_max": 3.2538,
+        "C4_f_max": 7.0778
+      },
+      "tolerance": "At least one of {C3, C4} passes all 6/6 original H2 interventions jointly",
+      "detail": "Tests whether external-[Cl-]ap-gated Cl-/NKCC1 (C3) or ENaC disinhibition (C4) explains +137% without collateral damage"
+    },
+    "P3_c3c4_three_way_discriminate": {
+      "passed": true,
+      "value": {
+        "max_bits_3rivals": 1.585,
+        "recommended_experiment": "I4_cl_free_atp_power",
+        "info_bits": 1.5755,
+        "bits_per_effective_hr": 1.418,
+        "n_per_arm_80pct": null,
+        "predictions_c1_c3_c4": [
+          -6.7978,
+          20.2103,
+          59.7899
+        ]
+      },
+      "tolerance": "Top single untouched experiment achieves >= 1.00 bit across {C1, C3, C4} (max 1.585)",
+      "detail": "Ranks 6 untouched assays separating fixed C1 vs Cl-/NKCC1 C3 vs ENaC-disinhibition C4"
+    }
+  },
+  "reported": {
+    "rivals_c1_c3_c4": {
+      "value": {
+        "c3_calibration": {
+          "rival": "C3",
+          "target_cl_free_pct": 137.0,
+          "max_fold_bound": 25.0,
+          "reaches_target_within_bound": true,
+          "selected_f_max": 3.2538,
+          "sweep": [
+            {
+              "f_max": 1.0,
+              "cl_free_pct": -11.02,
+              "intact_tep_mV": 46.17,
+              "cl_i_mM": 26.86,
+              "na_i_mM": 11.8
+            },
+            {
+              "f_max": 2.0,
+              "cl_free_pct": 50.6,
+              "intact_tep_mV": 61.27,
+              "cl_i_mM": 30.62,
+              "na_i_mM": 12.98
+            },
+            {
+              "f_max": 4.0,
+              "cl_free_pct": 188.42,
+              "intact_tep_mV": 83.6,
+              "cl_i_mM": 37.94,
+              "na_i_mM": 15.0
+            },
+            {
+              "f_max": 7.0,
+              "cl_free_pct": 376.02,
+              "intact_tep_mV": 103.11,
+              "cl_i_mM": 44.0,
+              "na_i_mM": 17.27
+            },
+            {
+              "f_max": 10.0,
+              "cl_free_pct": 530.99,
+              "intact_tep_mV": 114.89,
+              "cl_i_mM": 46.96,
+              "na_i_mM": 19.07
+            },
+            {
+              "f_max": 15.0,
+              "cl_free_pct": 737.52,
+              "intact_tep_mV": 127.35,
+              "cl_i_mM": 49.24,
+              "na_i_mM": 21.49
+            },
+            {
+              "f_max": 20.0,
+              "cl_free_pct": 901.69,
+              "intact_tep_mV": 135.61,
+              "cl_i_mM": 50.21,
+              "na_i_mM": 23.46
+            },
+            {
+              "f_max": 25.0,
+              "cl_free_pct": 1038.15,
+              "intact_tep_mV": 141.71,
+              "cl_i_mM": 50.65,
+              "na_i_mM": 25.11
+            }
+          ]
+        },
+        "c4_calibration": {
+          "rival": "C4",
+          "target_cl_free_pct": 137.0,
+          "max_fold_bound": 25.0,
+          "reaches_target_within_bound": true,
+          "selected_f_max": 7.0778,
+          "sweep": [
+            {
+              "f_max": 1.0,
+              "cl_free_pct": -11.02,
+              "intact_tep_mV": 46.17,
+              "cl_i_mM": 26.86,
+              "na_i_mM": 11.8
+            },
+            {
+              "f_max": 2.0,
+              "cl_free_pct": 18.31,
+              "intact_tep_mV": 53.81,
+              "cl_i_mM": 28.59,
+              "na_i_mM": 13.43
+            },
+            {
+              "f_max": 4.0,
+              "cl_free_pct": 70.11,
+              "intact_tep_mV": 64.41,
+              "cl_i_mM": 30.89,
+              "na_i_mM": 16.35
+            },
+            {
+              "f_max": 7.0,
+              "cl_free_pct": 135.57,
+              "intact_tep_mV": 74.1,
+              "cl_i_mM": 32.78,
+              "na_i_mM": 20.47
+            },
+            {
+              "f_max": 10.0,
+              "cl_free_pct": 190.7,
+              "intact_tep_mV": 79.89,
+              "cl_i_mM": 33.76,
+              "na_i_mM": 24.31
+            },
+            {
+              "f_max": 15.0,
+              "cl_free_pct": 267.32,
+              "intact_tep_mV": 85.33,
+              "cl_i_mM": 34.58,
+              "na_i_mM": 29.55
+            },
+            {
+              "f_max": 20.0,
+              "cl_free_pct": 331.28,
+              "intact_tep_mV": 88.26,
+              "cl_i_mM": 34.98,
+              "na_i_mM": 33.34
+            },
+            {
+              "f_max": 25.0,
+              "cl_free_pct": 386.58,
+              "intact_tep_mV": 90.04,
+              "cl_i_mM": 35.22,
+              "na_i_mM": 36.09
+            }
+          ]
+        },
+        "h2_joint_matrix": {
+          "H2_na_free": {
+            "measured_pct": -60.5,
+            "TEP_0D_C1_pct": -41.01,
+            "TEP_0D_C1_pass": true,
+            "C1_pct": -44.62,
+            "C1_pass": true,
+            "C1_tep_pct": -41.01,
+            "C3_pct": -44.62,
+            "C3_pass": true,
+            "C3_tep_pct": -41.01,
+            "C4_pct": -44.62,
+            "C4_pass": true,
+            "C4_tep_pct": -41.01
+          },
+          "H2_cl_free": {
+            "measured_pct": 137.0,
+            "TEP_0D_C1_pct": 53.9,
+            "TEP_0D_C1_pass": true,
+            "C1_pct": -10.68,
+            "C1_pass": false,
+            "C1_tep_pct": 53.9,
+            "C3_pct": 133.62,
+            "C3_pass": true,
+            "C3_tep_pct": 154.88,
+            "C4_pct": 133.9,
+            "C4_pass": true,
+            "C4_tep_pct": 147.62
+          },
+          "H2_furosemide": {
+            "measured_pct": -36.0,
+            "TEP_0D_C1_pct": -31.9,
+            "TEP_0D_C1_pass": true,
+            "C1_pct": -38.69,
+            "C1_pass": true,
+            "C1_tep_pct": -31.9,
+            "C3_pct": -38.69,
+            "C3_pass": true,
+            "C3_tep_pct": -31.9,
+            "C4_pct": -38.69,
+            "C4_pass": true,
+            "C4_tep_pct": -31.9
+          },
+          "H2_dids": {
+            "measured_pct": -50.0,
+            "TEP_0D_C1_pct": -37.33,
+            "TEP_0D_C1_pass": true,
+            "C1_pct": -58.25,
+            "C1_pass": true,
+            "C1_tep_pct": -37.33,
+            "C3_pct": -58.25,
+            "C3_pass": true,
+            "C3_tep_pct": -37.33,
+            "C4_pct": -58.25,
+            "C4_pass": true,
+            "C4_tep_pct": -37.33
+          },
+          "H2_ouabain_apical": {
+            "measured_pct": 0.0,
+            "TEP_0D_C1_pct": -0.0,
+            "TEP_0D_C1_pass": true,
+            "C1_pct": 0.0,
+            "C1_pass": true,
+            "C1_tep_pct": -0.0,
+            "C3_pct": 0.0,
+            "C3_pass": true,
+            "C3_tep_pct": -0.0,
+            "C4_pct": 0.0,
+            "C4_pass": true,
+            "C4_tep_pct": -0.0
+          },
+          "H2_aminophylline": {
+            "measured_pct": 48.0,
+            "TEP_0D_C1_pct": 7.64,
+            "TEP_0D_C1_pass": false,
+            "C1_pct": 54.68,
+            "C1_pass": true,
+            "C1_tep_pct": 7.64,
+            "C3_pct": 54.68,
+            "C3_pass": true,
+            "C3_tep_pct": 7.64,
+            "C4_pct": 54.68,
+            "C4_pass": true,
+            "C4_tep_pct": 7.64
+          }
+        },
+        "joint_pass_counts": {
+          "C1": 5,
+          "C3": 6,
+          "C4": 6,
+          "TEP_0D_C1": 5
+        },
+        "ranked_discriminators": [
+          {
+            "id": "I4_cl_free_atp_power",
+            "label": "Cl--free intact sheet ATP / O2 power change (%)",
+            "predictions": [
+              -6.7978,
+              20.2103,
+              59.7899
+            ],
+            "delta": 66.5876,
+            "sigma": 5.0,
+            "unit": "%",
+            "signal_to_noise": 13.318,
+            "info_bits": 1.5755,
+            "effective_cost_hr": 1.111,
+            "bits_per_effective_hr": 1.418,
+            "qc_survival_rate": 0.9,
+            "n_per_arm_80pct": null,
+            "source": "Corneal O2/ATP respirometry (episolver.energetics)"
+          },
+          {
+            "id": "I6_cl_free_na_i",
+            "label": "Cl--free intracellular [Na+]i microelectrode (mM)",
+            "predictions": [
+              11.812,
+              14.3209,
+              20.6953
+            ],
+            "delta": 8.8832,
+            "sigma": 1.0,
+            "unit": "mM",
+            "signal_to_noise": 8.883,
+            "info_bits": 1.3428,
+            "effective_cost_hr": 2.308,
+            "bits_per_effective_hr": 0.5819,
+            "qc_survival_rate": 0.65,
+            "n_per_arm_80pct": null,
+            "source": "Ion-selective Na+ microelectrode"
+          },
+          {
+            "id": "I2_cl_free_plus_furosemide",
+            "label": "Cl--free ATS + 20 uM furosemide (vibrating probe %)",
+            "predictions": [
+              -50.5321,
+              -63.174,
+              99.7071
+            ],
+            "delta": 162.8811,
+            "sigma": 8.0,
+            "unit": "%",
+            "signal_to_noise": 20.36,
+            "info_bits": 1.149,
+            "effective_cost_hr": 1.176,
+            "bits_per_effective_hr": 0.9766,
+            "qc_survival_rate": 0.85,
+            "n_per_arm_80pct": null,
+            "source": "Vibrating probe (Reid 2005 furosemide + Cl--free)"
+          },
+          {
+            "id": "I5_cl_free_cl_i",
+            "label": "Cl--free intracellular [Cl-]i microelectrode (mM)",
+            "predictions": [
+              26.8353,
+              35.4181,
+              32.7781
+            ],
+            "delta": 8.5828,
+            "sigma": 2.0,
+            "unit": "mM",
+            "signal_to_noise": 4.291,
+            "info_bits": 0.9223,
+            "effective_cost_hr": 2.308,
+            "bits_per_effective_hr": 0.3996,
+            "qc_survival_rate": 0.65,
+            "n_per_arm_80pct": null,
+            "source": "Ion-selective Cl- microelectrode (Klyce / Bonanno)"
+          },
+          {
+            "id": "I1_cl_free_plus_dids",
+            "label": "Cl--free ATS + 200 uM DIDS (vibrating probe %)",
+            "predictions": [
+              -61.5683,
+              -60.3805,
+              92.8151
+            ],
+            "delta": 154.3834,
+            "sigma": 8.0,
+            "unit": "%",
+            "signal_to_noise": 19.298,
+            "info_bits": 0.9209,
+            "effective_cost_hr": 1.176,
+            "bits_per_effective_hr": 0.7828,
+            "qc_survival_rate": 0.85,
+            "n_per_arm_80pct": null,
+            "source": "Vibrating probe (Vieira 2011 DIDS + Reid 2005 Cl--free)"
+          },
+          {
+            "id": "I3_cl_free_plus_amiloride",
+            "label": "Cl--free ATS + apical ENaC/Na+ block (vibrating probe %)",
+            "predictions": [
+              -43.0469,
+              108.8576,
+              -43.0469
+            ],
+            "delta": 151.9045,
+            "sigma": 8.0,
+            "unit": "%",
+            "signal_to_noise": 18.988,
+            "info_bits": 0.9183,
+            "effective_cost_hr": 1.176,
+            "bits_per_effective_hr": 0.7806,
+            "qc_survival_rate": 0.85,
+            "n_per_arm_80pct": null,
+            "source": "Vibrating probe (Collier & Snyder 2009 ENaC specificity test)"
+          }
+        ]
+      },
+      "detail": "3-way corneal rival calibration, joint 6-drug fit, and optimal discriminator ranking"
+    }
+  },
+  "mechanisms": [
+    {
+      "id": "C1",
+      "label": "Fixed-conductance GHK + NKCC1 (H2b baseline)",
+      "model_family": "cornea_ghk_3d",
+      "parameters": {
+        "ext_cl_fmax": 1.0,
+        "ext_na_fmax": 1.0
+      },
+      "prior_weight": 0.3333333333333333,
+      "config_sha256": "",
+      "source": "Frozen H2b electrodiffusive corneal model"
+    },
+    {
+      "id": "C3",
+      "label": "External [Cl-]ap-gated apical Cl- + NKCC1 upregulation",
+      "model_family": "cornea_ghk_3d",
+      "parameters": {
+        "ext_cl_fmax": 3.2538,
+        "ext_na_fmax": 1.0
+      },
+      "prior_weight": 0.3333333333333333,
+      "config_sha256": "",
+      "source": "Apical low-[Cl-] Cl-/NKCC1 recruitment hypothesis"
+    },
+    {
+      "id": "C4",
+      "label": "External [Cl-]ap ENaC disinhibition (Collier & Snyder 2009 JBC)",
+      "model_family": "cornea_ghk_3d",
+      "parameters": {
+        "ext_cl_fmax": 1.0,
+        "ext_na_fmax": 7.0778
+      },
+      "prior_weight": 0.3333333333333333,
+      "config_sha256": "",
+      "source": "Collier & Snyder 2009 JBC 284:29320 extracellular Cl- ENaC self-inhibition"
+    }
+  ],
+  "baseline_calibration": {
+    "rt_ohm_cm2": 2000.0,
+    "pump_alpha": 3e-07,
+    "k_leak_bl": 5e-16,
+    "d_na_ap": 1.513113362734412e-17,
+    "d_cl_ap": 1.6211101228599555e-16,
+    "nkcc_alpha": 1.0713180269844565e-07,
+    "v_ap_v": -0.05149089617526333,
+    "v_bl_v": -0.08149089617526334,
+    "tep_mv": 30.000000000000007,
+    "na_i_mm": 12.377244737995621,
+    "k_i_mm": 138.62275526200438,
+    "cl_i_mm": 35.0,
+    "na_current_fraction": 0.5000000000000016,
+    "intact_current_uA_cm2": 15.0
+  },
+  "c3_calibration": {
+    "rival": "C3",
+    "target_cl_free_pct": 137.0,
+    "max_fold_bound": 25.0,
+    "reaches_target_within_bound": true,
+    "selected_f_max": 3.2538,
+    "sweep": [
+      {
+        "f_max": 1.0,
+        "cl_free_pct": -11.02,
+        "intact_tep_mV": 46.17,
+        "cl_i_mM": 26.86,
+        "na_i_mM": 11.8
+      },
+      {
+        "f_max": 2.0,
+        "cl_free_pct": 50.6,
+        "intact_tep_mV": 61.27,
+        "cl_i_mM": 30.62,
+        "na_i_mM": 12.98
+      },
+      {
+        "f_max": 4.0,
+        "cl_free_pct": 188.42,
+        "intact_tep_mV": 83.6,
+        "cl_i_mM": 37.94,
+        "na_i_mM": 15.0
+      },
+      {
+        "f_max": 7.0,
+        "cl_free_pct": 376.02,
+        "intact_tep_mV": 103.11,
+        "cl_i_mM": 44.0,
+        "na_i_mM": 17.27
+      },
+      {
+        "f_max": 10.0,
+        "cl_free_pct": 530.99,
+        "intact_tep_mV": 114.89,
+        "cl_i_mM": 46.96,
+        "na_i_mM": 19.07
+      },
+      {
+        "f_max": 15.0,
+        "cl_free_pct": 737.52,
+        "intact_tep_mV": 127.35,
+        "cl_i_mM": 49.24,
+        "na_i_mM": 21.49
+      },
+      {
+        "f_max": 20.0,
+        "cl_free_pct": 901.69,
+        "intact_tep_mV": 135.61,
+        "cl_i_mM": 50.21,
+        "na_i_mM": 23.46
+      },
+      {
+        "f_max": 25.0,
+        "cl_free_pct": 1038.15,
+        "intact_tep_mV": 141.71,
+        "cl_i_mM": 50.65,
+        "na_i_mM": 25.11
+      }
+    ]
+  },
+  "c4_calibration": {
+    "rival": "C4",
+    "target_cl_free_pct": 137.0,
+    "max_fold_bound": 25.0,
+    "reaches_target_within_bound": true,
+    "selected_f_max": 7.0778,
+    "sweep": [
+      {
+        "f_max": 1.0,
+        "cl_free_pct": -11.02,
+        "intact_tep_mV": 46.17,
+        "cl_i_mM": 26.86,
+        "na_i_mM": 11.8
+      },
+      {
+        "f_max": 2.0,
+        "cl_free_pct": 18.31,
+        "intact_tep_mV": 53.81,
+        "cl_i_mM": 28.59,
+        "na_i_mM": 13.43
+      },
+      {
+        "f_max": 4.0,
+        "cl_free_pct": 70.11,
+        "intact_tep_mV": 64.41,
+        "cl_i_mM": 30.89,
+        "na_i_mM": 16.35
+      },
+      {
+        "f_max": 7.0,
+        "cl_free_pct": 135.57,
+        "intact_tep_mV": 74.1,
+        "cl_i_mM": 32.78,
+        "na_i_mM": 20.47
+      },
+      {
+        "f_max": 10.0,
+        "cl_free_pct": 190.7,
+        "intact_tep_mV": 79.89,
+        "cl_i_mM": 33.76,
+        "na_i_mM": 24.31
+      },
+      {
+        "f_max": 15.0,
+        "cl_free_pct": 267.32,
+        "intact_tep_mV": 85.33,
+        "cl_i_mM": 34.58,
+        "na_i_mM": 29.55
+      },
+      {
+        "f_max": 20.0,
+        "cl_free_pct": 331.28,
+        "intact_tep_mV": 88.26,
+        "cl_i_mM": 34.98,
+        "na_i_mM": 33.34
+      },
+      {
+        "f_max": 25.0,
+        "cl_free_pct": 386.58,
+        "intact_tep_mV": 90.04,
+        "cl_i_mM": 35.22,
+        "na_i_mM": 36.09
+      }
+    ]
+  },
+  "frozen_config_sha256": {
+    "normal": "17f8b3ce6f7d2bb5b9714e4ca76fcc8c80fa3118a827d71307ba063e1b9c29a8",
+    "C1:H2_na_free": "9de4849555df81b47b5dcfa1d21226b2bca5fadbce5513114dff8992c40a3301",
+    "C1:H2_cl_free": "73ada0deeecc138c045f3f853f061d9cad06c57488fc344121d0676bfa127193",
+    "C1:H2_furosemide": "a7587385ad6200acf21a6d1548d762ea134e3ab956a151258192c581a2bce6d6",
+    "C1:H2_dids": "0224eada3719e31606c21c517a0151414392444a2577363fe9f2c3969deaec93",
+    "C1:H2_ouabain_apical": "ba78a5ae4c519213fd7740cca9182ff18cccab3f80faaa7a5d465ed4bf383ce6",
+    "C1:H2_aminophylline": "469f5af433b9d6f5ade88898900f79c938180034e156f6c3bd90b1eb4e71a6db",
+    "C1:I1_cl_free_plus_dids": "f55fb8fc5c27be2bad1da53b8f8a02b395d5be9b4eb4a3294924fc9dfb2b1489",
+    "C1:I2_cl_free_plus_furosemide": "bd7d66c2e75bf5b77b4f0cadc13ea06d40615bcc5da49ecd34c22db4c0ef1233",
+    "C1:I3_cl_free_plus_amiloride": "13b9e454042440fa9a3a647d04f5ce5e12c55c9465d1d889d99a5cdda1b4d3f0",
+    "C3:H2_na_free": "28f7f02bb525597ecf5b167526d2756d3af9b35f3bd6388599c9985799cb7b29",
+    "C3:H2_cl_free": "5ed7fe26483d7cc3b4276e74b3c31263b7aceefd73dc58d4524eb9bf22fa297d",
+    "C3:H2_furosemide": "2493c34a90606376370eeb311d5ab8308fb877865fc6d7042a966b6144890a58",
+    "C3:H2_dids": "e341dbeb1a8f7b085e436b117dc858315ec9097c0fb8997d06840200cbf07525",
+    "C3:H2_ouabain_apical": "0434499168236f93ed0876f159d0b36568dc292251ecc548d2cd2ab793ec680d",
+    "C3:H2_aminophylline": "4a5093e49d4d25289010b74a785bda22b2b2adb3f6493488ca294538da18548d",
+    "C3:I1_cl_free_plus_dids": "25979a0522977f61a72381264370c956f084fb4cab49c2165f34d8ea5ab76c2a",
+    "C3:I2_cl_free_plus_furosemide": "166eae19fe32ac17b7876659f6ad1ce797113e6d2bacd73a352bfe22fca3398d",
+    "C3:I3_cl_free_plus_amiloride": "402649e93dc0d09eabb522070e1959dc8ce792fe86067b65648d179573a69123",
+    "C4:H2_na_free": "1ac56d7a9a39037abd8cd1a4d8d1730972af31d7a93dc4e156595cfebc1815d9",
+    "C4:H2_cl_free": "3cbeab769b680f54360853420490c1561f2ea787a23922b8149dd1a42158b6bb",
+    "C4:H2_furosemide": "9b3a11f78d40feb232c1db83e7f202d663ec85822ee062200795d98533ad8900",
+    "C4:H2_dids": "added9e792987a08891ee783d07f61b4e11db6239ff6669babe1e79147417712",
+    "C4:H2_ouabain_apical": "104a8b10824c7677f9cee664680ba1728154f048ee1c457e76a57a680a2d4e73",
+    "C4:H2_aminophylline": "69108565cb99ad97e14238fbb0006a843dd541ec022830a5a1495475a0542d79",
+    "C4:I1_cl_free_plus_dids": "e5a4ab7b87da0402bfbf17ab084ab901a860373c4e1d0f90ba223dd888485798",
+    "C4:I2_cl_free_plus_furosemide": "eeb726e0c1ea9c365859e325f1ab10c1a192281fecdd441c912ddd19657fa7e0",
+    "C4:I3_cl_free_plus_amiloride": "2dde2d0e0b21651ef19dfed2e36385674ff5e4548535ca98019a5e7a68f16bd0"
+  },
+  "unique_physics_runs": 17,
+  "all_passed": true,
+  "finished_utc": "2026-12-08T10:44:19+00:00"
+}

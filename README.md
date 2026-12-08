@@ -30,35 +30,36 @@ A longer introduction, with the physics in five ideas, how a result is produced,
 
 ## What it can do today
 
-- **Run BETSE** reproducibly from a recorded seed, and export its wound simulation.
-- **Simulate a polarized epithelium** of 3D cells between two baths: apical and basolateral membranes, tight junctions, gap junctions, BETSE's channel library.
-- **Simulate skin.**
-  - **Anatomy:** human forearm and mouse, built from sourced dimensions. Stratified layers of polyhedral cells, with granular cells as the 14-sided Kelvin cells measured in real skin, dermal papillae, tight junctions at SG2 and an incision.
-  - **Physics:** membranes, a 3D extracellular space and a skin battery, on blocks up to 1.9 mm wide.
-  - **Interventions:** drugs and other changes as switchable blocks: amiloride, Cl⁻ channel blockers, wound-activated Cl⁻ channels.
-- **Show any run in Blender:**
-  - cells coloured by voltage;
-  - channel, pump and ion populations;
-  - a movable section;
-  - a probe with a time plot;
-  - per-face channel densities;
-  - a **nanoscope** that opens one membrane face at nanometre scale, with molecules from Protein Data Bank structures in the numbers the model implies.
-- **Re-run the skin from Blender** with a different wound, barrier or channel density.
+- **Run BETSE** reproducibly from a recorded seed, and export its wound simulation (`packages/betse-adapter`).
+- **Simulate a polarized 3D epithelium** of hexagonal prisms between apical and basolateral baths (`packages/epithelium-solver`): ion-resolved GHK electrodiffusive tight junctions & wound shunts, `Na/K-ATPase`, `NKCC1`, electroneutral `KCC2`, verbatim BETSE voltage-gated channels (`Kir2p1`, `Nav1p3`, `Kv1p5`, `HCN2`) plus `CaV1p2_WT/TS`, exact thermodynamic ATP/dissipation accounting (`episolver.energetics`), finite-fuel synthetic cue senders (`episolver.sender`), and closed-loop saltatory migration with prespecified bioelectric-off null comparators (`episolver.phenotype`).
+- **Simulate stratified 3D skin** (`episolver skin-sim`): human forearm and mouse anatomy with polyhedral cells, 14-sided Kelvin granular cells, SG2 tight junctions, dermal papillae, V-shaped incision, and the 320 × 700 µm Kelvin BFI forward operator (`episolver.instrument`).
+- **Compile, verify, and plan experiments** (`packages/bio-compiler`, zero PyTorch/Blender deps):
+  - `biocompiler compile <program.yaml>` — declarative YAML program compiler enforcing dialect lowering, content-addressed `IncrementalDAG` caching, 3-valued (`PASS / FAIL / UNKNOWN`) conservative interval contracts, and nearest verified wet-lab benchmarks;
+  - `biocompiler lookup <term>` — queryable provenance-verdicted biophysical parameter & benchmark registry (`V`/`P`/`U`);
+  - `biocompiler replay-chen2024` — SHA-256-verified replay of Chen et al. 2024 Fig. 4 (`docs/reproduce-chen2024.md`);
+  - `biocompiler phase3-cornea`, `phase3-cornea-rivals`, `phase3-metrology`, `rehearse`, `memory` — frozen Fisher identifiability, mutual-information discriminating-experiment ranking, and in-silico assembloid/memory rehearsals (with `--overwrite` guard protecting frozen archives).
+- **Screen transcriptional priors optionally upstream** (`packages/cellgemma-adapter`): local `google/cellgemma-e4b` audit (`G1`–`G6`) and sensitivity-bracketed `episolver` skin bridge tagged `cellgemma_prior_unverified`.
+- **Inspect every scale in Blender & offline HTML debugger:**
+  - `packages/blender-addon` (`bioelectric_playback`): 3D voltage, bath fields, channel/ion glyphs, section planes, and molecular PDB nanoscope;
+  - `docs/dashboard.html`: self-contained 6-tab offline debugger with separated audit/benchmark/rehearsal denominators, interactive 3-valued contract slider, and 5 embedded Blender renders (`open docs/dashboard.html`).
 
 ## What it has found so far
 
-None of this has been tested against a new measurement; everything is machine-checked, not human-confirmed.
+Every result below distinguishes **software/numerical audits**, **retrospective benchmarks against published wet-lab measurements**, and **in-silico rehearsals / experimental design tests** (`docs/project-critique.md`). No new prospective wet-lab experiment has been run yet.
 
-- **BETSE's 2D tissue cannot carry the measurable wound field.** It has no apical–basolateral polarity, so it has no battery to short-circuit; that is why the other two solvers exist.
-- **The skin's battery is an assumption that can be tuned, not a prediction.** Its sodium channel density and barrier resistance were set to put it inside the measured 10–60 mV.
-- **The first held-out prediction failed.** Topical amiloride reduced the mouse wound field by 64 ± 7%; the model predicted 97%.
-  - Of the explanations, **limited drug penetration** fits. At point resolution it predicts that the field moves outward rather than vanishing: −65% near the wound, +165% at 200–400 µm.
-  - **Wound-edge Cl⁻ currents** do not fit, because they depend on the sodium channels amiloride blocks.
-  - **Apical Cl⁻ secretion** is ruled out by the sources.
-- **Probe width and wound width do not rescue the full-block prediction.** The 320 × 700 µm Kelvin-probe forward model is implemented. Across preregistered wound widths of 40–800 µm, the near-edge predicted field rises from 25 to about 60 mV/mm but amiloride still reduces it by 96.94–97.14%. No width was selected against the measurement, and this is a conditional sensitivity finding, not a new H1 verdict ([`docs/discriminating-experiment.md`](docs/discriminating-experiment.md)).
-- **The model's field falls off over about 0.1 mm**, a third of what was measured in guinea pig. The space beneath the stratum corneum conducts too little relative to the barrier.
+- **Software & numerical audits:**
+  - **BETSE's 2D tissue cannot carry the measurable wound field** (`runs/wound-default/`): it lacks apical–basolateral polarity and a short-circuitable transepithelial battery.
+  - **All custom 3D solvers conserve KCL ($\le 10^{-9}$) and charge ($\le 10^{-6}$)** and satisfy exact steady-state First Law power balances (`< 0.1%`) and closed finite-pool free-energy dissipation (`< 0.2%`, `EN1`–`EN3`).
+- **Retrospective comparisons against published wet-lab data:**
+  - **Skin amiloride prediction failed (`H1`, `runs/skin-amiloride/`):** full sodium-channel block predicts `97.15%` wound-field reduction (and `96.94–97.14%` across five wound widths `40–800 µm` under the `320 × 700 µm` Kelvin-probe forward model) against Nuccitelli 2008's `64 ± 7%`. Limited penetration (`~177 µm`) fits and predicts a `+165%` far-band (`200–400 µm`) rise; wound-edge Cl⁻ currents fail (`docs/discriminating-experiment.md`).
+  - **Rat cornea held-out multi-drug & Vieira 2011 flux study (`H2` `7/8`, `H2b` `5/6`):** calibrated strictly to intact normal cornea (`30 mV` TEP, `35 mM [Cl⁻]i`, `50/50 Na⁺/Cl⁻`), the fixed-conductance 3D GHK model passes `5/6` Reid 2005 / Vieira 2011 interventions (`Na⁺-free`, `furosemide`, `DIDS`, `apical ouabain`, `aminophylline`) and both untouched Vieira 2011 ion-specific wound-flux tests (inward `Cl⁻` carrying `52.6%` of wound current; `K⁺` reversing in `20 mM K⁺`). A post-hoc 0D intact-TEP comparator clears `4/6` on `H2`, with **`aminophylline` (`+56.2%` vs `+7.6%` 0D TEP)** plus ion-specific wound fluxes isolating what the 3D wound solver adds (`docs/project-critique.md`). Passive physics fails `Cl⁻-free` (`-10.9%` vs `+137%`), ruling out liquid-junction explanations; follow-up 3-way rival analysis (`runs/phase3-cornea-c3c4/`) shows external-`[Cl⁻]_ap`-gated `Cl⁻/NKCC1` (`C3`, `3.25×`) and Collier & Snyder 2009 ENaC disinhibition (`C4`, `7.08×`) both pass `6/6` jointly and are separated in one assay by **sheet ATP/O₂ respirometry (`1.576 / 1.585 bits`: `-6.8%` vs `+20.2%` vs `+59.8%`)** (`docs/cornea-discriminating-experiment.md`).
+  - **Chen et al. 2024 Fig. 4 empirical replay (`runs/empirical-chen2024/`):** reproduces both published post-exposure ANOVAs (`F(3,125) = 14.03` and `5.648`) byte-for-byte from the public Springer Nature workbook (SHA-256 verified) while flagging a `35 vs. 37` row-count mismatch in `TS_scrambled` (`docs/reproduce-chen2024.md`).
+  - **CellGemma audit (`runs/phase0/`, `docs/cellgemma.md`):** `G1`–`G4` pass (`47/47` token coverage), while `G5` reveals only `10–12 / 47` bioelectric genes enter CellGemma's top-1,000 `Source:` prompt in HPA keratinocytes; matched epithelial drug scenarios move skin wound fields by `< 0.5%`.
+- **In-silico identifiability, metrology & dynamical rehearsals *(not wet-lab proof)*:**
+  - **Phase 3 identifiability & metrology (`runs/phase3-cornea/`, `phase3-cornea-d5/`, `phase3-metrology/`):** drug curves alone are unidentifiable (`631%` CRLB SD); identical `30 mV` corneas hide a `2.25×` ATP spread invisible to `19 mV` FLIM (`0.025 bits`) yet resolved by ATP respirometry (`1.581 bits`); steady-state pump homeostasis hides `pump_alpha` until `[Na⁺]i` is added (`D5`: cond `6.65`, `7.78%` max noisy recovery error).
+  - **Assembloid & bioelectric memory rehearsals (`runs/assembloid-rehearsal/`, `runs/bioelectric-memory/`):** demonstrates electroneutral KCC2 `[Cl⁻]i` extrusion (`30.9 → 5.7 mM`), mirror-symmetric synthetic senders, 3-valued contract catching a `-1.69 mV` flank shift masked by `19 mV` FLIM, and verbatim BETSE `Kir2p1 + Nav1p3 + GapJunctionGate` persistent 3D bioelectric pattern memory (`+61.79 mV` retained `4 s` after cue shutoff vs `-0.02 mV` passive collapse, erasable by transient `Nav1p3` block, read by closed-loop `CaV1p2_WT/TS` saltatory migration).
 
-**Status, 2026-11-30:** three solvers and a viewer built and audited, one held-out prediction made and failed, a Kelvin-probe forward model and width-conditioned study completed, one discriminating experiment proposed. Seven original pre-registered checks have failed (E6, E8, K3, K5, L2, H1, R1), each with its cause recorded in [`docs/plan.md`](docs/plan.md). No experimental partner has been contacted, nothing is published, and nothing here is yet a scientific result.
+**Status, 2026-12-08:** Six packages built and verified (`tissue-bundle`, `betse-adapter`, `epithelium-solver`, `blender-addon`, `cellgemma-adapter`, `bio-compiler`). All failed pre-registered checks remain recorded honestly alongside passing checks; the next external scientific milestone is one prospectively frozen, independently scored corneal comparison against a simple proportional-TEP comparator (`docs/project-critique.md`).
 
 ## The position
 
@@ -88,10 +89,19 @@ Everything in the first row stands alone and is worth having if the second never
 | `docs/nanoscope.md` | The molecular view: which voltage-gated channel and why, single-channel conductances, the structures drawn, how counts are derived |
 | `docs/discriminating-experiment.md` | The amiloride puzzle: explanations examined, the prediction that would test limited drug access, what the field imager can see, recommended experiments |
 | `docs/wound-width.md` | Scale-bar estimate for the Figure 6C amiloride example, with pixel calculation, uncertainty and limits |
+| `docs/cornea.md` | Rat corneal epithelium multi-drug validation (H2, H2b), Phase 3 identifiability (D1–D5), and Rival C1–C4 analyses |
+| `docs/cornea-discriminating-experiment.md` | Corneal Cl⁻-free (+137%) partner memo: 3-way rival discrimination (ATP respirometry & double-drug vibrating-probe protocols) |
+| `docs/assembloid-rehearsal.md` | Phase D Adamala–Levin–Pașca in-silico assembloid rehearsal (`AS1`–`AS6`) and honest `AS4` diagnosis |
+| `docs/memory-rehearsal.md` | Track 1A–1B `Kir2p1 + Nav1p3` persistent bioelectric pattern memory (`MEM1`–`MEM4`) and closed-loop `CaV1p2` (`CL1`–`CL2`) |
+| `docs/reproduce-chen2024.md` | Clean-checkout reproduction guide for Chen et al. 2024 Fig. 4 empirical replay |
+| `docs/project-critique.md` | Independent maintainer review & action ledger (commit `913fbc6`) |
+| `docs/dashboard.html` | Self-contained 6-tab offline interactive dashboard (`scripts/build_dashboard.py`) |
 | `packages/tissue-bundle/` | The on-disk run-bundle format any solver writes and Blender reads |
 | `packages/betse-adapter/` | Runs BETSE in-process with a recorded seed, exports bundles, audits it |
-| `packages/epithelium-solver/` | The polarized-epithelium and skin solvers, their audits, held-out tests and rival analyses; `runs/*/result.json` are the records |
+| `packages/epithelium-solver/` | The polarized-epithelium and skin solvers, bioenergetics, KCC2, synthetic sender, saltatory migration, and frozen `runs/*/result.json` records |
 | `packages/blender-addon/` | The Blender 5.2 extension `bioelectric_playback`: playback of every bundle kind, skin views, the nanoscope, and the solvers launched from the panel |
+| `packages/cellgemma-adapter/` | Optional, decoupled upstream `google/cellgemma-e4b` transcriptional audit & skin bridge |
+| `packages/bio-compiler/` | Layer 3–4 declarative YAML compiler (`biocompiler compile`), parameter registry (`lookup`), 3-valued interval contracts, empirical replays, Phase 3 planner, and rehearsals |
 
 Commands for building, testing and running everything: `docs/architecture.md`, "Running it".
 

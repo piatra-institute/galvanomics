@@ -38,28 +38,30 @@ def _img_data_uri(path: Path) -> str | None:
 
 
 def collect_data() -> dict[str, Any]:
-    # 1. Audit scoreboard across all packages.
+    # 1. Audit scoreboard across all packages, separated by evidence category!
     scoreboard: list[dict[str, Any]] = []
-    sources = [
-        ("BETSE 2D", BETSE_RUNS / "wound-default" / "result.json"),
-        ("BETSE GHK", BETSE_RUNS / "ghk-audit" / "result.json"),
-        ("BETSE Passive", BETSE_RUNS / "pump-blocked" / "result.json"),
-        ("3D Prism Epithelium", EPI_RUNS / "epithelium" / "result.json"),
-        ("Skin (160 µm)", EPI_RUNS / "skin" / "result.json"),
-        ("Skin Wide (1.9 mm)", EPI_RUNS / "skin-wide" / "result.json"),
-        ("Skin Followup", EPI_RUNS / "skin-wide-followup" / "result.json"),
-        ("Skin Amiloride (H1)", EPI_RUNS / "skin-amiloride" / "result.json"),
-        ("Skin Rivals (R1)", EPI_RUNS / "skin-rivals" / "result.json"),
-        ("Skin Rivals B2", EPI_RUNS / "skin-rivals-b2" / "result.json"),
-        ("CellGemma Phase 0", CG_RUNS / "phase0" / "result.json"),
-        ("Rat Cornea (H2)", EPI_RUNS / "cornea" / "result.json"),
-        ("Rat Cornea GHK (H2b)", EPI_RUNS / "cornea-electrodiffusive" / "result.json"),
-        ("Phase 3 Cornea (P3)", BIO_RUNS / "phase3-cornea" / "result.json"),
-        ("Phase 3 Cornea D5", BIO_RUNS / "phase3-cornea-d5" / "result.json"),
-        ("Phase 3 Metrology", BIO_RUNS / "phase3-metrology" / "result.json"),
-        ("Assembloid Rehearsal (AS)", BIO_RUNS / "assembloid-rehearsal" / "result.json"),
+    sources: list[tuple[str, Path, str]] = [
+        ("BETSE 2D", BETSE_RUNS / "wound-default" / "result.json", "software_audit"),
+        ("BETSE GHK", BETSE_RUNS / "ghk-audit" / "result.json", "software_audit"),
+        ("BETSE Passive", BETSE_RUNS / "pump-blocked" / "result.json", "software_audit"),
+        ("3D Prism Epithelium", EPI_RUNS / "epithelium" / "result.json", "software_audit"),
+        ("Skin (160 µm)", EPI_RUNS / "skin" / "result.json", "software_audit"),
+        ("Skin Wide (1.9 mm)", EPI_RUNS / "skin-wide" / "result.json", "software_audit"),
+        ("Skin Followup", EPI_RUNS / "skin-wide-followup" / "result.json", "software_audit"),
+        ("CellGemma Phase 0", CG_RUNS / "phase0" / "result.json", "software_audit"),
+        ("Skin Amiloride (H1)", EPI_RUNS / "skin-amiloride" / "result.json", "retrospective_benchmark"),
+        ("Skin Rivals (R1)", EPI_RUNS / "skin-rivals" / "result.json", "retrospective_benchmark"),
+        ("Skin Rivals B2", EPI_RUNS / "skin-rivals-b2" / "result.json", "retrospective_benchmark"),
+        ("Rat Cornea (H2)", EPI_RUNS / "cornea" / "result.json", "retrospective_benchmark"),
+        ("Rat Cornea GHK (H2b)", EPI_RUNS / "cornea-electrodiffusive" / "result.json", "retrospective_benchmark"),
+        ("Phase 3 Cornea (P3)", BIO_RUNS / "phase3-cornea" / "result.json", "in_silico_rehearsal"),
+        ("Phase 3 Cornea D5", BIO_RUNS / "phase3-cornea-d5" / "result.json", "in_silico_rehearsal"),
+        ("Phase 3 Cornea C3/C4", BIO_RUNS / "phase3-cornea-c3c4" / "result.json", "in_silico_rehearsal"),
+        ("Phase 3 Metrology", BIO_RUNS / "phase3-metrology" / "result.json", "in_silico_rehearsal"),
+        ("Assembloid Rehearsal (AS)", BIO_RUNS / "assembloid-rehearsal" / "result.json", "in_silico_rehearsal"),
+        ("Bioelectric Memory (MEM/CL)", BIO_RUNS / "bioelectric-memory" / "result.json", "in_silico_rehearsal"),
     ]
-    for suite, path in sources:
+    for suite, path, category in sources:
         rec = _load_json(path)
         if not rec:
             continue
@@ -69,6 +71,7 @@ def collect_data() -> dict[str, Any]:
             scoreboard.append(
                 {
                     "suite": suite,
+                    "category": category,
                     "id": cid,
                     "passed": bool(entry.get("passed")),
                     "tolerance": str(entry.get("tolerance", "")),
@@ -184,8 +187,10 @@ def collect_data() -> dict[str, Any]:
     p3_cornea = _load_json(BIO_RUNS / "phase3-cornea" / "result.json")
     p3_cornea_d5 = _load_json(BIO_RUNS / "phase3-cornea-d5" / "result.json")
     p3_metrology = _load_json(BIO_RUNS / "phase3-metrology" / "result.json")
+    p3_c3c4 = _load_json(BIO_RUNS / "phase3-cornea-c3c4" / "result.json")
     chen2024_emp = _load_json(BIO_RUNS / "empirical-chen2024" / "result.json")
     rehearsal_rec = _load_json(BIO_RUNS / "assembloid-rehearsal" / "result.json")
+    memory_rec = _load_json(BIO_RUNS / "bioelectric-memory" / "result.json")
 
     # 5. Embedded figures (Blender renders + existing PNGs).
     figures = {
@@ -194,6 +199,7 @@ def collect_data() -> dict[str, Any]:
         "rival_a_profile": _img_data_uri(FIGURES / "rival-a-amiloride-profile.png"),
         "cornea_3d": _img_data_uri(FIGURES / "cornea-3d.png"),
         "sender_3d": _img_data_uri(FIGURES / "sender-boundary-3d.png"),
+        "memory_3d": _img_data_uri(FIGURES / "memory-boundary-3d.png"),
     }
 
     return {
@@ -217,10 +223,12 @@ def collect_data() -> dict[str, Any]:
         "phase3": {
             "cornea": p3_cornea,
             "cornea_d5": p3_cornea_d5,
+            "cornea_c3c4": p3_c3c4,
             "metrology": p3_metrology,
             "chen2024": chen2024_emp,
         },
         "rehearsal": rehearsal_rec,
+        "memory": memory_rec,
         "figures": figures,
     }
 
@@ -329,12 +337,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="kpis" id="overview-kpis"></div>
     <div class="grid-2" id="overview-renders"></div>
     <div class="card">
-      <h2>Pre-Registered Audit Scoreboard</h2>
-      <p class="sub">Every tolerance fixed in <code>docs/plan.md</code>, <code>docs/cellgemma.md</code>, or <code>docs/cornea.md</code> before running. Failed checks remain recorded as failed.</p>
+      <h2>Pre-Registered Audit Scoreboard (Separated by Evidence Class)</h2>
+      <p class="sub">Every tolerance fixed before running. Software/numerical audits, retrospective published-data benchmarks, and in-silico rehearsals are tracked with separate denominators (<code>docs/project-critique.md</code>). Failed checks remain recorded as failed.</p>
+      <div class="controls" id="cat-filters"></div>
       <div class="controls" id="suite-filters"></div>
       <div style="overflow-x:auto">
         <table id="audit-table">
-          <thead><tr><th>Suite</th><th>ID</th><th>Verdict</th><th>Tolerance</th><th>Detail</th></tr></thead>
+          <thead><tr><th>Category</th><th>Suite</th><th>ID</th><th>Verdict</th><th>Tolerance</th><th>Detail</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -455,22 +464,20 @@ function svgEl(tag, attrs, text) {
 // ---------------- TAB 1: OVERVIEW ----------------
 (function renderOverview() {
   const sc = DATA.scoreboard;
-  const passed = sc.filter(x => x.passed).length;
-  const failed = sc.length - passed;
-  const corneaRec = DATA.cornea;
-  const corneaPassed = corneaRec ? Object.values(corneaRec.checks || {}).filter(c => c.passed).length : 0;
-  const corneaTotal = corneaRec ? Object.keys(corneaRec.checks || {}).length : 0;
-
-  const rehRec = DATA.rehearsal;
-  const rehPassed = rehRec ? Object.values(rehRec.checks || {}).filter(c => c.passed).length : 0;
-  const rehTotal = rehRec ? Object.keys(rehRec.checks || {}).length : 0;
+  const byCat = cat => sc.filter(x => x.category === cat);
+  const sw = byCat("software_audit");
+  const ret = byCat("retrospective_benchmark");
+  const reh = byCat("in_silico_rehearsal");
+  const cnt = arr => `${arr.filter(x => x.passed).length}/${arr.length}`;
+  const corneaH2 = DATA.cornea ? Object.values(DATA.cornea.checks || {}) : [];
+  const corneaH2b = DATA.cornea_h2b ? Object.values(DATA.cornea_h2b.checks || {}) : [];
 
   const kpis = [
-    { lbl: "Total Audited Checks", val: `${passed}/${sc.length}`, note: `${failed} recorded failures kept visible` },
-    { lbl: "Skin Amiloride H1", val: "97% vs 64%", note: "Failed (Rival A ~177 µm fits)" },
-    { lbl: "CellGemma Phase 0", val: "4/4 PASS", note: "G5: 10–12/47 genes in top-1000" },
-    { lbl: "Rat Cornea H2 / H2b", val: corneaTotal ? `${corneaPassed}/${corneaTotal}` : "Pending", note: "5/6 drugs + Vieira Cl⁻/K⁺ PASS" },
-    { lbl: "Assembloid Rehearsal", val: rehTotal ? `${rehPassed}/${rehTotal}` : "Pending", note: "In-silico design test (AS1–AS6)" }
+    { lbl: "Software & Physics Audits", val: cnt(sw), note: "Conservation, GHK, anatomy, G1–G4" },
+    { lbl: "Retrospective Wet-Lab Checks", val: cnt(ret), note: `H2 ${cnt(corneaH2)} · H2b ${cnt(corneaH2b)} · Skin H1/R1` },
+    { lbl: "In-Silico Rehearsals & OED", val: cnt(reh), note: "D1–D5, C3/C4, AS1–AS6, MEM/CL" },
+    { lbl: "Prospective Blinded Runs", val: "0", note: "Gated on independent wet-lab data" },
+    { lbl: "Empirical Replay (Chen 2024)", val: "158 pairs", note: "Byte-for-byte public xlsx match" }
   ];
   document.getElementById("overview-kpis").innerHTML = kpis.map(k =>
     `<div class="kpi"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="note">${k.note}</div></div>`
@@ -479,19 +486,31 @@ function svgEl(tag, attrs, text) {
   const renderBox = document.getElementById("overview-renders");
   const figs = [
     ["skin_3d", "3D Forearm Skin Wound (Blender)", "740 polyhedral cells, Kelvin granular layer, SG2 tight junctions & incision"],
-    ["nanoscope", "Molecular Nanoscope (Blender)", "PDB channels (ENaC, TWIK-1, Na/K-ATPase) sampled from solver conductances"]
+    ["memory_3d", "3D Kir2.1 + Nav1.3 Bioelectric Memory (Blender)", "Persistent +61.8 mV domain wall 4 s AFTER synthetic sender shutoff (in-silico rehearsal)"]
   ];
   renderBox.innerHTML = figs.filter(([k]) => DATA.figures[k]).map(([k, title, cap]) =>
     `<div class="card"><h3>${title}</h3><div class="fig-box"><img src="${DATA.figures[k]}" alt="${title}" /><div class="fig-cap">${cap}</div></div></div>`
   ).join("");
 
-  const suites = ["All", ...new Set(sc.map(r => r.suite))];
-  const filters = document.getElementById("suite-filters");
+  const catLabels = {
+    all: "All Categories",
+    software_audit: "Software Audits",
+    retrospective_benchmark: "Retrospective Benchmarks",
+    in_silico_rehearsal: "In-Silico Rehearsals"
+  };
+  const catFilters = document.getElementById("cat-filters");
+  const suiteFilters = document.getElementById("suite-filters");
+  let activeCat = "all";
   let activeSuite = "All";
+
   function drawTable() {
     const tbody = document.querySelector("#audit-table tbody");
-    const rows = activeSuite === "All" ? sc : sc.filter(r => r.suite === activeSuite);
+    const rows = sc.filter(r =>
+      (activeCat === "all" || r.category === activeCat) &&
+      (activeSuite === "All" || r.suite === activeSuite)
+    );
     tbody.innerHTML = rows.map(r => `<tr>
+      <td><span class="pill info">${catLabels[r.category] || r.category}</span></td>
       <td>${r.suite}</td>
       <td><code>${r.id}</code></td>
       <td><span class="pill ${r.passed ? "pass" : "fail"}">${r.passed ? "PASS" : "FAIL"}</span></td>
@@ -499,15 +518,25 @@ function svgEl(tag, attrs, text) {
       <td>${r.detail}</td>
     </tr>`).join("");
   }
-  suites.forEach(s => {
+  Object.entries(catLabels).forEach(([k, lbl]) => {
+    const b = document.createElement("button");
+    b.textContent = lbl; if (k === "all") b.classList.add("sel");
+    b.onclick = () => {
+      activeCat = k;
+      catFilters.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel"); drawTable();
+    };
+    catFilters.appendChild(b);
+  });
+  ["All", ...new Set(sc.map(r => r.suite))].forEach(s => {
     const b = document.createElement("button");
     b.textContent = s; if (s === "All") b.classList.add("sel");
     b.onclick = () => {
       activeSuite = s;
-      filters.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+      suiteFilters.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
       b.classList.add("sel"); drawTable();
     };
-    filters.appendChild(b);
+    suiteFilters.appendChild(b);
   });
   drawTable();
 })();
@@ -825,17 +854,20 @@ function svgEl(tag, attrs, text) {
       <div class="fig-box"><img src="${DATA.figures.cornea_3d}" /><div class="fig-cap">30 × 30 hexagonal corneal prisms (50 µm thick) with 200 µm circular wound and radial outward electric field arrows</div></div></div>`;
   }
   html += `</div>`;
-  html += `<div class="card"><h2>Held-Out Intervention Ledger (Zero Fit to Wound or Drug Data)</h2><table>
-    <thead><tr><th>ID</th><th>Intervention</th><th>Predicted Δ%</th><th>Measured Δ%</th><th>Intact TEP</th><th>Verdict</th><th>Source</th></tr></thead><tbody>`;
+  html += `<div class="card"><h2>Held-Out Intervention Ledger vs. 0D Intact-TEP Comparator</h2>
+    <p class="sub">Zero fit to wound or drug data. Following <code>docs/project-critique.md</code>, each 3D wound prediction is shown directly beside the trivial 0D proportional-TEP rule (<code>ΔTEP_intact%</code>, which clears 4/6 H2 criteria; <code>aminophylline +56.2% vs +7.6%</code> plus H2b ion-specific fluxes isolate what the full 3D wound solver adds).</p>
+    <table>
+    <thead><tr><th>ID</th><th>Intervention</th><th>0D Intact TEP Δ%</th><th>Full 3D Wound Δ%</th><th>Measured Δ%</th><th>Verdict</th><th>Source</th></tr></thead><tbody>`;
   preds.forEach(p => {
     const chk = c.checks?.[p.id];
     const measTxt = p.measured_sem > 0
       ? `${p.measured_pct >= 0 ? "+" : ""}${p.measured_pct.toFixed(1)} ± ${p.measured_sem.toFixed(1)}%`
       : `${p.measured_pct >= 0 ? "+" : ""}${p.measured_pct.toFixed(1)}%`;
+    const tepDelta = p.intact_tep_change_pct ?? 0;
     html += `<tr><td><code>${p.id}</code></td><td>${p.label}</td>
-      <td><code>${p.predicted_pct >= 0 ? "+" : ""}${p.predicted_pct.toFixed(1)}%</code></td>
+      <td><code>${tepDelta >= 0 ? "+" : ""}${tepDelta.toFixed(1)}%</code> (${(p.intact_tep_mV ?? 0).toFixed(1)} mV)</td>
+      <td><b><code>${p.predicted_pct >= 0 ? "+" : ""}${p.predicted_pct.toFixed(1)}%</code></b></td>
       <td><code>${measTxt}</code></td>
-      <td><code>${(p.intact_tep_mV ?? 0).toFixed(1)} mV (${(p.intact_tep_change_pct ?? 0) >= 0 ? "+" : ""}${(p.intact_tep_change_pct ?? 0).toFixed(1)}%)</code></td>
       <td><span class="pill ${chk?.passed ? "pass" : "fail"}">${chk?.passed ? "PASS" : "FAIL"}</span></td>
       <td>${p.source}</td></tr>`;
   });
@@ -893,6 +925,23 @@ function svgEl(tag, attrs, text) {
         </div>
       </div>
     </div>`;
+  }
+
+  const c34 = DATA.phase3?.cornea_c3c4?.reported?.rivals_c1_c3_c4?.value;
+  if (c34) {
+    const jc = c34.joint_pass_counts || {};
+    html += `<div class="card"><h2>3-Way Rival Discrimination: C1 (Fixed) vs. C3 (External [Cl⁻]<sub>ap</sub> Cl⁻/NKCC1) vs. C4 (Collier &amp; Snyder 2009 ENaC)</h2>
+      <p class="sub">Both <b>C3</b> (<code>${c34.c3_calibration?.selected_f_max?.toFixed(2)}×</code> → <code>+133.6%</code>) and <b>C4</b> (<code>${c34.c4_calibration?.selected_f_max?.toFixed(2)}×</code> → <code>+133.9%</code>) pass <b>${jc.C3 ?? 6}/6</b> and <b>${jc.C4 ?? 6}/6</b> H2 drugs with <code>0.0%</code> normal-ATS collateral damage. <b>Sheet ATP/O₂ respirometry (<code>I4</code>) separates all three in one assay (<code>1.576 / 1.585 bits</code>)</b>, backed by &gt;150% opposite-sign DIDS/furosemide vs. amiloride splits (<code>docs/cornea-discriminating-experiment.md</code>).</p>
+      <table><thead><tr><th>Untouched Assay (in Cl⁻-free ATS)</th><th>C1 (Passive)</th><th>C3 (Cl⁻/NKCC1)</th><th>C4 (ENaC Disinhib.)</th><th>3-Way Bits (max 1.585)</th><th>Bits/eff-hr</th></tr></thead><tbody>`;
+    (c34.ranked_discriminators || []).forEach(r => {
+      html += `<tr><td><code>${r.id}</code> · ${r.label}</td>
+        <td><code>${r.predictions[0].toFixed(1)} ${r.unit}</code></td>
+        <td><code>${r.predictions[1].toFixed(1)} ${r.unit}</code></td>
+        <td><code>${r.predictions[2].toFixed(1)} ${r.unit}</code></td>
+        <td><b>${r.info_bits.toFixed(3)}</b></td>
+        <td><code>${r.bits_per_effective_hr.toFixed(2)}</code></td></tr>`;
+    });
+    html += `</tbody></table></div>`;
   }
   wrap.innerHTML = html;
 
@@ -1169,6 +1218,40 @@ function svgEl(tag, attrs, text) {
   });
   html += `</tbody></table></div>`;
 
+  // Row 5: Track 1A-1B Kir2.1 + Nav1.3 Bioelectric Pattern Memory Showcase
+  const mem = DATA.memory;
+  if (mem) {
+    const mch = mem.checks || {};
+    const mPass = Object.values(mch).filter(c => c.passed).length;
+    const mTot = Object.keys(mch).length;
+    const m2 = mch.MEM2_establish_and_persist?.value || {};
+    const m3 = mch.MEM3_reset_erase?.value || {};
+    const cl2 = mch.CL2_closed_loop_memory_vs_passive?.value || {};
+    html += `<div class="card" style="border-color:rgba(61,220,151,.4)">
+      <h2>Track 1A–1B: Persistent 3D Bioelectric Pattern Memory (Kir2.1 + Nav1.3 + GapJunctionGate · ${mPass}/${mTot} PASS)</h2>
+      <p class="sub">Using <b>100% verbatim BETSE channels</b> (<code>Kir2p1 + Nav1p3</code>), a 1.0 s sender pulse latches a razor-sharp <b>+${(m2.post_release_kir21_step_5s_mV ?? 0).toFixed(1)} mV</b> domain wall that persists 4.0 s after cue shutoff (interface GJ gate drops to <code>${(m2.min_interface_gj_open ?? 0).toFixed(3)}</code>), while passive <code>KLeak</code> collapses to <code>${(m2.post_release_passive_step_5s_mV ?? 0).toFixed(2)} mV</code>. Transient <code>Nav1p3</code> block erases back to <code>${(m3.erased_final_step_mV ?? 0).toFixed(3)} mV</code>, and closed-loop <code>CaV1p2_WT</code> migration achieves <b>R = +${(cl2.r_memory_um ?? 0).toFixed(1)} µm</b> (vs. passive <code>+${(cl2.r_passive_release_um ?? 0).toFixed(1)} µm</code>, null <code>${(cl2.r_null_um ?? 0).toFixed(1)} µm</code>).</p>
+      <div class="grid-2">
+        <div>
+          <h3>Persistent Memory vs. Passive Collapse vs. Erasure (step mV vs. time)</h3>
+          <svg id="svg-mem-traces" class="chart" viewBox="0 0 640 280"></svg>
+        </div>
+        <div>
+          <h3>3D Persistent Memory Boundary (Blender, t = 5.0 s — 4 s Post-Shutoff)</h3>
+          <div class="fig-box">${DATA.figures.memory_3d ? `<img src="${DATA.figures.memory_3d}" alt="Kir2.1 memory boundary" /><div class="fig-cap">docs/figures/memory-boundary-3d.png · Razor-sharp −84.8 mV vs. −10.6 mV domain wall</div>` : `<div class="sub">Render not present.</div>`}</div>
+        </div>
+      </div>
+      <table style="margin-top:14px"><thead><tr><th>Check ID</th><th>Verdict</th><th>Tolerance</th><th>Measured</th></tr></thead><tbody>`;
+    Object.entries(mch).forEach(([cid, c]) => {
+      const sum = Object.entries(c.value || {})
+        .filter(([, v]) => typeof v === "number" || typeof v === "boolean")
+        .slice(0, 4)
+        .map(([k, v]) => `${k}=${typeof v === "number" ? (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(1) : Number(v.toFixed(3))) : v}`)
+        .join(" · ");
+      html += `<tr><td><code>${cid}</code></td><td><span class="pill ${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</span></td><td><code>${c.tolerance}</code></td><td><code>${sum}</code></td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+
   wrap.innerHTML = html;
 
   // 1. Draw Spatial V_mem(x) profile SVG
@@ -1368,6 +1451,45 @@ function svgEl(tag, attrs, text) {
       const lx = m.l + 10 + j * 150;
       svg.appendChild(svgEl("rect", { x: lx, y: H - 14, width: 10, height: 10, fill: cols[j] }));
       svg.appendChild(svgEl("text", { x: lx + 14, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, nm));
+    });
+  })();
+
+  // 5. Draw Kir2.1 Persistent Memory Traces SVG
+  (function drawMemTraces() {
+    const svg = document.getElementById("svg-mem-traces");
+    const tr = DATA.memory?.reported?.memory_profiles?.value?.traces;
+    if (!svg || !tr) return;
+    const W = 640, H = 280, m = { l: 56, r: 18, t: 28, b: 42 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const maxT = 5.0, minY = -125, maxY = 125;
+    const sx = t => m.l + (t / maxT) * pw;
+    const sy = v => m.t + ph - ((v - minY) / (maxY - minY)) * ph;
+
+    [-100, -50, 0, 50, 100].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "#93a6be" : "#223044" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10, "text-anchor": "end", "font-family": "monospace" }, (y > 0 ? "+" : "") + y));
+    });
+    [0, 1, 2, 3, 4, 5].forEach(t => {
+      svg.appendChild(svgEl("text", { x: sx(t), y: H - 16, fill: "#93a6be", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, t + " s"));
+    });
+    svg.appendChild(svgEl("line", { x1: sx(1.0), x2: sx(1.0), y1: m.t, y2: H - m.b, stroke: "#ffb84d", "stroke-dasharray": "4,4" }));
+    svg.appendChild(svgEl("text", { x: sx(1.0) + 4, y: m.t + 12, fill: "#ffb84d", "font-size": 9.5, "font-family": "monospace" }, "cue_off 1.0s"));
+    svg.appendChild(svgEl("rect", { x: sx(2.25), y: m.t, width: sx(3.25) - sx(2.25), height: ph, fill: "rgba(255,107,107,.08)" }));
+    svg.appendChild(svgEl("text", { x: sx(2.75), y: m.t + 12, fill: "#ff6b6b", "font-size": 9, "text-anchor": "middle", "font-family": "monospace" }, "erase wash"));
+
+    const curves = [
+      ["kir21_forward", "Kir2.1 Persist (+)", "#3ddc97", ""],
+      ["kir21_mirrored", "Kir2.1 Mirror (−)", "#4ea8ff", "5,3"],
+      ["kir21_erased", "Nav1.3 Erase", "#ff6b6b", ""],
+      ["passive_release", "Passive Collapse", "#93a6be", "3,3"]
+    ];
+    curves.forEach(([key, lbl, col, dash], i) => {
+      const arr = tr[key]; if (!arr) return;
+      const pts = arr.map(p => `${sx(p.time_s)},${sy(p.step_mv)}`).join(" ");
+      svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: col, "stroke-width": 2.4, "stroke-dasharray": dash }));
+      const lx = m.l + 4 + i * 140;
+      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 16, y1: 13, y2: 13, stroke: col, "stroke-width": 2.4, "stroke-dasharray": dash }));
+      svg.appendChild(svgEl("text", { x: lx + 20, y: 17, fill: "#e6edf6", "font-size": 9.8 }, lbl));
     });
   })();
 })();

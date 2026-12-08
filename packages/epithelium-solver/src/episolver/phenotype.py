@@ -13,11 +13,14 @@ All outputs are in-silico rehearsal / design-test predictions, never experimenta
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from typing import Literal
 
 import numpy as np
 from scipy.stats import ttest_ind
 
+from episolver.channels import steady_open_fraction
 from episolver.geometry import UM
 from episolver.solver import Epithelium
 
@@ -35,6 +38,8 @@ class SaltationParams:
     v_ref_mv: float = -45.0
     cav12_depol_length_coeff: float = 0.45
     cav12_ts_shift_mv: float = 0.0
+    cav12_channel_name: Literal["none", "CaV1p2_WT", "CaV1p2_TS"] = "none"
+    cav12_open_length_gain: float = 110.0
     gaba_ecl_freq_coeff: float = 0.012
     vmem_bias_gain: float = 0.15
     efield_bias_gain: float = 0.0
@@ -181,6 +186,22 @@ class SaltationCohortResult:
         }
 
 
+def _mean_jump_length_um(v_mv: float, params: SaltationParams) -> float:
+    """Compute mean jump length from either CaV1p2 Hodgkin-Huxley gating or linear depol."""
+    if params.cav12_channel_name != "none":
+        p_open = float(steady_open_fraction(params.cav12_channel_name, v_mv))
+        return max(
+            params.min_jump_length_um,
+            params.base_jump_length_um - params.cav12_open_length_gain * p_open,
+        )
+    v_eff = v_mv + params.cav12_ts_shift_mv
+    depol_above_ref = max(v_eff - params.v_ref_mv, 0.0)
+    return max(
+        params.min_jump_length_um,
+        params.base_jump_length_um - params.cav12_depol_length_coeff * depol_above_ref,
+    )
+
+
 def simulate_saltatory_cohort(
     field: SheetBioelectricField,
     params: SaltationParams,
@@ -191,16 +212,64 @@ def simulate_saltatory_cohort(
     seed: int = 20261208,
 ) -> SaltationCohortResult:
     """Simulate ``n_cells`` 3D saltatory migration tracks over ``duration_h`` hours."""
+    return simulate_closed_loop_cohort(
+        ((0.0, field),),
+        params,
+        n_cells=n_cells,
+        duration_h=duration_h,
+        sample_min=sample_min,
+        seed=seed,
+    )
+
+
+def _select_field_at_fraction(
+    schedule: Sequence[tuple[float, SheetBioelectricField]],
+    frac: float,
+) -> SheetBioelectricField:
+    """Select the active field for normalized observation time ``frac`` in [0, 1]."""
+    if len(schedule) == 1:
+        return schedule[0][1]
+    t0 = schedule[0][0]
+    t1 = schedule[-1][0]
+    if t1 <= t0:
+        return schedule[-1][1]
+    t_query = t0 + np.clip(frac, 0.0, 1.0) * (t1 - t0)
+    chosen = schedule[0][1]
+    for t_snap, fld in schedule:
+        if t_snap <= t_query + 1e-12:
+            chosen = fld
+        else:
+            break
+    return chosen
+
+
+def simulate_closed_loop_cohort(
+    field_schedule: Sequence[tuple[float, SheetBioelectricField]],
+    params: SaltationParams,
+    *,
+    n_cells: int = 40,
+    duration_h: float = 12.0,
+    sample_min: float = 30.0,
+    seed: int = 20261208,
+) -> SaltationCohortResult:
+    """Simulate ``n_cells`` 3D tracks coupled to a time-varying sequence of 3D bioelectric fields.
+
+    ``field_schedule`` is a non-empty ascending sequence of ``(time_key, SheetBioelectricField)``
+    snapshots mapped across ``[0, duration_h]`` so moving cells experience live boundary
+    establishment, cue release, fuel exhaustion, or Kir2.1 persistent memory.
+    """
+    if not field_schedule:
+        raise ValueError("field_schedule must be non-empty")
     if n_cells < 2:
         raise ValueError("n_cells must be >= 2")
     dt_h = sample_min / 60.0
     n_steps = int(round(duration_h / dt_h))
     rng = np.random.default_rng(seed)
 
+    first_field = field_schedule[0][1]
     tracks = np.zeros((n_cells, n_steps + 1, 3), dtype=float)
-    # Symmetric initial placement spanning the midline boundary zone.
     init_offsets = np.linspace(-25.0, 25.0, n_cells)
-    tracks[:, 0, 0] = field.x_mid_um + init_offsets
+    tracks[:, 0, 0] = first_field.x_mid_um + init_offsets
     tracks[:, 0, 1] = rng.uniform(-20.0, 20.0, size=n_cells)
     tracks[:, 0, 2] = 0.0
 
@@ -210,9 +279,8 @@ def simulate_saltatory_cohort(
     for cell in range(n_cells):
         pos = tracks[cell, 0].copy()
         for step in range(1, n_steps + 1):
-            v_mv, grad_v, e_cl_mv, ex_v_m = field.sample_at(pos[0], params.kernel_sigma_um)
-            v_eff = v_mv + params.cav12_ts_shift_mv
-            # GABA_A driving force (E_Cl - V_mem): positive = depolarizing/motility-promoting.
+            active_field = _select_field_at_fraction(field_schedule, (step - 0.5) / n_steps)
+            v_mv, grad_v, e_cl_mv, ex_v_m = active_field.sample_at(pos[0], params.kernel_sigma_um)
             rate_h = float(
                 np.clip(
                     params.base_jump_freq_per_h
@@ -223,12 +291,7 @@ def simulate_saltatory_cohort(
             )
             p_jump = 1.0 - float(np.exp(-rate_h * dt_h))
             if float(rng.random()) < p_jump:
-                depol_above_ref = max(v_eff - params.v_ref_mv, 0.0)
-                mu_len = max(
-                    params.min_jump_length_um,
-                    params.base_jump_length_um
-                    - params.cav12_depol_length_coeff * depol_above_ref,
-                )
+                mu_len = _mean_jump_length_um(v_mv, params)
                 step_len = max(
                     0.5 * params.min_jump_length_um,
                     float(rng.normal(mu_len, params.jump_length_sd_um)),
@@ -258,6 +321,7 @@ def simulate_saltatory_cohort(
     net_disp = np.linalg.norm(tracks[:, -1] - tracks[:, 0], axis=1)
     seg_lens = np.linalg.norm(np.diff(tracks, axis=1), axis=2)
     path_len = seg_lens.sum(axis=1)
+    final_field = field_schedule[-1][1]
 
     return SaltationCohortResult(
         n_cells=n_cells,
@@ -273,9 +337,9 @@ def simulate_saltatory_cohort(
         mean_path_length_um=float(np.mean(path_len)),
         mean_jump_length_um=float(np.mean(jump_lengths)) if jump_lengths else 0.0,
         mean_jump_freq_per_h=float(np.mean(jump_counts) / duration_h),
-        mean_vmem_mv=float(np.mean(field.vmem_mv)),
-        mean_cl_in_mm=float(np.mean(field.cl_in_mm)),
-        mean_e_cl_mv=float(np.mean(field.e_cl_mv)),
+        mean_vmem_mv=float(np.mean(final_field.vmem_mv)),
+        mean_cl_in_mm=float(np.mean(final_field.cl_in_mm)),
+        mean_e_cl_mv=float(np.mean(final_field.e_cl_mv)),
     )
 
 

@@ -1,0 +1,247 @@
+schema_version: bioparams/v1
+description: >
+  Provenance-verdicted primary-source biophysical constants, metrology calibrations, and
+  published wet-lab benchmarks used across galvanomics and bio-compiler.
+  Verdict codes match docs/skin.md & docs/cellgemma.md:
+    V = verified at primary source
+    P = primary source checked with stated caveat/partial scope
+    U = assumed or unverified model convention
+
+entries:
+  # ---- Rat Cornea (Reid 2005, Vieira 2011, Klyce 1975) ----
+  - id: cornea_intact_tep_mv
+    name: Rat corneal intact transepithelial potential (basal-positive)
+    category: cornea_baseline
+    species: Rattus norvegicus
+    tissue: corneal_epithelium
+    value: 30.0
+    unit: mV
+    uncertainty: "25–40 mV range"
+    verdict: V
+    source: "Reid et al. 2005 FASEB J 19:379; Klyce 1975"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1459277/"
+    notes: "Intact baseline calibration target (COR2)."
+
+  - id: cornea_intact_cl_i_mm
+    name: Corneal epithelial intracellular [Cl-]i
+    category: cornea_baseline
+    species: Rattus norvegicus / Oryctolagus cuniculus
+    tissue: corneal_epithelium
+    value: 35.0
+    unit: mM
+    uncertainty: "30–40 mM"
+    verdict: V
+    source: "Bonanno / Klyce corneal chloride microelectrode measurements"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1459277/"
+    notes: "Active basolateral NKCC1 loads [Cl-]i above Nernst equilibrium."
+
+  - id: cornea_h2_na_free_pct
+    name: Rat cornea Na+-free apical ATS wound current change
+    category: cornea_benchmark
+    species: Rattus norvegicus
+    tissue: corneal_epithelium
+    value: -60.5
+    unit: "%"
+    uncertainty: "n=8 wounds"
+    verdict: V
+    source: "Reid et al. 2005 FASEB J 19:379"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1459277/"
+    notes: "Held-out H2/H2b benchmark; frozen 3D solver predicts -45.7% (H2) / -44.8% (H2b)."
+
+  - id: cornea_h2_cl_free_pct
+    name: Rat cornea Cl--free apical ATS wound current change
+    category: cornea_benchmark
+    species: Rattus norvegicus
+    tissue: corneal_epithelium
+    value: 137.0
+    unit: "%"
+    uncertainty: "237% of normal, n=12 wounds"
+    verdict: V
+    source: "Reid et al. 2005 FASEB J 19:379"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1459277/"
+    notes: "Passive fixed-conductance H2 (-9.1%) and GHK H2b (-10.9%) both fail; requires active regulation."
+
+  - id: cornea_h2_furosemide_pct
+    name: Rat cornea 20 uM furosemide wound current change
+    category: cornea_benchmark
+    species: Rattus norvegicus
+    tissue: corneal_epithelium
+    value: -36.0
+    unit: "%"
+    uncertainty: "n=10 wounds"
+    verdict: V
+    source: "Reid et al. 2005 FASEB J 19:379"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1459277/"
+    notes: "NKCC1 block; frozen 3D solver predicts -38.8%."
+
+  - id: cornea_h2_dids_pct
+    name: Rat cornea 200 uM DIDS wound current change
+    category: cornea_benchmark
+    species: Rattus norvegicus
+    tissue: corneal_epithelium
+    value: -50.0
+    unit: "%"
+    uncertainty: "'almost halved'"
+    verdict: P
+    source: "Vieira et al. 2011 PLoS One 6:e17411"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3045448/"
+    notes: "Apical Cl- channel block; frozen 3D solver predicts -58.5%."
+
+  - id: cornea_h2_aminophylline_pct
+    name: Rat cornea 10 mM aminophylline wound current change
+    category: cornea_benchmark
+    species: Rattus norvegicus
+    tissue: corneal_epithelium
+    value: 48.0
+    unit: "%"
+    uncertainty: "n=6 wounds"
+    verdict: V
+    source: "Reid et al. 2005 FASEB J 19:379"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1459277/"
+    notes: "cAMP Cl- activation; key discriminator where 3D wound model (+56.2%) beats 0D intact TEP (+7.6%)."
+
+  - id: enac_extracellular_cl_inhibition_ic50_mm
+    name: Extracellular Cl- inhibition of ENaC (IC50)
+    category: channel_mechanism
+    species: Homo sapiens / Xenopus oocyte
+    tissue: epithelium
+    value: 40.0
+    unit: mM
+    uncertainty: "30–50 mM"
+    verdict: V
+    source: "Collier & Snyder 2009 J Biol Chem 284:29320"
+    doi_or_url: "https://doi.org/10.1074/jbc.M109.046771"
+    notes: "Mechanistic basis for Cornea Rival C4 (low-[Cl-]ap relief of ENaC self-inhibition)."
+
+  # ---- Mammalian Skin (Nuccitelli 2008, Yamanoi 2023) ----
+  - id: skin_mouse_wound_field_mv_mm
+    name: Mouse skin wound electric field immediately post-incision
+    category: skin_benchmark
+    species: Mus musculus
+    tissue: epidermis
+    value: 177.0
+    unit: mV/mm
+    uncertainty: "+/- 14 mV/mm SEM"
+    verdict: V
+    source: "Nuccitelli et al. 2008 Wound Repair Regen 16:432"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3086402/"
+    notes: "Measured with 320 x 700 um flat Kelvin BFI probe at ~150 um closest approach."
+
+  - id: skin_mouse_amiloride_drop_pct
+    name: Mouse skin wound field reduction under topical 1 mM amiloride
+    category: skin_benchmark
+    species: Mus musculus
+    tissue: epidermis
+    value: 64.0
+    unit: "%"
+    uncertainty: "+/- 7% SEM, n=11 wounds"
+    verdict: V
+    source: "Nuccitelli et al. 2008 Wound Repair Regen 16:432"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3086402/"
+    notes: "H1 full-block model predicts 97.15% (fails); limited access ~177 um fits and predicts +165% far-band rise."
+
+  - id: skin_keratinocyte_cl_i_mm
+    name: Human keratinocyte intracellular [Cl-]i
+    category: skin_baseline
+    species: Homo sapiens
+    tissue: epidermis
+    value: 6.8
+    unit: mM
+    uncertainty: "cultured NHEK"
+    verdict: V
+    source: "Yamanoi et al. 2023"
+    doi_or_url: "docs/skin.md"
+    notes: "Drives Cl- inward near resting V_mem; rules out apical Cl- secretion in skin."
+
+  - id: skin_bfi_probe_width_um
+    name: Bioelectric Field Imager (BFI) Kelvin probe width
+    category: metrology
+    species: N/A
+    tissue: instrument
+    value: 320.0
+    unit: um
+    uncertainty: "320 x 700 um rectangular tip, 150 um standoff"
+    verdict: V
+    source: "Nuccitelli et al. 2008 Methods"
+    doi_or_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3086402/"
+    notes: "Implemented in episolver.instrument as physical boxcar surface-potential operator."
+
+  # ---- Optical & Electrophysiology Metrology (Lazzari-Dean 2019, Landry 2023) ----
+  - id: flim_hek293t_within_cell_rmsd_mv
+    name: VoltageFluor FLIM within-cell voltage RMSD
+    category: metrology
+    species: Homo sapiens (HEK293T)
+    tissue: cell_line
+    value: 3.5
+    unit: mV
+    uncertainty: "slope 3.50 ps/mV, 15 s acquisition"
+    verdict: V
+    source: "Lazzari-Dean, Gest & Miller 2019 eLife 44522 Fig. 2"
+    doi_or_url: "https://elifesciences.org/articles/44522"
+    notes: "Calibrated single-cell relative accuracy (FLIM_HEK293T)."
+
+  - id: flim_between_cell_rmsd_mv
+    name: VoltageFluor FLIM between-cell absolute voltage RMSD
+    category: metrology
+    species: Homo sapiens (HEK293T / MCF-7)
+    tissue: cell_line
+    value: 19.0
+    unit: mV
+    uncertainty: "cross-line HEK vs MCF-7 offset 37.4 mV at tau=1.65 ns"
+    verdict: V
+    source: "Lazzari-Dean, Gest & Miller 2019 eLife 44522 Fig. 2"
+    doi_or_url: "https://elifesciences.org/articles/44522"
+    notes: "Gives only 0.025 bits on 30 mV degenerate corneas (P3_metrology)."
+
+  - id: patch_clamp_voltage_sd_mv
+    name: Whole-cell current-clamp voltage accuracy
+    category: metrology
+    species: Mammalian
+    tissue: electrophysiology
+    value: 0.5
+    unit: mV
+    uncertainty: "65–72% morphology-linked QC survival (23/32 cells, Landry 2023)"
+    verdict: P
+    source: "Landry et al. 2023 whole-cell patch-seq yield"
+    doi_or_url: "docs/cornea.md"
+    notes: "High precision per cell; low spatial throughput."
+
+  # ---- Human Brain Assembloids & Developmental Migration (Chen 2024, Bortone 2009) ----
+  - id: pasca_ctrl_jump_length_um
+    name: Human cortical interneuron control saltation jump length
+    category: assembloid_benchmark
+    species: Homo sapiens
+    tissue: forebrain_assembloid
+    value: 38.3
+    unit: um
+    uncertainty: "Fig. 4e workbook (158 paired cells, F=5.648)"
+    verdict: V
+    source: "Chen et al. 2024 Nature 628:836 Fig. 4e"
+    doi_or_url: "https://www.nature.com/articles/s41586-024-07310-6"
+    notes: "CaV1.2/depolarization-sensitive axis; TS drops to 26.1 um."
+
+  - id: pasca_ctrl_jump_freq_per_h
+    name: Human cortical interneuron control saltation frequency
+    category: assembloid_benchmark
+    species: Homo sapiens
+    tissue: forebrain_assembloid
+    value: 0.44
+    unit: jumps/h
+    uncertainty: "Fig. 4d workbook (158 paired cells, F=14.03)"
+    verdict: V
+    source: "Chen et al. 2024 Nature 628:836 Fig. 4d"
+    doi_or_url: "https://www.nature.com/articles/s41586-024-07310-6"
+    notes: "GABA/E_Cl-sensitive axis; TS increases to 1.23 jumps/h; ASO14 rescues."
+
+  - id: kcc2_mature_cl_i_target_mm
+    name: Mature KCC2-expressing interneuron intracellular [Cl-]i
+    category: assembloid_baseline
+    species: Mammalian
+    tissue: migrating_interneuron
+    value: 6.0
+    unit: mM
+    uncertainty: "5–10 mM (immature NKCC1 ~30 mM)"
+    verdict: V
+    source: "Bortone & Polleux 2009 Neuron 62:53"
+    doi_or_url: "https://doi.org/10.1016/j.neuron.2009.01.034"
+    notes: "Switches GABA_A from depolarizing/motility-promoting to hyperpolarizing/pause-promoting."

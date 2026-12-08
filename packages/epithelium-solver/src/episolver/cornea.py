@@ -10,6 +10,7 @@ before any 3D wounded simulation runs.
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import os
 from concurrent.futures import ProcessPoolExecutor
@@ -574,6 +575,23 @@ def wnk_upregulation_factor(
     return float(1.0 + (f_max - 1.0) * (deficit**hill_n) / (k_half_mm**hill_n + deficit**hill_n))
 
 
+def ext_cl_upregulation_factor(
+    cl_ap_mm: float,
+    f_max: float = 1.0,
+    cl_normal_mm: float = ATS_NORMAL_BATH["cl"],
+    threshold_mm: float = 120.0,
+) -> float:
+    """External apical [Cl-]ap-sensing upregulation (Rivals C3 and C4).
+
+    Returns exact ``1.0`` for normal-Cl- apical ATS (``cl_ap_mm >= threshold_mm``) so all 5
+    normal-ATS corneal drug interventions remain bit-for-bit identical to Rival C1.
+    """
+    if f_max <= 1.0 or cl_ap_mm >= threshold_mm:
+        return 1.0
+    ratio = max(0.0, min(1.0, cl_ap_mm / cl_normal_mm))
+    return float(1.0 + (f_max - 1.0) * (1.0 - ratio**2))
+
+
 def equilibrate_intact_column(
     baseline: CorneaBaseline,
     spec: InterventionSpec,
@@ -582,15 +600,19 @@ def equilibrate_intact_column(
     electrodiffusive: bool = False,
     tj_ion_weights: dict[str, float] | None = None,
     wnk_fmax: float = 1.0,
+    ext_cl_fmax: float = 1.0,
+    ext_na_fmax: float = 1.0,
 ) -> EquilibratedState:
     """Integrate the exact intact single-column ODE over the experimental pre-incubation window."""
     const = Constants()
     pump = PumpParameters()
     a_ap, a_bl, vol = cell_geometry()
     ap_bath = bath_dict(spec.apical_bath)
-    base_d_na_ap = baseline.d_na_ap * spec.d_na_scale
-    base_d_cl_ap = baseline.d_cl_ap * spec.d_cl_scale
-    base_nkcc_alpha = baseline.nkcc_alpha * spec.nkcc_scale
+    f_ext_cl = ext_cl_upregulation_factor(ap_bath["cl"], ext_cl_fmax)
+    f_ext_na = ext_cl_upregulation_factor(ap_bath["cl"], ext_na_fmax)
+    base_d_na_ap = baseline.d_na_ap * spec.d_na_scale * f_ext_na
+    base_d_cl_ap = baseline.d_cl_ap * spec.d_cl_scale * f_ext_cl
+    base_nkcc_alpha = baseline.nkcc_alpha * spec.nkcc_scale * f_ext_cl
     pump_bl = baseline.pump_alpha * spec.pump_bl_scale
     pump_ap = baseline.pump_alpha * spec.pump_ap_scale
     last_v = [baseline.v_ap_v, baseline.v_bl_v]
@@ -700,14 +722,19 @@ def build_cornea_config(
     electrodiffusive: bool = False,
     tj_ion_weights: dict[str, float] | None = None,
     wnk_fmax: float = 1.0,
+    ext_cl_fmax: float = 1.0,
+    ext_na_fmax: float = 1.0,
 ) -> RunConfig:
     """Build a fully resolved 3D corneal ``RunConfig`` for ``Epithelium``."""
     spec = spec or InterventionSpec(id="normal", label="Normal ATS control", short_label="Control")
     cx, cy = wound_centre_um(cols, rows, CORNEA_CELL_RADIUS_UM)
+    ap_bath = bath_dict(spec.apical_bath)
     wnk = wnk_upregulation_factor(state.cl_i_mm, wnk_fmax)
-    d_na_ap = baseline.d_na_ap * spec.d_na_scale
-    d_cl_ap = baseline.d_cl_ap * spec.d_cl_scale * wnk
-    nkcc_alpha = baseline.nkcc_alpha * spec.nkcc_scale * wnk
+    f_ext_cl = ext_cl_upregulation_factor(ap_bath["cl"], ext_cl_fmax)
+    f_ext_na = ext_cl_upregulation_factor(ap_bath["cl"], ext_na_fmax)
+    d_na_ap = baseline.d_na_ap * spec.d_na_scale * f_ext_na
+    d_cl_ap = baseline.d_cl_ap * spec.d_cl_scale * wnk * f_ext_cl
+    nkcc_alpha = baseline.nkcc_alpha * spec.nkcc_scale * wnk * f_ext_cl
     pump_bl = baseline.pump_alpha * spec.pump_bl_scale
     pump_ap = baseline.pump_alpha * spec.pump_ap_scale
 
@@ -756,8 +783,8 @@ def build_cornea_config(
     )
 
 
-def _measure_cornea_model(model: Epithelium, frames: list) -> dict[str, Any]:
-    """Extract intact TEP, vibrating-probe outward wound current density, and edge E-field."""
+def measure_cornea_observables(model: Epithelium, frames: list) -> dict[str, Any]:
+    """Extract intact TEP, wound current density, edge E-field, and ion-resolved wound fluxes."""
     f0 = frames[0]
     flast = frames[-1]
     # Note: solver.py stores tep = phi_ap - phi_bl; basal-positive TEP is -(tep).
@@ -827,6 +854,59 @@ def _measure_cornea_model(model: Epithelium, frames: list) -> dict[str, Any]:
         "max_kcl_residual": float(model.diag.max_kcl_residual),
         "max_charge_error": float(model.diag.max_charge_error),
         "steps": int(model.diag.steps),
+        "observable_metadata": {
+            "wound_current_unit": "uA/cm2",
+            "wound_current_averaging": "total_shunt_current_over_wound_footprint_area",
+            "time_s": float(flast.time_s),
+        },
+    }
+
+
+_measure_cornea_model = measure_cornea_observables
+
+
+def evaluate_symmetric_invariance(
+    results: dict[str, dict[str, Any]],
+    runs_dir: Path,
+    sym_keys: tuple[str, ...] = (
+        "normal",
+        "H2_furosemide",
+        "H2_dids",
+        "H2_ouabain_apical",
+        "H2_aminophylline",
+    ),
+    tol_pct: float = 0.1,
+) -> tuple[bool, dict[str, Any]]:
+    """Compare electrodiffusive symmetric-bath runs against the frozen Ohmic H2 reference.
+
+    Never falls back to self-comparison: if ``runs_dir / 'cornea' / 'result.json'`` is absent,
+    returns ``(False, {...})`` with ``reference_available=False``.
+    """
+    h2_path = runs_dir / "cornea" / "result.json"
+    if not h2_path.is_file():
+        return False, {
+            "reference_available": False,
+            "reference_path": str(h2_path),
+            "reference_sha256": None,
+            "max_diff_pct": None,
+            "per_run_diff_pct": {},
+            "error": "Ohmic H2 reference record missing; cannot verify symmetric-bath invariance",
+        }
+    raw = h2_path.read_bytes()
+    ref_sha = hashlib.sha256(raw).hexdigest()
+    h2_data = json.loads(raw.decode("utf-8"))
+    ohmic_runs = h2_data["reported"]["controls_and_sensitivity"]["value"]["primary_runs"]
+    ohmic_ref = {k: float(ohmic_runs[k]["wound_current_uA_cm2"]) for k in sym_keys}
+    sym_diffs = {
+        k: abs(results[k]["wound_current_uA_cm2"] / ohmic_ref[k] - 1.0) * 100.0 for k in sym_keys
+    }
+    max_sym_diff = max(sym_diffs.values())
+    return max_sym_diff <= tol_pct, {
+        "reference_available": True,
+        "reference_path": str(h2_path),
+        "reference_sha256": ref_sha,
+        "max_diff_pct": round(max_sym_diff, 6),
+        "per_run_diff_pct": sym_diffs,
     }
 
 
@@ -836,7 +916,7 @@ def _run_case_worker(case: tuple[str, str]) -> tuple[str, dict[str, Any]]:
     tissue = build_tissue(cfg)
     model = Epithelium(cfg, tissue)
     frames, _ = model.run()
-    return key, _measure_cornea_model(model, frames)
+    return key, measure_cornea_observables(model, frames)
 
 
 def _sha256_cfg(cfg: RunConfig) -> str:
@@ -1099,8 +1179,6 @@ def run_cornea_electrodiffusive_study(
     workers: int = 6,
 ) -> Path:
     """Execute preregistered follow-up H2b: ion-resolved GHK electrodiffusive shunts."""
-    import json
-
     rec = Record("cornea-electrodiffusive", runs_dir)
     rec.data["note"] = H2B_NOTE
 
@@ -1189,25 +1267,13 @@ def run_cornea_electrodiffusive_study(
         "Exact Kirchhoff and charge conservation across all electrodiffusive corneal runs",
     )
 
-    # Compare symmetric-bath runs against frozen Ohmic H2 record.
-    sym_keys = ("normal", "H2_furosemide", "H2_dids", "H2_ouabain_apical", "H2_aminophylline")
-    h2_path = runs_dir / "cornea" / "result.json"
-    ohmic_ref: dict[str, float] = {}
-    if h2_path.exists():
-        h2_data = json.loads(h2_path.read_text(encoding="utf-8"))
-        ohmic_runs = h2_data["reported"]["controls_and_sensitivity"]["value"]["primary_runs"]
-        ohmic_ref = {k: float(ohmic_runs[k]["wound_current_uA_cm2"]) for k in sym_keys}
-    else:
-        ohmic_ref = {k: float(results[k]["wound_current_uA_cm2"]) for k in sym_keys}
-    sym_diffs = {
-        k: abs(results[k]["wound_current_uA_cm2"] / ohmic_ref[k] - 1.0) * 100.0 for k in sym_keys
-    }
-    max_sym_diff = max(sym_diffs.values())
+    # Compare symmetric-bath runs against frozen Ohmic H2 record (never self-compare!).
+    sym_ok, sym_payload = evaluate_symmetric_invariance(results, runs_dir)
     rec.check(
         "H2b_symmetric_invariance",
-        max_sym_diff <= 0.1,
-        {"max_diff_pct": round(max_sym_diff, 6), "per_run_diff_pct": sym_diffs},
-        "every symmetric-bath wound current within +-0.1% of Ohmic H2",
+        sym_ok,
+        sym_payload,
+        "every symmetric-bath wound current within +-0.1% of Ohmic H2 (reference required)",
         "Analytical Ohmic limit of ion-resolved GHK shunts on symmetric baths",
     )
 

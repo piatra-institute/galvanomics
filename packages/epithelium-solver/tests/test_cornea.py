@@ -161,3 +161,52 @@ def test_electrodiffusive_asymmetric_bath_conservation_and_flux_identity() -> No
             # 20 mM apical K+ vs 5.1 mM basal K+ must drive inward K+ influx (< 0 outward).
             assert fluxes["k"] < 0.0
 
+
+def test_h2b_symmetric_invariance_missing_reference_never_false_passes(tmp_path) -> None:
+    """Regression for docs/project-critique.md Defect 2: empty runs_dir must not self-compare."""
+    import json
+
+    from episolver.cornea import evaluate_symmetric_invariance
+
+    sym_keys = ("normal", "H2_furosemide", "H2_dids", "H2_ouabain_apical", "H2_aminophylline")
+    fake_results = {k: {"wound_current_uA_cm2": 100.0} for k in sym_keys}
+
+    # 1. Empty runs directory -> MUST fail with reference_available=False (never self-compare!).
+    ok_missing, payload_missing = evaluate_symmetric_invariance(fake_results, tmp_path)
+    assert ok_missing is False
+    assert payload_missing["reference_available"] is False
+    assert payload_missing["reference_sha256"] is None
+
+    # 2. Present reference with a 5% discrepancy -> MUST fail and record reference_sha256.
+    ref_dir = tmp_path / "cornea"
+    ref_dir.mkdir()
+    ref_doc = {
+        "reported": {
+            "controls_and_sensitivity": {
+                "value": {
+                    "primary_runs": {
+                        k: {"wound_current_uA_cm2": 95.0 if k == "normal" else 100.0}
+                        for k in sym_keys
+                    }
+                }
+            }
+        }
+    }
+    (ref_dir / "result.json").write_text(json.dumps(ref_doc), encoding="utf-8")
+    ok_mismatch, payload_mismatch = evaluate_symmetric_invariance(fake_results, tmp_path)
+    assert ok_mismatch is False
+    assert payload_mismatch["reference_available"] is True
+    assert len(payload_mismatch["reference_sha256"]) == 64
+    assert payload_mismatch["max_diff_pct"] > 5.0
+
+    # 3. Matching reference -> PASS with SHA-256 recorded.
+    ref_doc["reported"]["controls_and_sensitivity"]["value"]["primary_runs"]["normal"][
+        "wound_current_uA_cm2"
+    ] = 100.0
+    (ref_dir / "result.json").write_text(json.dumps(ref_doc), encoding="utf-8")
+    ok_match, payload_match = evaluate_symmetric_invariance(fake_results, tmp_path)
+    assert ok_match is True
+    assert payload_match["max_diff_pct"] == 0.0
+    assert len(payload_match["reference_sha256"]) == 64
+
+

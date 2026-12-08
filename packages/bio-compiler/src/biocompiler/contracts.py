@@ -183,6 +183,16 @@ def _eval_clause(
     if clause.operation in ("ratio_change_pct", "persistence_after_release"):
         if len(clause.sites) == 2:
             # Site 1 = reference/baseline, Site 2 = treated/post-release.
+            # Unlike a difference, a common additive offset does NOT cancel in a ratio!
+            if shared_offset is None:
+                return ClauseVerdict(
+                    name=clause.name,
+                    operation=clause.operation,
+                    verdict="UNKNOWN",
+                    interval=None,
+                    bounds=(clause.minimum, clause.maximum),
+                    detail="unknown shared calibration offset affects ratio denominator",
+                )
             ref_s, trt_s = clause.sites
             if not (_valid(ref_s) and _valid(trt_s)):
                 return ClauseVerdict(
@@ -195,17 +205,22 @@ def _eval_clause(
                 )
             ref_v, ref_e = float(values[ref_s - 1]), float(local_errors[ref_s - 1])
             trt_v, trt_e = float(values[trt_s - 1]), float(local_errors[trt_s - 1])
-            if abs(ref_v) <= ref_e:
+            off = float(shared_offset)
+            if abs(ref_v) <= ref_e + off:
                 return ClauseVerdict(
                     name=clause.name,
                     operation=clause.operation,
                     verdict="UNKNOWN",
                     interval=None,
                     bounds=(clause.minimum, clause.maximum),
-                    detail="reference interval contains zero",
+                    detail="reference interval (including shared offset) contains zero",
                 )
+            # (trt + delta + e2) / (ref + delta + e1) is monotone in each variable when
+            # ref + delta + e1 never changes sign, so the 8 box corners give exact bounds.
+            deltas = (-off, off) if off > 0.0 else (0.0,)
             corners = [
-                (tv / rv - 1.0) * 100.0
+                ((tv + d) / (rv + d) - 1.0) * 100.0
+                for d in deltas
                 for tv in (trt_v - trt_e, trt_v + trt_e)
                 for rv in (ref_v - ref_e, ref_v + ref_e)
             ]
@@ -222,7 +237,16 @@ def _eval_clause(
                     bounds=(clause.minimum, clause.maximum),
                     detail="missing observation",
                 )
-            c, e = float(values[s - 1]), float(local_errors[s - 1])
+            if shared_offset is None:
+                return ClauseVerdict(
+                    name=clause.name,
+                    operation=clause.operation,
+                    verdict="UNKNOWN",
+                    interval=None,
+                    bounds=(clause.minimum, clause.maximum),
+                    detail="unknown shared calibration offset on percentage reading",
+                )
+            c, e = float(values[s - 1]), float(local_errors[s - 1]) + float(shared_offset)
             iv = (c - e, c + e)
         return ClauseVerdict(
             name=clause.name,

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.3"
+          python-version: "3.12"
+
+      - name: Test tissue-bundle
+        run: |
+          uv sync --frozen --directory packages/tissue-bundle
+          uv run --directory packages/tissue-bundle pytest -q
+
+      - name: Lint and test epithelium-solver
+        run: |
+          uv sync --frozen --directory packages/epithelium-solver
+          uv run --directory packages/epithelium-solver ruff check .
+          uv run --directory packages/epithelium-solver pytest -q
+
+      - name: Lint and test bio-compiler
+        run: |
+          uv sync --frozen --directory packages/bio-compiler
+          uv run --directory packages/bio-compiler ruff check .
+          uv run --directory packages/bio-compiler pytest -q
+
+      - name: Test blender-addon pure-Python core
+        run: |
+          uv sync --frozen --directory packages/blender-addon
+          uv run --directory packages/blender-addon pytest tests/test_reader_in_sync.py -q
+
+      - name: Lint and test cellgemma-adapter (offline unit & contract suite)
+        run: |
+          uv sync --frozen --directory packages/cellgemma-adapter
+          uv run --directory packages/cellgemma-adapter ruff check .
+          uv run --directory packages/cellgemma-adapter pytest -q

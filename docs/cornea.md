@@ -198,3 +198,37 @@ Records: `packages/bio-compiler/runs/phase3-cornea/result.json`, `runs/phase3-co
 **3. Degenerate-Voltage Metrology & Sequential Deadline (`P3_metrology`: 2/2 PASS):**
 - Across 3 degenerate `30.0 mV` corneal models (`R_t = 1,000 / 2,000 / 4,000 Ω·cm²`, max `1.585 bits`): intact TEP yields `0.000 bits`, single-trial FLIM (`19 mV` between-cell RMSD, Lazzari-Dean 2019) yields `0.025 bits`, calibrated FLIM (`3.5 mV` within-cell) yields `0.495 bits`, vibrating probe yields `1.570 bits` (`1.780 bits/eff-hr`), patch clamp (`0.5 mV`, `65%` QC) yields `1.574 bits`, and **sheet ATP respirometry (`5%` SD) yields `1.581 bits` (`99.7%` of ceiling)**.
 - Sequential deadline benchmark reproduces `0.000 bits` at rest, `2.000 bits` at `20 ms`, and `23.58 ms` optimal adaptive mean (`63.12%` finishing within the `25.0 ms` guaranteed fixed deadline).
+
+---
+
+## Phase 3 Follow-Up: Corneal Rivals C3 vs. C4 vs. C1 (fixed 2026-12-08 before running)
+
+Written **before** implementing or running `biocompiler phase3-cornea-rivals` (`packages/bio-compiler/runs/phase3-cornea-c3c4/result.json`). Leaves all prior frozen records (`runs/cornea/`, `runs/cornea-electrodiffusive/`, `runs/phase3-cornea/`, `runs/phase3-cornea-d5/`) untouched.
+
+Because Phase 3 proved global intracellular `[Cl⁻]i`-triggered WNK/SPAK (`Rival C2`) is falsified by collateral damage on `Na⁺-free` and `furosemide`, two physically distinct **apical extracellular `[Cl⁻]_ap`-sensing** mechanisms remain viable (both strictly equal to `1.0` at normal `[Cl⁻]_ap = 131.34 mM`, preserving all 5 passing normal-ATS drugs identically):
+- **Rival C1 (Fixed-conductance GHK + NKCC1):** frozen H2b baseline (`Cl⁻-free` `-10.9%`).
+- **Rival C3 (External `[Cl⁻]_ap`-gated apical `Cl⁻` + `NKCC1` upregulation):** when `[Cl⁻]_ap < 120 mM`, multiplies apical `ClLeak` (`d_cl_ap`) and basolateral `nkcc_alpha` by $f_{\text{C3}} = 1 + (F_{\text{C3}} - 1)\,[1 - ([\text{Cl}^-]_{\text{ap}}/131.34)^2]$ (`F_C3 ∈ [1, 25]` calibrated strictly on `H2_cl_free = +137%`; sensitive to both DIDS and furosemide).
+- **Rival C4 (External `[Cl⁻]_ap` relief of ENaC Cl⁻ inhibition — Collier & Snyder 2009 *JBC*):** when `[Cl⁻]_ap < 120 mM`, relieves extracellular Cl⁻ inhibition of apical `Na⁺` entry, multiplying `d_na_ap` by $f_{\text{C4}} = 1 + (F_{\text{C4}} - 1)\,[1 - ([\text{Cl}^-]_{\text{ap}}/131.34)^2]$ (`F_C4 ∈ [1, 25]` calibrated strictly on `H2_cl_free = +137%`; immune to DIDS and furosemide, abolished by amiloride / `Na⁺`-free).
+
+### Pre-Registered Checks (`P3_c3c4`), fixed 2026-12-08 before running
+
+| Id | Check | Pass rule (fixed before running) |
+| --- | --- | --- |
+| **P3_c3c4_conservation** | Exact physics across all C1/C3/C4 runs | Max KCL `<= 1e-9`, max charge `<= 1e-6`, all 5 normal-ATS drugs unchanged within `±0.05%` vs C1 |
+| **P3_c3c4_joint_fit** | Can C3 or C4 explain `+137%` without breaking the other 5 drugs? | At least one of `{C3, C4}` achieves `H2_cl_free >= +40%` (ideally near `+137%`) while keeping all 5 other H2 interventions within their original preregistered pass bounds (`6/6` joint H2 pass) |
+| **P3_c3c4_three_way_discriminate** | 3-way OED ranking (`C1` vs `C3` vs `C4`, max `log2(3) = 1.585 bits`) | Evaluates 6 untouched interventions (`I1_cl_free_plus_dids`, `I2_cl_free_plus_furosemide`, `I3_cl_free_plus_amiloride`, `I4_cl_free_atp_power`, `I5_cl_free_cl_i`, `I6_cl_free_na_i`); top single experiment achieves `>= 1.00 bit` across the 3 rivals and names the minimal `n/arm` discriminating experiment |
+
+### Phase 3 Follow-Up `P3_c3c4` Results (2026-12-08, frozen `30 × 30` run)
+
+Record: `packages/bio-compiler/runs/phase3-cornea-c3c4/result.json` (`biocompiler phase3-cornea-rivals --workers 6`). Full partner handoff memo: `docs/cornea-discriminating-experiment.md`.
+
+**Summary: 3 / 3 preregistered checks PASS.**
+- **`P3_c3c4_conservation` (PASS):** Max KCL `2.75e-11`, max charge `1.63e-12`, `0.000%` collateral shift on all 5 normal-ATS drugs (`17` unique deduplicated `30 × 30` physics runs).
+- **`P3_c3c4_joint_fit` (PASS):** Both **C3** (`F_max = 3.25×` → `Cl⁻-free +133.6%`) and **C4** (`F_max = 7.08×` → `Cl⁻-free +133.9%`, Collier & Snyder 2009 ENaC disinhibition) pass **6 / 6** H2 criteria jointly (while 0D intact-TEP comparator clears `5/6` on GHK H2b, still failing `aminophylline +7.64%` vs `+48%`).
+- **`P3_c3c4_three_way_discriminate` (PASS, `1.576 / 1.585 bits`):**
+  1. `I4_cl_free_atp_power` (**`1.576 bits`**, `1.418 bits/eff-hr`): `C1 -6.8%` vs `C3 +20.2%` vs `C4 +59.8%` (single bioenergetic assay separates all three).
+  2. `I6_cl_free_na_i` (`1.343 bits`): `11.8` vs `14.3` vs `20.7 mM`.
+  3. `I2_cl_free_plus_furosemide` (`1.149 bits`): `-50.5%` vs **`-63.2%`** vs **`+99.7%`** (`163%` opposite-sign C3 vs C4 split).
+  4. `I5_cl_free_cl_i` (`0.922 bits`): `26.8` vs `35.4` vs `32.8 mM`.
+  5. `I1_cl_free_plus_dids` (`0.921 bits`): `-61.6%` vs **`-60.4%`** vs **`+92.8%`** (`153%` opposite-sign split).
+  6. `I3_cl_free_plus_amiloride` (`0.918 bits`): `-43.0%` vs **`+108.9%`** vs **`-43.0%`** (exact mirror opposite of DIDS/furosemide).

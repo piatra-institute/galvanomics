@@ -120,7 +120,38 @@ CHANNELS: dict[str, ChannelModel] = {
         m_inf=lambda v: 1.0000 / (1 + np.exp(((v - 10) - -99) / 6.2)),  # BETSE: V = V - 10
         m_tau=_const(184.0000),
     ),
+    "CaV1p2_WT": ChannelModel(
+        "CaV1p2_WT",
+        "L-type CaV1.2 wild-type gating (Splawski 2004 Cell; Chen 2024 Nature)",
+        {"ca": 1.0},
+        2,
+        1,
+        1.0e3,
+        m_inf=lambda v: 1.0 / (1.0 + np.exp(-(v - (-15.0)) / 6.5)),
+        m_tau=_const(2.0),
+        h_inf=lambda v: 0.08 + 0.92 / (1.0 + np.exp((v - (-30.0)) / 6.0)),
+        h_tau=_const(60.0),
+    ),
+    "CaV1p2_TS": ChannelModel(
+        "CaV1p2_TS",
+        "Timothy syndrome CaV1.2 G406R impaired inactivation (Splawski 2004; Chen 2024)",
+        {"ca": 1.0},
+        2,
+        1,
+        1.0e3,
+        m_inf=lambda v: 1.0 / (1.0 + np.exp(-(v - (-18.0)) / 6.5)),
+        m_tau=_const(2.0),
+        h_inf=lambda v: 0.62 + 0.38 / (1.0 + np.exp((v - (-15.0)) / 6.0)),
+        h_tau=_const(280.0),
+    ),
 }
+
+
+def steady_open_fraction(channel_name: str, v_mv: np.ndarray | float) -> np.ndarray:
+    """Steady-state open fraction ``m_inf(V)^p * h_inf(V)^q`` for a named channel."""
+    model = CHANNELS[channel_name]
+    v = np.asarray(v_mv, dtype=float)
+    return model.open_fraction(model.m_inf(v), model.h_inf(v))
 
 
 @dataclass(frozen=True)

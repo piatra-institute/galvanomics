@@ -20,8 +20,8 @@ from episolver.cornea import (
     build_cornea_config,
     calibrate_intact_baseline,
     equilibrate_intact_column,
+    measure_cornea_observables,
 )
-from episolver.cornea import _measure_cornea_model as measure_cornea
 from episolver.geometry import build_tissue
 from episolver.params import RunConfig, TimeSpec
 from episolver.solver import Epithelium
@@ -145,7 +145,7 @@ def _eval_cornea_id_observables(theta_log: np.ndarray, ref: CorneaBaseline) -> d
         m = Epithelium(cfg, build_tissue(cfg))
         frames, _ = m.run()
         eb = m.energy_budget()
-        return measure_cornea(m, frames), eb.sheet_atp_power_uW_cm2
+        return measure_cornea_observables(m, frames), eb.sheet_atp_power_uW_cm2
 
     base_m, base_atp = _run_one(normal_spec, st0)
     base_j = base_m["wound_current_uA_cm2"]
@@ -181,7 +181,7 @@ def _run_full_case_worker(case: tuple[str, str]) -> tuple[str, dict[str, Any]]:
     cfg = RunConfig.model_validate_json(payload)
     m = Epithelium(cfg, build_tissue(cfg))
     frames, _ = m.run()
-    out = measure_cornea(m, frames)
+    out = measure_cornea_observables(m, frames)
     out["energy_budget"] = m.energy_budget().to_dict()
     return key, out
 
@@ -206,7 +206,7 @@ def _calibrate_rival_c2_fmax(baseline: CorneaBaseline, target_cl_free_pct: float
     )
     m0 = Epithelium(cfg0, build_tissue(cfg0))
     f0, _ = m0.run()
-    j0 = measure_cornea(m0, f0)["wound_current_uA_cm2"]
+    j0 = measure_cornea_observables(m0, f0)["wound_current_uA_cm2"]
 
     grid = [1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 10.0]
     sweep = []
@@ -228,7 +228,7 @@ def _calibrate_rival_c2_fmax(baseline: CorneaBaseline, target_cl_free_pct: float
         )
         m = Epithelium(cfg, build_tissue(cfg))
         fr, _ = m.run()
-        pct = (measure_cornea(m, fr)["wound_current_uA_cm2"] / j0 - 1.0) * 100.0
+        pct = (measure_cornea_observables(m, fr)["wound_current_uA_cm2"] / j0 - 1.0) * 100.0
         sweep.append({"f_max": fm, "cl_free_pct": round(pct, 2), "cl_i_mM": round(st.cl_i_mm, 2)})
 
     # Interpolate target_cl_free_pct if bracketed inside [1, 10]; otherwise clamp at bound 10.0.
@@ -626,7 +626,7 @@ def run_phase3_metrology_study(runs_dir: Path = DEFAULT_RUNS) -> Path:
         )
         m = Epithelium(cfg, build_tissue(cfg))
         frames, _ = m.run()
-        meas = measure_cornea(m, frames)
+        meas = measure_cornea_observables(m, frames)
         eb = m.energy_budget()
         cornea_models.append(
             {
