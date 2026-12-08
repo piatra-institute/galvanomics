@@ -17,7 +17,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
 from episolver.channels import CHANNELS, ChannelModel, GapJunctionGate
-from episolver.flux import Constants, PumpParameters, electroflux, nkcc_flux, pump_nak
+from episolver.flux import Constants, PumpParameters, electroflux, kcc2_flux, nkcc_flux, pump_nak
 from episolver.geometry import UM, BathGrid, Tissue, point_in_polygon
 from episolver.params import RunConfig
 
@@ -99,6 +99,8 @@ class Epithelium:
         }
         self.alpha = {d: getattr(config, d).pump_alpha for d in DOMAINS}
         self.nkcc = {d: getattr(config, d).nkcc_alpha for d in DOMAINS}
+        self.kcc2 = {d: getattr(config, d).kcc2_alpha for d in DOMAINS}
+        self.cell_channel_scale: dict[tuple[str, str], np.ndarray] = {}
         self.has_pump = "na" in self.ions and "k" in self.ions
         self.i_na = self.ions.index("na") if self.has_pump else -1
         self.i_k = self.ions.index("k") if self.has_pump else -1
@@ -195,14 +197,27 @@ class Epithelium:
         return self.phi_cell() - self.bath_at_cells(domain)
 
     # ------------------------------------------------------------------ physics
+    def set_channel_scale(
+        self, domain: str, channel_name: str, scale: np.ndarray | float
+    ) -> None:
+        """Apply a non-negative per-cell conductance multiplier to a named channel."""
+        if domain not in DOMAINS:
+            raise ValueError(f"unknown domain {domain!r}; expected one of {DOMAINS}")
+        arr = np.broadcast_to(np.asarray(scale, dtype=float), (self.n,)).copy()
+        if np.any(arr < 0.0):
+            raise ValueError("channel scale factors must be non-negative")
+        self.cell_channel_scale[(domain, channel_name)] = arr
+
     def diffusion(self, domain: str) -> np.ndarray:
         d = np.repeat(self.base_d[domain][:, None], self.n, axis=1)
         for ch in self.channels[domain]:
-            d = d + ch.max_d * ch.weights[:, None] * ch.open_fraction()[None, :]
+            scale = self.cell_channel_scale.get((domain, ch.model.name))
+            open_f = ch.open_fraction() if scale is None else ch.open_fraction() * scale
+            d = d + ch.max_d * ch.weights[:, None] * open_f[None, :]
         return d
 
     def membrane_fluxes(self, domain: str, v: np.ndarray) -> np.ndarray:
-        """Inward flux per ion [n_ions, N] (mol/m²/s), pump included."""
+        """Inward flux per ion [n_ions, N] (mol/m²/s), pump and cotransporters included."""
         out = self.bath[domain][:, None] * np.ones((1, self.n))
         flux = electroflux(
             out,
@@ -239,6 +254,16 @@ class Epithelium:
             flux[self.i_na] += j
             flux[self.i_k] += j
             flux[self.i_cl] += 2.0 * j
+        if self.has_pump and self.i_cl >= 0 and self.kcc2[domain] > 0:
+            j_kcc = kcc2_flux(
+                self.conc[self.i_k],
+                self.conc[self.i_cl],
+                out[self.i_k],
+                out[self.i_cl],
+                self.kcc2[domain],
+            )
+            flux[self.i_k] += j_kcc
+            flux[self.i_cl] += j_kcc
         return flux
 
     def pump_rate(self, domain: str, v: np.ndarray) -> np.ndarray:

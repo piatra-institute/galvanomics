@@ -126,3 +126,23 @@ def nkcc_flux(
     p_out = na_out * k_out * cl_out**2
     p_in = na_in * k_in * cl_in**2
     return alpha * (p_out - p_in) / (p_out + p_in)
+
+
+def kcc2_flux(
+    k_in: np.ndarray,
+    cl_in: np.ndarray,
+    k_out: np.ndarray,
+    cl_out: np.ndarray,
+    alpha: float | np.ndarray,
+) -> np.ndarray:
+    """Cycles per membrane area and second of the K-Cl cotransporter (KCC2), positive inward
+    (each cycle moves 1 K+ and 1 Cl- into the cell, so it carries zero net electrical charge).
+
+    Thermodynamically consistent and bounded: zero when ``[K+]_i [Cl-]_i == [K+]_o [Cl-]_o``,
+    negative (outward K+ + Cl- extrusion) under physiological intracellular K+ gradients, lowering
+    ``[Cl-]_i`` and driving the developmental GABA_A switch (Bortone & Polleux 2009)."""
+    p_out = k_out * cl_out
+    p_in = k_in * cl_in
+    denom = p_out + p_in
+    safe_denom = np.where(denom > 0.0, denom, 1.0)
+    return np.where(denom > 0.0, alpha * (p_out - p_in) / safe_denom, 0.0)

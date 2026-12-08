@@ -323,7 +323,7 @@ def evaluate_bundle_contract(
 ) -> EvidenceRecord:
     """Evaluate a FeatureContract directly against a validated ``.tbundle`` array."""
     bundle = Bundle(bundle_path)
-    n_frames = len(bundle.times())
+    n_frames = bundle.n_frames
     fidx = frame_index if frame_index >= 0 else n_frames + frame_index
     arr = np.asarray(bundle.frame(quantity_key, fidx), dtype=float)
     if site_cell_groups is not None:
@@ -335,6 +335,7 @@ def evaluate_bundle_contract(
     else:
         vals = [float(v) if np.isfinite(v) else None for v in arr[: contract.n_sites]]
     cfg_sha = str(bundle.manifest.get("provenance", {}).get("config_sha256") or "")
+    time_s = float(bundle.array("time_reported_s")[fidx])
     return evaluate_contract(
         contract,
         target,
@@ -345,6 +346,6 @@ def evaluate_bundle_contract(
             "bundle_path": str(bundle_path),
             "quantity_key": quantity_key,
             "frame_index": fidx,
-            "time_s": float(bundle.times()[fidx]),
+            "time_s": time_s,
         },
     )

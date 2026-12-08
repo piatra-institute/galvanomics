@@ -57,6 +57,7 @@ def collect_data() -> dict[str, Any]:
         ("Phase 3 Cornea (P3)", BIO_RUNS / "phase3-cornea" / "result.json"),
         ("Phase 3 Cornea D5", BIO_RUNS / "phase3-cornea-d5" / "result.json"),
         ("Phase 3 Metrology", BIO_RUNS / "phase3-metrology" / "result.json"),
+        ("Assembloid Rehearsal (AS)", BIO_RUNS / "assembloid-rehearsal" / "result.json"),
     ]
     for suite, path in sources:
         rec = _load_json(path)
@@ -184,6 +185,7 @@ def collect_data() -> dict[str, Any]:
     p3_cornea_d5 = _load_json(BIO_RUNS / "phase3-cornea-d5" / "result.json")
     p3_metrology = _load_json(BIO_RUNS / "phase3-metrology" / "result.json")
     chen2024_emp = _load_json(BIO_RUNS / "empirical-chen2024" / "result.json")
+    rehearsal_rec = _load_json(BIO_RUNS / "assembloid-rehearsal" / "result.json")
 
     # 5. Embedded figures (Blender renders + existing PNGs).
     figures = {
@@ -191,6 +193,7 @@ def collect_data() -> dict[str, Any]:
         "nanoscope": _img_data_uri(FIGURES / "skin-nanoscope.png"),
         "rival_a_profile": _img_data_uri(FIGURES / "rival-a-amiloride-profile.png"),
         "cornea_3d": _img_data_uri(FIGURES / "cornea-3d.png"),
+        "sender_3d": _img_data_uri(FIGURES / "sender-boundary-3d.png"),
     }
 
     return {
@@ -217,6 +220,7 @@ def collect_data() -> dict[str, Any]:
             "metrology": p3_metrology,
             "chen2024": chen2024_emp,
         },
+        "rehearsal": rehearsal_rec,
         "figures": figures,
     }
 
@@ -307,7 +311,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>galvanomics <span>Interactive Bioelectric &amp; CellGemma Dashboard</span></h1>
+  <h1>galvanomics <span>Unified Cellular Emulation Stack &amp; Bioelectric Debugger</span></h1>
   <div class="meta" id="gen-meta"></div>
 </header>
 <nav id="nav-tabs">
@@ -316,6 +320,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <button data-tab="cellgemma">3. CellGemma Audit &amp; Bridge</button>
   <button data-tab="cornea">4. Rat Cornea Held-Out Study</button>
   <button data-tab="phase3">5. Bioenergetics, Replay &amp; Phase 3 Planner</button>
+  <button data-tab="rehearsal">6. Adamala × Levin × Pașca Rehearsal</button>
 </nav>
 
 <main>
@@ -408,6 +413,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <section id="tab-phase3" class="tab">
     <div id="phase3-content"></div>
   </section>
+
+  <!-- TAB 6: ADAMALA x LEVIN x PASCA REHEARSAL & LIVE 3-VALUED DEBUGGER -->
+  <section id="tab-rehearsal" class="tab">
+    <div id="rehearsal-content"></div>
+  </section>
 </main>
 <div class="tooltip" id="tip"></div>
 
@@ -451,11 +461,16 @@ function svgEl(tag, attrs, text) {
   const corneaPassed = corneaRec ? Object.values(corneaRec.checks || {}).filter(c => c.passed).length : 0;
   const corneaTotal = corneaRec ? Object.keys(corneaRec.checks || {}).length : 0;
 
+  const rehRec = DATA.rehearsal;
+  const rehPassed = rehRec ? Object.values(rehRec.checks || {}).filter(c => c.passed).length : 0;
+  const rehTotal = rehRec ? Object.keys(rehRec.checks || {}).length : 0;
+
   const kpis = [
     { lbl: "Total Audited Checks", val: `${passed}/${sc.length}`, note: `${failed} recorded failures kept visible` },
     { lbl: "Skin Amiloride H1", val: "97% vs 64%", note: "Failed (Rival A ~177 µm fits)" },
     { lbl: "CellGemma Phase 0", val: "4/4 PASS", note: "G5: 10–12/47 genes in top-1000" },
-    { lbl: "Rat Cornea H2", val: corneaTotal ? `${corneaPassed}/${corneaTotal}` : "Pending", note: corneaTotal ? "Held-out multi-drug study" : "Next computational study" }
+    { lbl: "Rat Cornea H2 / H2b", val: corneaTotal ? `${corneaPassed}/${corneaTotal}` : "Pending", note: "5/6 drugs + Vieira Cl⁻/K⁺ PASS" },
+    { lbl: "Assembloid Rehearsal", val: rehTotal ? `${rehPassed}/${rehTotal}` : "Pending", note: "In-silico design test (AS1–AS6)" }
   ];
   document.getElementById("overview-kpis").innerHTML = kpis.map(k =>
     `<div class="kpi"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="note">${k.note}</div></div>`
@@ -1024,6 +1039,337 @@ function svgEl(tag, attrs, text) {
     });
     svg.appendChild(svgEl("text", { x: W - m.r - 4, y: sy(1.585) - 5, fill: "#ffb84d", "font-size": 10, "text-anchor": "end" }, "log₂(3) = 1.585 bits"));
   }
+})();
+
+// ---------------- TAB 6: ADAMALA x LEVIN x PASCA REHEARSAL & LIVE DEBUGGER ----------------
+(function renderRehearsal() {
+  const wrap = document.getElementById("rehearsal-content");
+  const reh = DATA.rehearsal;
+  if (!reh) {
+    wrap.innerHTML = `<div class="card"><h2>Phase D Assembloid Rehearsal</h2><p class="sub">No <code>packages/bio-compiler/runs/assembloid-rehearsal/result.json</code> found.</p></div>`;
+    return;
+  }
+  const ch = reh.checks || {};
+  const nPass = Object.values(ch).filter(c => c.passed).length;
+  const nTot = Object.keys(ch).length;
+  const sp = reh.reported?.sheet_profiles?.value || {};
+  const salt = reh.reported?.saltation_migration?.value || {};
+  const as1 = ch.AS1_conservation_kcc2?.value || {};
+  const as2 = ch.AS2_symmetry_and_boundary?.value || {};
+  const as5 = ch.AS5_saltation_vs_null?.value || {};
+  const as6 = ch.AS6_cadence_attenuation?.value || {};
+
+  let html = `<div class="card" style="border-color:rgba(255,184,77,.45);background:rgba(255,184,77,.06)">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="pill warn">IN-SILICO REHEARSAL / DESIGN TEST</span>
+      <span class="meta">Not experimental proof in living human assembloids (docs/assembloid-rehearsal.md)</span>
+    </div>
+  </div>`;
+
+  html += `<div class="kpis">
+    <div class="kpi"><div class="lbl">Rehearsal Checks</div><div class="val">${nPass}/${nTot}</div><div class="note">AS4 caught −1.69 mV flank floor</div></div>
+    <div class="kpi"><div class="lbl">KCC2 Cl⁻ Switch</div><div class="val">${(as1.immature_cl_i_mM ?? 0).toFixed(1)} → ${(as1.mature_kcc2_cl_i_mM ?? 0).toFixed(1)} mM</div><div class="note">Exact KCL ${(as1.max_kcl_residual ?? 0).toExponential(1)}</div></div>
+    <div class="kpi"><div class="lbl">Mirror Symmetry</div><div class="val">±${Math.abs(as2.forward_step_mV ?? 0).toFixed(1)} mV</div><div class="note">|Δmean| = ${(as2.abs_mean_diff_mV ?? 0).toFixed(4)} mV</div></div>
+    <div class="kpi"><div class="lbl">Reversal vs Null</div><div class="val">+${(as5.r_coupled_um ?? 0).toFixed(1)} µm</div><div class="note">Null ${(as5.r_null_um ?? 0).toFixed(1)} µm (p = ${(as5.welch_p_vs_null ?? 1).toExponential(1)})</div></div>
+    <div class="kpi"><div class="lbl">Cadence Attenuation</div><div class="val">${(as6.median_path_loss_pct ?? 0).toFixed(1)}% loss</div><div class="note">30→60 min; 0.0 µm net disp diff</div></div>
+  </div>`;
+
+  // Row 1: Spatial V_mem profiles + 3D Blender Sender Boundary Render
+  html += `<div class="grid-2">
+    <div class="card">
+      <h2>3D Sheet Spatial V<sub>mem</sub>(x) Profiles (12 × 6 Hexagonal Tissue)</h2>
+      <p class="sub">8-site x-binned apical membrane potential across matched-dose synthetic sender arms: Forward (+), Mirrored (−), Uniform (0), Post-Release (<code>cue_off = 0.8 s</code>), and Fuel-Exhausted Sender.</p>
+      <svg id="svg-reh-vmem" class="chart" viewBox="0 0 640 300"></svg>
+    </div>
+    <div class="card">
+      <h2>3D Synthetic-Sender Boundary Sheet (Blender EEVEE)</h2>
+      <p class="sub">Validated <code>sender-boundary.tbundle</code> (72 coupled 3D prisms, 0 schema errors): hyperpolarized left flank (−69 mV, blue) to sender-driven right flank (−20 mV, red) with apical bath field cones.</p>
+      <div class="fig-box">${DATA.figures.sender_3d ? `<img src="${DATA.figures.sender_3d}" alt="3D sender boundary" /><div class="fig-cap">docs/figures/sender-boundary-3d.png (Frame 20, t = 2.0 s)</div>` : `<div class="sub">Render not present.</div>`}</div>
+    </div>
+  </div>`;
+
+  // Row 2: Establish vs Release vs Fuel Exhaustion + Live 3-Valued Contract Debugger
+  html += `<div class="grid-2">
+    <div class="card">
+      <h2>Establish ≠ Maintain ≠ Persist (Cue Cutoff &amp; Fuel Depletion)</h2>
+      <p class="sub">Midline boundary step (mV) vs. time for continuous drive, abrupt cue switch-off (<code>t = 0.8 s</code>), and first-order finite sender fuel exhaustion (dashed amber = remaining fuel fraction).</p>
+      <svg id="svg-reh-traces" class="chart" viewBox="0 0 640 300"></svg>
+    </div>
+    <div class="card">
+      <h2>Live 3-Valued (PASS / FAIL / UNKNOWN) Contract Debugger</h2>
+      <p class="sub">Adjust local sensor error &amp; calibration offset on the real 12 × 6 3D <code>vmem_apical</code> profile. Offset-sensitive absolute flanks flip to <code>UNKNOWN</code> while offset-invariant <code>center_step</code> stays resolvable.</p>
+      <div class="controls">
+        <label class="meta">Arm:
+          <select id="dbg-arm">
+            <option value="forward">Forward (+)</option>
+            <option value="mirrored">Mirrored (−)</option>
+            <option value="uniform">Uniform (0)</option>
+            <option value="release">Post-Release</option>
+          </select>
+        </label>
+        <label class="meta">Contract:
+          <select id="dbg-contract">
+            <option value="frozen">Frozen AS4 ([−65, −30] mV)</option>
+            <option value="phys">Physiological ([−80, −30] mV)</option>
+          </select>
+        </label>
+        <label class="meta">Shared Offset:
+          <select id="dbg-offset">
+            <option value="0">0.0 mV (Exact Solver)</option>
+            <option value="0.5">0.5 mV (Patch Clamp)</option>
+            <option value="19">19.0 mV (FLIM Lazzari-Dean)</option>
+            <option value="unknown" selected>Unknown (Relative FLIM)</option>
+          </select>
+        </label>
+      </div>
+      <div class="controls">
+        <label class="meta">Local Error Half-Width: <b id="dbg-err-lbl">0.25 mV</b>
+          <input id="dbg-err" type="range" min="0" max="5" step="0.25" value="0.25" style="vertical-align:middle;margin-left:8px" />
+        </label>
+        <span id="dbg-overall" style="margin-left:auto"></span>
+      </div>
+      <div id="dbg-table-wrap"></div>
+    </div>
+  </div>`;
+
+  // Row 3: Saltatory Migration Reversal vs Null + Biological Signs & Cadence
+  html += `<div class="grid-2">
+    <div class="card">
+      <h2>Pașca Saltatory Migration: Coupled vs. Prespecified Null Comparator</h2>
+      <p class="sub">12 h simulated cohort (40 tracks/arm, 30 min cadence) along fixed x-axis: Forward (m<sub>+</sub>), Mirrored (m<sub>−</sub>), Uniform (m<sub>0</sub>), and Reversal Contrast R = (m<sub>+</sub> − m<sub>−</sub>)/2. V<sub>mem</sub> steering kept strictly separate from extracellular E-field.</p>
+      <svg id="svg-reh-salt" class="chart" viewBox="0 0 640 290"></svg>
+    </div>
+    <div class="card">
+      <h2>Separated Biological Observables &amp; Cadence Audit</h2>
+      <p class="sub">Strict separation of CaV1.2 jump length (Chen 2024 sign), KCC2/GABA jump frequency (Bortone &amp; Polleux 2009 sign), and 30→60 min microscopy stride attenuation (Weidman 2026).</p>
+      <table>
+        <thead><tr><th>Axis</th><th>Baseline / Immature</th><th>Perturbed / Mature</th><th>Direction</th></tr></thead>
+        <tbody>
+          <tr><td><b>KCC2 [Cl⁻]<sub>i</sub></b></td><td><code>${(salt.kcc2_switch?.immature?.mean_cl_in_mm ?? 0).toFixed(2)} mM</code> (E<sub>Cl</sub> ${(salt.kcc2_switch?.immature?.mean_e_cl_mv ?? 0).toFixed(1)} mV)</td><td><code>${(salt.kcc2_switch?.mature_kcc2?.mean_cl_in_mm ?? 0).toFixed(2)} mM</code> (E<sub>Cl</sub> ${(salt.kcc2_switch?.mature_kcc2?.mean_e_cl_mv ?? 0).toFixed(1)} mV)</td><td><span class="pill pass">Extruded</span></td></tr>
+          <tr><td><b>KCC2 Jump Freq</b></td><td><code>${(salt.kcc2_switch?.immature?.mean_jump_freq_per_h ?? 0).toFixed(3)} /h</code></td><td><code>${(salt.kcc2_switch?.mature_kcc2?.mean_jump_freq_per_h ?? 0).toFixed(3)} /h</code></td><td><span class="pill pass">Bortone 2009 ↓</span></td></tr>
+          <tr><td><b>CaV1.2 TS Jump Len</b></td><td><code>${(salt.cav12_timothy?.control?.mean_jump_length_um ?? 0).toFixed(2)} µm</code></td><td><code>${(salt.cav12_timothy?.timothy_syndrome?.mean_jump_length_um ?? 0).toFixed(2)} µm</code></td><td><span class="pill pass">Chen 2024 ↓</span></td></tr>
+          <tr><td><b>30→60 min Cadence</b></td><td>Net disp diff: <code>${(as6.max_displacement_diff_um ?? 0).toExponential(1)} µm</code></td><td>Median path loss: <code>${(as6.median_path_loss_pct ?? 0).toFixed(2)}%</code> (mean ${(as6.mean_path_loss_pct ?? 0).toFixed(1)}%)</td><td><span class="pill pass">Weidman 2026</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+  // Row 4: Full AS1-AS6 Ledger + AS4 honest diagnosis
+  html += `<div class="card">
+    <h2>Pre-Registered Rehearsal Check Ledger (AS1–AS6, Frozen)</h2>
+    <p class="sub"><b>Honest AS4 finding:</b> On the wider <code>12 × 6</code> sheet, electrotonic pull from the stimulated right half weakens at the far-left flank (<code>sites 1–3</code> mean <code>−66.69 mV</code> vs. pre-set <code>−65.0 mV</code> lower bound). Exact solver and patch clamp (<code>±0.5 mV</code>) immediately flag this <code>1.69 mV</code> breach as <code>FAIL</code>, while <code>19 mV</code> FLIM masks it as <code>UNKNOWN</code> (<code>[−89.2, −44.2] mV</code>) and relative FLIM still resolves <code>center_step = PASS</code> on forward vs. <code>FAIL</code> on mirrored. The frozen record is kept unmodified.</p>
+    <table><thead><tr><th>Check ID</th><th>Verdict</th><th>Tolerance</th><th>Key Measured Values</th></tr></thead><tbody>`;
+  Object.entries(ch).forEach(([cid, c]) => {
+    const summary = Object.entries(c.value || {})
+      .filter(([, v]) => typeof v === "number" || typeof v === "string")
+      .slice(0, 4)
+      .map(([k, v]) => `${k}=${typeof v === "number" ? (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(1) : Number(v.toFixed(3))) : v}`)
+      .join(" · ");
+    html += `<tr><td><code>${cid}</code></td><td><span class="pill ${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</span></td><td><code>${c.tolerance}</code></td><td><code>${summary}</code></td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+
+  wrap.innerHTML = html;
+
+  // 1. Draw Spatial V_mem(x) profile SVG
+  (function drawSpatial() {
+    const svg = document.getElementById("svg-reh-vmem");
+    const xs = sp.x_bin_centres_um || [];
+    const profs = sp.profiles_8site_mV || {};
+    if (!xs.length) return;
+    const W = 640, H = 300, m = { l: 56, r: 20, t: 28, b: 46 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = -78, maxY = -12;
+    const sx = x => m.l + ((x - minX) / Math.max(maxX - minX, 1)) * pw;
+    const sy = y => m.t + ph - ((y - minY) / (maxY - minY)) * ph;
+
+    [-70, -60, -50, -40, -30, -20].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "#223044" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, y + " mV"));
+    });
+    const xMid = 0.5 * (minX + maxX);
+    svg.appendChild(svgEl("line", { x1: sx(xMid), x2: sx(xMid), y1: m.t, y2: H - m.b, stroke: "#475d7a", "stroke-dasharray": "4,4" }));
+    xs.forEach((x, i) => {
+      svg.appendChild(svgEl("text", { x: sx(x), y: H - 20, fill: "#93a6be", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, `S${i + 1}`));
+    });
+    svg.appendChild(svgEl("text", { x: m.l + pw / 2, y: H - 5, fill: "#93a6be", "font-size": 10, "text-anchor": "middle" }, "Fixed x-axis sites (35.7 → 244.9 µm)"));
+
+    const series = [
+      ["forward", "Forward (+)", "#4ea8ff", ""],
+      ["mirrored", "Mirrored (−)", "#ff6b6b", "6,3"],
+      ["uniform", "Uniform (0)", "#b388ff", "3,3"],
+      ["release", "Post-Release", "#3ddc97", "2,3"],
+      ["fuel_exhausted", "Fuel Exhausted", "#ffb84d", "8,4"]
+    ];
+    series.forEach(([key, lbl, col, dash]) => {
+      const ys = profs[key]; if (!ys) return;
+      const pts = xs.map((x, i) => `${sx(x)},${sy(ys[i])}`).join(" ");
+      svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: col, "stroke-width": key === "forward" ? 3 : 2, "stroke-dasharray": dash }));
+      xs.forEach((x, i) => {
+        const dot = svgEl("circle", { cx: sx(x), cy: sy(ys[i]), r: 3.5, fill: col });
+        dot.addEventListener("mousemove", e => showTip(e, `<b>${lbl}</b> · Site ${i + 1} (${x} µm)<br>V<sub>mem</sub>: <b>${ys[i].toFixed(2)} mV</b>`));
+        dot.addEventListener("mouseleave", hideTip);
+        svg.appendChild(dot);
+      });
+    });
+    series.forEach(([, lbl, col, dash], idx) => {
+      const lx = m.l + 6 + idx * 112;
+      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 16, y1: 13, y2: 13, stroke: col, "stroke-width": 2.5, "stroke-dasharray": dash }));
+      svg.appendChild(svgEl("text", { x: lx + 20, y: 17, fill: "#e6edf6", "font-size": 9.8 }, lbl));
+    });
+  })();
+
+  // 2. Draw Establish vs Release vs Fuel traces SVG
+  (function drawTraces() {
+    const svg = document.getElementById("svg-reh-traces");
+    const tr = sp.sender_traces || {};
+    if (!tr.forward) return;
+    const W = 640, H = 300, m = { l: 54, r: 46, t: 28, b: 44 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const maxT = 3.5, maxStep = 44;
+    const sx = t => m.l + (t / maxT) * pw;
+    const sy = v => m.t + ph - (v / maxStep) * ph;
+    const syFuel = f => m.t + ph - f * ph;
+
+    [0, 10, 20, 30, 40].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "#223044" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, y + " mV"));
+    });
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(2), y2: sy(2), stroke: "#3ddc97", "stroke-dasharray": "3,4" }));
+    svg.appendChild(svgEl("text", { x: W - m.r - 4, y: sy(2) - 4, fill: "#3ddc97", "font-size": 9.5, "text-anchor": "end", "font-family": "monospace" }, "2 mV collapse bound"));
+    [0, 0.5, 1.0].forEach(f => {
+      svg.appendChild(svgEl("text", { x: W - m.r + 6, y: syFuel(f) + 4, fill: "#ffb84d", "font-size": 10, "font-family": "monospace" }, Math.round(f * 100) + "%"));
+    });
+    [0, 0.8, 1.5, 2.5, 3.5].forEach(t => {
+      svg.appendChild(svgEl("text", { x: sx(t), y: H - 18, fill: "#93a6be", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, t.toFixed(1) + " s"));
+    });
+    svg.appendChild(svgEl("line", { x1: sx(0.8), x2: sx(0.8), y1: m.t, y2: H - m.b, stroke: "#ff6b6b", "stroke-dasharray": "4,4" }));
+    svg.appendChild(svgEl("text", { x: sx(0.8) + 4, y: m.t + 12, fill: "#ff6b6b", "font-size": 9.5, "font-family": "monospace" }, "cue_off 0.8s"));
+
+    const drawCurve = (arr, col, dash, keyFn) => {
+      const pts = arr.map(p => `${sx(p.time_s)},${keyFn(p)}`).join(" ");
+      svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: col, "stroke-width": 2.5, "stroke-dasharray": dash }));
+    };
+    drawCurve(tr.forward, "#4ea8ff", "", p => sy(p.step_mv));
+    drawCurve(tr.release, "#ff6b6b", "", p => sy(p.step_mv));
+    drawCurve(tr.fuel_exhausted, "#b388ff", "", p => sy(p.step_mv));
+    drawCurve(tr.fuel_exhausted, "#ffb84d", "5,3", p => syFuel(p.fuel_remaining));
+
+    [["Driven Forward", "#4ea8ff", ""], ["Cue Release", "#ff6b6b", ""], ["Finite Fuel Step", "#b388ff", ""], ["Fuel Pool %", "#ffb84d", "5,3"]].forEach(([lbl, col, dash], i) => {
+      const lx = m.l + 4 + i * 136;
+      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 16, y1: 13, y2: 13, stroke: col, "stroke-width": 2.5, "stroke-dasharray": dash }));
+      svg.appendChild(svgEl("text", { x: lx + 20, y: 17, fill: "#e6edf6", "font-size": 10 }, lbl));
+    });
+  })();
+
+  // 3. Interactive 3-Valued FeatureContract Debugger
+  (function initDebugger() {
+    const selArm = document.getElementById("dbg-arm");
+    const selCon = document.getElementById("dbg-contract");
+    const selOff = document.getElementById("dbg-offset");
+    const rngErr = document.getElementById("dbg-err");
+    const errLbl = document.getElementById("dbg-err-lbl");
+    const ovBox = document.getElementById("dbg-overall");
+    const tblWrap = document.getElementById("dbg-table-wrap");
+    const profs = sp.profiles_8site_mV || {};
+
+    function classify(iv, loB, hiB) {
+      if (!iv) return "UNKNOWN";
+      const [lo, hi] = iv;
+      const lower = loB === null ? -Infinity : loB;
+      const upper = hiB === null ? Infinity : hiB;
+      if (hi < lower || lo > upper) return "FAIL";
+      if (lo >= lower && hi <= upper) return "PASS";
+      return "UNKNOWN";
+    }
+    function absIv(lo, hi) {
+      if (lo <= 0 && hi >= 0) return [0, Math.max(Math.abs(lo), Math.abs(hi))];
+      return [Math.min(Math.abs(lo), Math.abs(hi)), Math.max(Math.abs(lo), Math.abs(hi))];
+    }
+    function pill(v) {
+      const cls = v === "PASS" ? "pass" : (v === "FAIL" ? "fail" : "warn");
+      return `<span class="pill ${cls}">${v}</span>`;
+    }
+
+    function update() {
+      const arm = selArm.value;
+      const vals = profs[arm] || [];
+      if (vals.length < 8) return;
+      const err = parseFloat(rngErr.value);
+      errLbl.textContent = err.toFixed(2) + " mV";
+      const offRaw = selOff.value;
+      const off = offRaw === "unknown" ? null : parseFloat(offRaw);
+      const leftMin = selCon.value === "frozen" ? -65.0 : -80.0;
+
+      const meanLeft = (vals[0] + vals[1] + vals[2]) / 3;
+      const meanRight = (vals[5] + vals[6] + vals[7]) / 3;
+      const stepC = vals[5] - vals[2];
+      const edges = [[0, 1], [1, 2], [5, 6], [6, 7]];
+      const edgeIvs = edges.map(([a, b]) => absIv((vals[b] - vals[a]) - 2 * err, (vals[b] - vals[a]) + 2 * err));
+      const flankIv = [Math.max(...edgeIvs.map(x => x[0])), Math.max(...edgeIvs.map(x => x[1]))];
+
+      const rows = [
+        { name: "left_plateau_mean", op: "mean(S1..S3)", iv: off === null ? null : [meanLeft - err - off, meanLeft + err + off], b: [leftMin, -30.0] },
+        { name: "right_plateau_mean", op: "mean(S6..S8)", iv: off === null ? null : [meanRight - err - off, meanRight + err + off], b: [-28.0, 5.0] },
+        { name: "center_step", op: "S6 − S3 (offset-free)", iv: [stepC - 2 * err, stepC + 2 * err], b: [12.0, null] },
+        { name: "flank_smoothness", op: "max|Δ| flanks (offset-free)", iv: flankIv, b: [0.0, 8.0] },
+      ];
+      rows.forEach(r => { r.verdict = classify(r.iv, r.b[0], r.b[1]); });
+      const overall = rows.some(r => r.verdict === "FAIL") ? "FAIL" : (rows.some(r => r.verdict === "UNKNOWN") ? "UNKNOWN" : "PASS");
+      ovBox.innerHTML = `<span class="meta">Overall:</span> ${pill(overall)}`;
+      tblWrap.innerHTML = `<table><thead><tr><th>Clause</th><th>Operation</th><th>Interval (mV)</th><th>Bounds</th><th>Verdict</th></tr></thead><tbody>` +
+        rows.map(r => `<tr>
+          <td><code>${r.name}</code></td>
+          <td><code>${r.op}</code></td>
+          <td><code>${r.iv ? `[${r.iv[0].toFixed(2)}, ${r.iv[1].toFixed(2)}]` : "unbounded (unknown offset)"}</code></td>
+          <td><code>[${r.b[0] === null ? "−∞" : r.b[0]}, ${r.b[1] === null ? "+∞" : r.b[1]}]</code></td>
+          <td>${pill(r.verdict)}</td>
+        </tr>`).join("") + `</tbody></table>`;
+    }
+    [selArm, selCon, selOff, rngErr].forEach(el => el.addEventListener("input", update));
+    update();
+  })();
+
+  // 4. Draw Saltatory Migration bar chart (Coupled vs Null vs E-Field)
+  (function drawSalt() {
+    const svg = document.getElementById("svg-reh-salt");
+    if (!salt.coupled) return;
+    const W = 640, H = 290, m = { l: 56, r: 20, t: 28, b: 56 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const groups = [
+      ["Forward (m+)", salt.coupled.reversal.m_plus_um, salt.null_comparator.reversal.m_plus_um, salt.efield_only.reversal.m_plus_um],
+      ["Mirrored (m−)", salt.coupled.reversal.m_minus_um, salt.null_comparator.reversal.m_minus_um, salt.efield_only.reversal.m_minus_um],
+      ["Uniform (m0)", salt.coupled.reversal.m_zero_um, salt.null_comparator.reversal.m_zero_um, salt.efield_only.reversal.m_zero_um],
+      ["Reversal (R)", salt.coupled.reversal.reversal_contrast_r_um, salt.null_comparator.reversal.reversal_contrast_r_um, salt.efield_only.reversal.reversal_contrast_r_um]
+    ];
+    const minY = -80, maxY = 80;
+    const sy = y => m.t + ph - ((y - minY) / (maxY - minY)) * ph;
+    const y0 = sy(0);
+    [-75, -50, -25, 0, 25, 50, 75].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "#93a6be" : "#223044" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, (y > 0 ? "+" : "") + y + " µm"));
+    });
+    const gw = pw / groups.length;
+    const cols = ["#4ea8ff", "#93a6be", "#ffb84d"];
+    const names = ["Coupled V_mem", "Null Comparator", "E-Field Only"];
+    groups.forEach(([lbl, v0, v1, v2], i) => {
+      const gx = m.l + i * gw + 16, bw = (gw - 38) / 3;
+      [v0, v1, v2].forEach((val, j) => {
+        const yv = sy(val);
+        const r = svgEl("rect", { x: gx + j * (bw + 3), y: Math.min(yv, y0), width: bw, height: Math.max(2, Math.abs(yv - y0)), fill: cols[j], rx: 3 });
+        r.addEventListener("mousemove", e => showTip(e, `<b>${lbl}</b> · ${names[j]}<br>Signed Δx: <b>${val >= 0 ? "+" : ""}${val.toFixed(2)} µm</b>`));
+        r.addEventListener("mouseleave", hideTip);
+        svg.appendChild(r);
+      });
+      svg.appendChild(svgEl("text", { x: gx + 1.5 * bw + 3, y: H - 28, fill: "#e6edf6", "font-size": 10.5, "text-anchor": "middle" }, lbl));
+    });
+    names.forEach((nm, j) => {
+      const lx = m.l + 10 + j * 150;
+      svg.appendChild(svgEl("rect", { x: lx, y: H - 14, width: 10, height: 10, fill: cols[j] }));
+      svg.appendChild(svgEl("text", { x: lx + 14, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, nm));
+    });
+  })();
 })();
 </script>
 </body>

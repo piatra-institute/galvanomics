@@ -8,6 +8,7 @@ from pathlib import Path
 import typer
 
 from biocompiler.empirical import DEFAULT_WORKBENCH_ZIP, replay_chen2024_fig4
+from biocompiler.rehearsal import DEFAULT_BUNDLE_OUT, run_assembloid_rehearsal_study
 from biocompiler.studies import (
     DEFAULT_RUNS,
     run_phase3_cornea_d5_followup,
@@ -60,6 +61,18 @@ def phase3_metrology(
 ) -> None:
     """Run preregistered Phase 3 metrology & sequential deadline benchmark (P3_metrology)."""
     out = run_phase3_metrology_study(runs_dir=runs_dir)
+    typer.echo(f"wrote {out}")
+
+
+@app.command("rehearse")
+def rehearse(
+    runs_dir: Path = typer.Option(DEFAULT_RUNS, help="Directory for runs/<study>/result.json"),
+    bundle_out: Path = typer.Option(
+        DEFAULT_BUNDLE_OUT, help="Path for exported 3D sender-boundary .tbundle"
+    ),
+) -> None:
+    """Run preregistered Phase D Adamala-Levin-Pasca assembloid rehearsal (AS1-AS6)."""
+    out = run_assembloid_rehearsal_study(runs_dir=runs_dir, bundle_out=bundle_out)
     typer.echo(f"wrote {out}")
 
 

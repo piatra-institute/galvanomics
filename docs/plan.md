@@ -382,6 +382,11 @@ A constrained cell-migration response to the simulated extracellular field, agai
 
 **Gate: the comparator is fixed before the coupled model is fitted.**
 
+**Pre-registered Phase D / Phase 4 in-silico assembloid rehearsal (`AS1`–`AS6`, fixed 2026-12-08 before running; full spec in `docs/assembloid-rehearsal.md`):**
+- Implements electroneutral `kcc2_flux` (`episolver/flux.py`), a finite-fuel synthetic-compartment sender (`episolver/sender.py`, Adamala layer), and a saltatory migration phenotype (`episolver/phenotype.py`, Pașca layer) paired with a prespecified bioelectric-off null comparator (`vmem_bias_gain = efield_bias_gain = 0`).
+- Record: `packages/bio-compiler/runs/assembloid-rehearsal/result.json` (`biocompiler rehearse`), testing conservation & KCC2 Cl⁻ switch (`AS1`), reflection symmetry & directed boundary (`AS2`), establish vs. release/fuel exhaustion (`AS3`), 3-valued FLIM vs. exact contracts (`AS4`), reversal contrast vs. null comparator (`AS5`), and `30 → 60 min` cadence attenuation (`AS6`). Explicitly labelled an in-silico rehearsal/design test, never experimental proof.
+- **Frozen Results (2026-12-08, `12 × 6` 3D sheet, unmodified):** **5 / 6 PASS** (`AS1` KCL `3.46e-13`, KCC2 `[Cl⁻]i` `30.9 → 5.7 mM`, `.tbundle` valid; `AS2` step `±39.35 mV`, `|Δmean| = 0.0000 mV`; `AS3` release `+0.14 mV` & fuel-exhausted `+0.34 mV`; `AS5` `R_coupled = +62.63 µm` vs `R_null = +4.79 µm`, `p = 5.77e-14`, KCC2 freq `0.380 → 0.292 /h`, CaV1.2 TS len `32.99 → 21.74 µm`; `AS6` `23.93%` median path loss, `0.0 µm` endpoint diff). **`AS4` fails honestly**: on the wider `12 × 6` sheet, far-left flank `left_plateau_mean = -66.69 mV` falls `1.69 mV` below the pre-set `-65 mV` floor — caught as `FAIL` by exact/patch clamp and masked as `UNKNOWN` by `19 mV` FLIM, while relative FLIM still resolves `center_step = PASS` (forward) vs `FAIL` (mirrored). Rendered to `docs/figures/sender-boundary-3d.png` and wired into Tab 6 of `docs/dashboard.html`.
+
 ## Gated, not planned
 
 | Track | Hard gate |

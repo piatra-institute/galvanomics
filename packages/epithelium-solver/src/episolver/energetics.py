@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from episolver.flux import Constants, PumpParameters, electroflux, nkcc_flux, pump_nak
+from episolver.flux import Constants, PumpParameters, electroflux, kcc2_flux, nkcc_flux, pump_nak
 
 if TYPE_CHECKING:
     from episolver.solver import Epithelium
@@ -45,6 +45,7 @@ class EnergyBudget:
     sheet_atp_power_uW_cm2: float
     atp_delta_g_j_per_mol: float
     has_zero_bath_ion: bool
+    kcc2_dissipation_w: float = 0.0
 
     def to_dict(self) -> dict[str, float | int | bool]:
         return {
@@ -56,6 +57,7 @@ class EnergyBudget:
             "pump_dissipation_w": self.pump_dissipation_w,
             "membrane_passive_dissipation_w": self.membrane_passive_dissipation_w,
             "nkcc_dissipation_w": self.nkcc_dissipation_w,
+            "kcc2_dissipation_w": self.kcc2_dissipation_w,
             "gj_dissipation_w": self.gj_dissipation_w,
             "tj_dissipation_w": self.tj_dissipation_w,
             "shunt_dissipation_w": self.shunt_dissipation_w,
@@ -129,6 +131,7 @@ def compute_energy_budget(model: Epithelium) -> EnergyBudget:
 
     mem_pass_w = 0.0
     nkcc_diss_w = 0.0
+    kcc2_diss_w = 0.0
     atp_mol_s = 0.0
     pump_useful_w = 0.0
     pump_diss_w = 0.0
@@ -200,6 +203,17 @@ def compute_energy_budget(model: Epithelium) -> EnergyBudget:
             dg_nk = rt * np.log(p_in / p_out)
             nkcc_diss_w += float(np.sum(-j_nk * dg_nk * model.area[d][live]))
 
+        if model.has_pump and model.i_cl >= 0 and model.kcc2[d] > 0.0:
+            k_in = model.conc[model.i_k, live]
+            cl_in = model.conc[model.i_cl, live]
+            k_out = out[model.i_k, live]
+            cl_out = out[model.i_cl, live]
+            j_kcc = kcc2_flux(k_in, cl_in, k_out, cl_out, model.kcc2[d])
+            p_in = np.maximum(k_in * cl_in, CONC_FLOOR_MM**2)
+            p_out = np.maximum(k_out * cl_out, CONC_FLOOR_MM**2)
+            dg_kcc = rt * np.log(p_in / p_out)
+            kcc2_diss_w += float(np.sum(-j_kcc * dg_kcc * model.area[d][live]))
+
     # Gap junctions.
     gj_diss_w = 0.0
     pa, pb = model.tissue.pair_cells.T
@@ -269,6 +283,7 @@ def compute_energy_budget(model: Epithelium) -> EnergyBudget:
     total_diss_w = (
         mem_pass_w
         + nkcc_diss_w
+        + kcc2_diss_w
         + pump_diss_w
         + gj_diss_w
         + tj_diss_w
@@ -297,4 +312,5 @@ def compute_energy_budget(model: Epithelium) -> EnergyBudget:
         sheet_atp_power_uW_cm2=sheet_atp_uW_cm2,
         atp_delta_g_j_per_mol=dg_atp,
         has_zero_bath_ion=has_zero_bath,
+        kcc2_dissipation_w=kcc2_diss_w,
     )

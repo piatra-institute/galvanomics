@@ -71,6 +71,11 @@ class Domain(Model):
         description="Na-K-2Cl cotransporter (NKCC1) maximal rate [mol/m2/s]; not in BETSE: "
         "a thermodynamic form, flux = alpha (P_out - P_in) / (P_out + P_in), P = Na K Cl^2",
     )
+    kcc2_alpha: float = Field(
+        0.0,
+        description="K-Cl cotransporter (KCC2) maximal rate [mol/m2/s]; electroneutral "
+        "1 K+ + 1 Cl-, flux = alpha (P_out - P_in) / (P_out + P_in), P = K Cl",
+    )
     channels: tuple[ChannelSpec, ...] = ()
 
 

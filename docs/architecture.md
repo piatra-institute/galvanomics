@@ -12,10 +12,10 @@ The simulator never imports Blender, and Blender never imports the simulator. Th
 | --- | --- | --- |
 | `packages/tissue-bundle` (`tissuebundle`) | Python ≥ 3.12, uv | The bundle contract: pydantic models, writer, validator, JSON schema, a stdlib-plus-NumPy reader, a synthetic hexagonal-sheet fixture, CLI `tissuebundle` |
 | `packages/betse-adapter` (`betse_adapter`) | Python 3.12 pinned by uv, `betse==1.5.0` | Runs BETSE in-process with a recorded seed, maps pre/post-wound indices, exports bundles, computes the audit checks, CLI `betse-adapter` |
-| `packages/epithelium-solver` (`episolver`) | Python ≥ 3.12, uv; NumPy, SciPy, pyamg | Two models on the same BETSE ports (flux law, pump, channels, gap junctions). The 3D polarized epithelium (`docs/epithelium.md`): prisms between two baths, schema-0.2 bundles, audit E1–E8. The skin (`docs/skin.md`): procedural polyhedral anatomy, keratinocyte membranes, tight junctions and a 3D extracellular grid, schema-0.3 bundles, audit K1–K5 |
+| `packages/epithelium-solver` (`episolver`) | Python ≥ 3.12, uv; NumPy, SciPy, pyamg | Two models on the same BETSE ports (flux law, pump, channels, gap junctions) plus Layer 0–2 cellular emulation primitives: `energetics.py` (exact thermodynamic dissipation & ATP turnover, optional finite bath volumes), electroneutral `nkcc_flux` & `kcc2_flux`, `sender.py` (finite-fuel synthetic cue source), and `phenotype.py` (saltatory migration vs. prespecified null comparator). The 3D polarized epithelium (`docs/epithelium.md`, `docs/cornea.md`): prisms between two baths, schema-0.2 bundles, audits E1–E8, H2/H2b. The skin (`docs/skin.md`): procedural polyhedral anatomy, keratinocyte membranes, tight junctions and a 3D extracellular grid, schema-0.3 bundles, audits K1–K5, H1, R1–R4 |
 | `packages/blender-addon` (`bioelectric_playback`) | Blender 5.2's bundled Python 3.13 | Imports a bundle as a mesh (polygons, prisms, or polyhedral cells), plays it back frame by frame, shows the selected cell's values. Draws bath planes, field arrows and channel glyphs. For the skin: channel and pump populations and ion particles as Geometry Nodes instances, a movable section plane, a probe with a time plot, a scale bar, per-face quantities, and the nanoscope (`docs/nanoscope.md`): a membrane patch at nanometre scale with molecules from Protein Data Bank structures, sampled from the solver's per-face outputs. Simulate buttons run either solver through uv. uv is used only to lint and test its pure-Python core |
 | `packages/cellgemma-adapter` (`cellgemma_adapter`) | Python ≥ 3.12, uv; PyTorch, `transformers>=5.18`, `safetensors`, `huggingface-hub` | Optional, decoupled upstream adapter for Google DeepMind's CellGemma (`google/cellgemma-e4b`, Apache 2.0; `docs/cellgemma.md`). Runs Phase 0 checks (`G1`–`G6`), screens transcriptional perturbation priors over the curated bioelectric gene panel on HPA keratinocytes (Stage 1 rank-only) and matched epithelial controls (`rpe1`), emits SHA-256-hashed `SkinRunConfig` sensitivity scenarios tagged `cellgemma_prior_unverified`, and optionally runs `episolver skin-sim` via subprocess, CLI `cellgemma-adapter` |
-| `packages/bio-compiler` (`biocompiler`) | Python ≥ 3.12, uv; NumPy, SciPy, Pydantic, Typer (zero ML/Blender deps) | Layer 3–4 compiler, debugger, and Phase 3 planner: five MLIR-style typed dialects (`FeatureContract`, `InstrumentModel`, `MechanismSpec`, `TargetManifest`, `EvidenceRecord`), 3-valued (`PASS / FAIL / UNKNOWN`) interval contract evaluator, FLIM/probe/cadence metrology, content-addressed incremental replay cache, SHA-256-verified Chen 2024 Fig. 4 empirical replay, and Fisher identifiability + mutual-information discriminating-experiment planner, CLI `biocompiler` |
+| `packages/bio-compiler` (`biocompiler`) | Python ≥ 3.12, uv; NumPy, SciPy, Pydantic, Typer (zero ML/Blender deps) | Layer 3–4 compiler, debugger, and Phase 3–4 planner: five MLIR-style typed dialects (`FeatureContract`, `InstrumentModel`, `MechanismSpec`, `TargetManifest`, `EvidenceRecord`), 3-valued (`PASS / FAIL / UNKNOWN`) interval contract evaluator, FLIM/probe/cadence metrology, content-addressed incremental replay cache, SHA-256-verified Chen 2024 Fig. 4 empirical replay, Fisher identifiability + mutual-information discriminating-experiment planner (`phase3-cornea`, `phase3-metrology`), and Phase D Adamala–Levin–Pașca assembloid rehearsal (`rehearse`), CLI `biocompiler` |
 
 One uv project per package, each with its own lock. The adapter depends on the bundle package through a path source:
 
@@ -79,6 +79,7 @@ A bundle is a directory:
 | blender-addon | a bundle; a skin config written from the panel; `assets/channels/*.npz` | a `.blend` with the tissue and its views and any nanoscope scenes, a rendered frame for review |
 | blender-addon `scripts/build_channel_meshes.py` | mmCIF from RCSB and OPM orientations, cached in `data/raw/pdb/` (gitignored) | `bioelectric_playback/assets/channels/<key>.npz` and `.json` (versioned, about 55 kB each; PDB data are CC0) |
 | cellgemma-adapter | `google/cellgemma-e4b` weights & decoders (HF cache), HPA single-cell TSV in `data/raw/hpa/` (gitignored), YAML screen configs under `configs/` | `runs/phase0/result.json`, `runs/<screen>/result.json` & `summary.md`, hashed `SkinRunConfig` YAMLs and bridge summaries under `data/work/` (gitignored) |
+| bio-compiler | `episolver` 3D models, validated `.tbundle` runs, SHA-256-verified empirical workbooks (`chats/biological-compiler-export/assets/physiology-workbench.zip`) | `runs/empirical-chen2024/result.json`, `runs/phase3-cornea/result.json`, `runs/phase3-cornea-d5/result.json`, `runs/phase3-metrology/result.json`, `runs/assembloid-rehearsal/result.json` |
 
 ## Artifact policy
 
@@ -130,6 +131,13 @@ uv run cellgemma-adapter screen configs/screen-k562-channels.yaml --live
 uv run cellgemma-adapter screen configs/screen-keratinocyte-wound.yaml --live
 uv run cellgemma-adapter emit-scenarios runs/screen-keratinocyte-wound/result.json
 uv run cellgemma-adapter run-bridge data/work/scenarios/scenarios.json
+cd packages/bio-compiler && uv sync && uv run pytest
+uv run biocompiler replay-chen2024 --out runs/empirical-chen2024/result.json
+uv run biocompiler phase3-cornea                                  # -> runs/phase3-cornea/result.json
+uv run biocompiler phase3-cornea --d5-followup                    # -> runs/phase3-cornea-d5/result.json
+uv run biocompiler phase3-metrology                               # -> runs/phase3-metrology/result.json
+uv run biocompiler rehearse                                       # -> runs/assembloid-rehearsal/result.json
+python3 scripts/build_dashboard.py                                # -> docs/dashboard.html (6 tabs, offline)
 ```
 
 Blender is invoked by absolute path (`/Applications/Blender.app/Contents/MacOS/Blender`) or through `BLENDER_BIN`. Tests install the extension into a temporary `BLENDER_USER_RESOURCES`, never into the user's own Blender profile.
