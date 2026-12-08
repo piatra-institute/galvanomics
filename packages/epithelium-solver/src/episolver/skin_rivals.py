@@ -24,7 +24,7 @@ import yaml
 
 from episolver.audit import Record
 from episolver.instrument import skin_bfi_summary
-from episolver.params import TimeSpec
+from episolver.params import BETSE_MAMMAL_D, TimeSpec
 from episolver.skin_amiloride import BLOCK, MEASURED, SEM, field_beneath_corneum
 from episolver.skin_audit import FULL, _simulate, battery_mv
 from episolver.skin_physics import Modifier, SkinRunConfig
@@ -131,6 +131,7 @@ def run_case(case: tuple[str, str]) -> tuple[str, dict]:
             out["wound_cl_faces"] = int(on.sum())
     out["kcl"] = model.diag.max_kcl_residual
     out["charge"] = model.diag.max_charge_error
+    out["energy_budget"] = model.energy_budget().to_dict()
     return key, out
 
 
@@ -552,4 +553,270 @@ def run_rivals_b2(runs_dir: Path = RUNS) -> Path:
     rec.data["conservation"] = {
         k: {"kcl": v["kcl"], "charge": v["charge"]} for k, v in res.items()
     }
+    return rec.save()
+
+
+# ---------------------------------------------------------------------------- rival C
+RIVAL_C_NOTE = (
+    "R1c-R3c were fixed in docs/plan.md (Track 3 preregistration) before implementing "
+    "or running Rival C. Machine-checked, not human-confirmed."
+)
+
+
+def rival_c_split(a_na_total: float, alpha_insens: float) -> tuple[float, tuple[Modifier, ...]]:
+    """Split total apical Na+ diffusivity into amiloride-sensitive NaLeak and an
+    amiloride-insensitive apical cation pathway (base_na above SG2 tight junctions).
+
+    Preserves exact unblocked apical Na+ diffusivity:
+        D_base_na * factor + a_na_sens == D_base_na + a_na_total.
+    """
+    if not (0.0 <= alpha_insens < 1.0):
+        raise ValueError(f"alpha_insens must be in [0, 1), got {alpha_insens}")
+    d_base_na = float(BETSE_MAMMAL_D["na"])
+    a_na_sens = (1.0 - alpha_insens) * a_na_total
+    d_insens = alpha_insens * a_na_total
+    base_factor = 1.0 + d_insens / d_base_na
+    mod = Modifier(
+        target="base_na",
+        side="apical",
+        factor=base_factor,
+        label="amiloride-insensitive apical cation pathway (Rival C)",
+    )
+    return a_na_sens, (mod,)
+
+
+def binary_gaussian_mi_bits(delta_in_sd: float) -> float:
+    """Exact mutual information [bits] of equal-prior binary Gaussian channel N(+-d/2, 1)."""
+    d = abs(float(delta_in_sd))
+    if d <= 1e-12:
+        return 0.0
+    half = 0.5 * d
+    bound = half + 10.0
+    y = np.linspace(-bound, bound, 4001)
+    inv_sqrt_2pi = 1.0 / np.sqrt(2.0 * np.pi)
+    p = 0.5 * inv_sqrt_2pi * (np.exp(-0.5 * (y - half) ** 2) + np.exp(-0.5 * (y + half) ** 2))
+    pos = p > 1e-300
+    h_y = float(-np.trapezoid(p[pos] * np.log2(p[pos]), y[pos]))
+    h_cond = 0.5 * float(np.log2(2.0 * np.pi * np.e))
+    return float(np.clip(h_y - h_cond, 0.0, 1.0))
+
+
+def run_rivals_c(runs_dir: Path = RUNS, workers: int = 8) -> Path:
+    """Preregistered Track 3 study (R1c-R3c): Rival A (limited penetration) vs. Rival C
+    (amiloride-insensitive apical cation battery above SG2, uniform drug access)."""
+    rec = Record("skin-rivals-c", runs_dir)
+    rec.data["note"] = RIVAL_C_NOTE
+    target = target_battery_mv()
+    rec.data["target_battery_mV"] = target
+
+    ref_path = RUNS / "skin-rivals" / "result.json"
+    ref_bytes = ref_path.read_bytes()
+    ref_doc = json.loads(ref_bytes)
+    r1_val = ref_doc["checks"]["R1"]["value"]
+    a_na = float(r1_val["a_na_m2_per_s"])
+    d_star = float(r1_val["d_star_um"])
+    rec.data["reference_r1"] = {
+        "path": str(ref_path),
+        "sha256": hashlib.sha256(ref_bytes).hexdigest(),
+        "a_na_m2_per_s": a_na,
+        "d_star_um": d_star,
+    }
+
+    # Phase 1: calibrate Rival C's amiloride-insensitive apical Na+ share alpha_insens to 64%.
+    alpha_grid = [0.10, 0.18, 0.25, 0.32, 0.40, 0.50]
+    cal_cases: dict[str, SkinRunConfig] = {"C:none": config(a_na)}
+    for alpha in alpha_grid:
+        a_sens, c_mods = rival_c_split(a_na, alpha)
+        cal_cases[f"C:a{alpha:.2f}"] = config(
+            a_sens, interventions("C", None, 0.0)[AMILORIDE], base_modifiers=c_mods
+        )
+    cal_res = run_batch(cal_cases, workers=workers)
+    base_c = cal_res["C:none"]["field_20_100"]
+    red_c = [1.0 - cal_res[f"C:a{alpha:.2f}"]["field_20_100"] / base_c for alpha in alpha_grid]
+
+    def reduction_c(alpha: float) -> float:
+        alpha_clamped = float(np.clip(alpha, 0.01, 0.90))
+        a_sens, c_mods = rival_c_split(a_na, alpha_clamped)
+        cfg = config(a_sens, interventions("C", None, 0.0)[AMILORIDE], base_modifiers=c_mods)
+        return 1.0 - run_batch({"x": cfg}, workers=1)["x"]["field_20_100"] / base_c
+
+    alpha_star, red_alpha, alpha_hist = _secant(
+        reduction_c, *_bracket(alpha_grid, red_c, MEASURED), MEASURED, 0.003
+    )
+    a_na_c, c_mods_star = rival_c_split(a_na, alpha_star)
+    rec.data["phase1_rival_c_calibration"] = {
+        "alpha_grid": alpha_grid,
+        "reduction_C": red_c,
+        "alpha_star": alpha_star,
+        "amiloride_reduction_star": red_alpha,
+        "history": alpha_hist,
+        "a_na_sensitive_m2_per_s": a_na_c,
+        "d_insensitive_m2_per_s": alpha_star * a_na,
+        "base_na_apical_factor": c_mods_star[0].factor,
+        "field_C_unblocked_20_100": base_c,
+    }
+    rec.save()
+
+    # Phase 2: freeze SHA-256 config hashes BEFORE running both rivals' intervention suites.
+    frozen: dict[str, str] = {}
+    cases: dict[str, SkinRunConfig] = {}
+    for name, extra in interventions("A", d_star, 0.0).items():
+        cfg = config(a_na, extra)
+        frozen[f"A:{name}"] = sha(cfg)
+        cases[f"A:{name}"] = cfg
+    for name, extra in interventions("C", None, 0.0).items():
+        cfg = config(a_na_c, extra, base_modifiers=c_mods_star)
+        frozen[f"C:{name}"] = sha(cfg)
+        cases[f"C:{name}"] = cfg
+    rec.data["frozen_config_sha256"] = frozen
+    rec.save()
+
+    res = run_batch(cases, workers=workers)
+
+    def reduction(rival: str, name: str, band: str = "field_20_100") -> float:
+        return 1.0 - res[f"{rival}:{name}"][band] / res[f"{rival}:none"][band]
+
+    def atp_change_frac(rival: str, name: str) -> float:
+        p0 = res[f"{rival}:none"]["energy_budget"]["sheet_atp_power_uW_cm2"]
+        p1 = res[f"{rival}:{name}"]["energy_budget"]["sheet_atp_power_uW_cm2"]
+        return (p1 - p0) / p0
+
+    def intact_battery_reduction(rival: str, name: str) -> float:
+        b0 = res[f"{rival}:none"]["battery_intact_mV"]
+        b1 = res[f"{rival}:{name}"]["battery_intact_mV"]
+        return 1.0 - b1 / b0
+
+    rivals = ("A", "C")
+    cal = {r: reduction(r, AMILORIDE) for r in rivals}
+    batteries = {r: res[f"{r}:none"]["battery_intact_mV"] for r in rivals}
+    max_kcl = max(v["kcl"] for v in res.values())
+    max_charge = max(v["charge"] for v in res.values())
+    min_diss = min(v["energy_budget"]["total_dissipation_w"] for v in res.values())
+    min_atp = min(v["energy_budget"]["atp_power_in_w"] for v in res.values())
+    ok_r1c = (
+        all(abs(v - MEASURED) <= 0.01 for v in cal.values())
+        and all(abs(b - target) <= 0.01 * target for b in batteries.values())
+        and max_kcl <= 1e-9
+        and max_charge <= 1e-6
+        and min_diss >= 0.0
+        and min_atp > 0.0
+    )
+    rec.check(
+        "R1c",
+        ok_r1c,
+        {
+            "a_na_total_m2_per_s": a_na,
+            "A_d_star_um": d_star,
+            "C_alpha_insens": alpha_star,
+            "C_a_na_sensitive_m2_per_s": a_na_c,
+            "C_d_insensitive_m2_per_s": alpha_star * a_na,
+            "C_base_na_apical_factor": c_mods_star[0].factor,
+            "amiloride_reduction_20_100": cal,
+            "battery_intact_mV": batteries,
+            "target_mV": target,
+            "field_unblocked_20_100": {r: res[f"{r}:none"]["field_20_100"] for r in rivals},
+            "max_kcl_residual": max_kcl,
+            "max_charge_error": max_charge,
+            "min_total_dissipation_w": min_diss,
+            "min_atp_power_in_w": min_atp,
+            "baseline_sheet_atp_uW_cm2": {
+                r: res[f"{r}:none"]["energy_budget"]["sheet_atp_power_uW_cm2"] for r in rivals
+            },
+        },
+        "battery within 1% of T; amiloride reduction within 64 +- 1 points; KCL <= 1e-9, "
+        "charge <= 1e-6; Second Law dissipation >= 0 and ATP power > 0",
+        "joint calibration, conservation, and Second Law energetics of Rival A vs. Rival C",
+    )
+
+    predictions: dict[str, dict[str, float]] = {}
+    for name in ("I1_cl_blocker", "I2_amiloride_plus_cl_blocker", "I4_pge2"):
+        predictions[name] = {r: reduction(r, name) for r in rivals}
+    predictions["I3_amiloride_far_band"] = {
+        r: reduction(r, AMILORIDE, "field_200_400") for r in rivals
+    }
+    predictions["I5_intact_battery_under_amiloride"] = {
+        r: intact_battery_reduction(r, AMILORIDE) for r in rivals
+    }
+    predictions["I6_skin_atp_power"] = {r: atp_change_frac(r, AMILORIDE) for r in rivals}
+    rec.report(
+        "R2c",
+        predictions,
+        "frozen Rival A vs. Rival C predictions: fractional wound-field reductions (positive = "
+        "drop; negative = rise) for I1-I4, intact battery reduction at >300 um for I5, and "
+        "fractional sheet ATP power change under amiloride for I6",
+    )
+
+    bfi_predictions: dict[str, dict[str, float]] = {}
+    for name in ("I1_cl_blocker", "I2_amiloride_plus_cl_blocker", "I4_pge2"):
+        bfi_predictions[name] = {
+            r: 1.0
+            - res[f"{r}:{name}"]["bfi_320x700um"]["field_20_100"]
+            / res[f"{r}:none"]["bfi_320x700um"]["field_20_100"]
+            for r in rivals
+        }
+    bfi_predictions["I3_amiloride_far_band"] = {
+        r: 1.0
+        - res[f"{r}:{AMILORIDE}"]["bfi_320x700um"]["field_200_400"]
+        / res[f"{r}:none"]["bfi_320x700um"]["field_200_400"]
+        for r in rivals
+    }
+    rec.report(
+        "R2c-bfi-forward-model",
+        bfi_predictions,
+        "Ideal 320 x 700 um Kelvin-probe surface average applied to frozen Rival A and Rival C",
+    )
+
+    # R3c: separation in SDs and binary mutual information (using sigma = 0.23 for field/battery
+    # assays; 0.05 SD reference respirometry CV for I6_skin_atp_power reported alongside).
+    sigma_by_assay = {
+        "I1_cl_blocker": SIGMA,
+        "I2_amiloride_plus_cl_blocker": SIGMA,
+        "I3_amiloride_far_band": SIGMA,
+        "I4_pge2": SIGMA,
+        "I5_intact_battery_under_amiloride": SIGMA,
+        "I6_skin_atp_power": 0.05,
+    }
+    design: dict[str, dict[str, float | int | None]] = {}
+    for name, p in predictions.items():
+        sigma_use = sigma_by_assay[name]
+        delta = abs(p["A"] - p["C"])
+        sep_sd = delta / sigma_use
+        mi_bits = binary_gaussian_mi_bits(sep_sd)
+        n_ideal = (
+            int(np.ceil(2 * (1.96 + 0.84) ** 2 * sigma_use**2 / delta**2))
+            if delta > 0
+            else None
+        )
+        design[name] = {
+            "delta": delta,
+            "sigma": sigma_use,
+            "separation_in_sd": sep_sd,
+            "mutual_info_bits": mi_bits,
+            "wounds_per_arm_ideal_normal": n_ideal,
+            "wounds_per_arm_practical_min": max(6, n_ideal) if n_ideal is not None else None,
+        }
+    primary = ("I3_amiloride_far_band", "I5_intact_battery_under_amiloride")
+    best_primary = max(primary, key=lambda k: design[k]["separation_in_sd"])
+    ok_r3c = (
+        max(float(design[k]["separation_in_sd"]) for k in primary) >= 2.0
+        and max(float(design[k]["mutual_info_bits"]) for k in primary) >= 0.70
+    )
+    rec.check(
+        "R3c",
+        ok_r3c,
+        {
+            "per_intervention": design,
+            "recommended_primary": best_primary,
+            "best_primary_separation_sd": design[best_primary]["separation_in_sd"],
+            "best_primary_mutual_info_bits": design[best_primary]["mutual_info_bits"],
+            "sigma_field_battery": SIGMA,
+        },
+        "I3_amiloride_far_band or I5_intact_battery_under_amiloride >= 2.0 SD and >= 0.70 bits",
+        "Rival A vs. Rival C separation in per-wound SDs, mutual information, and practical n",
+    )
+
+    rec.data["conservation"] = {
+        k: {"kcl": v["kcl"], "charge": v["charge"]} for k, v in res.items()
+    }
+    rec.data["energy_budgets"] = {k: v["energy_budget"] for k, v in res.items()}
     return rec.save()

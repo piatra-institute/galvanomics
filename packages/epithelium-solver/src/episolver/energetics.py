@@ -17,6 +17,7 @@ import numpy as np
 from episolver.flux import Constants, PumpParameters, electroflux, kcc2_flux, nkcc_flux, pump_nak
 
 if TYPE_CHECKING:
+    from episolver.skin_physics import SkinModel
     from episolver.solver import Epithelium
 
 DOMAINS = ("apical", "basolateral")
@@ -313,4 +314,160 @@ def compute_energy_budget(model: Epithelium) -> EnergyBudget:
         atp_delta_g_j_per_mol=dg_atp,
         has_zero_bath_ion=has_zero_bath,
         kcc2_dissipation_w=kcc2_diss_w,
+    )
+
+
+def compute_skin_energy_budget(model: SkinModel) -> EnergyBudget:
+    """Compute exact instantaneous dissipation and ATP power for a 3D ``SkinModel`` state.
+
+    Decomposes 3D ECS Joule dissipation into tight-junction band edges (``tj_dissipation_w``),
+    wound-fluid edges (``shunt_dissipation_w``), and bulk dermis/epidermis/corneum ECS edges
+    (``bath_joule_dissipation_w``) so their sum equals exact 3D ECS Joule heating.
+    """
+    from episolver.skin_physics import TIGHT, WOUND
+
+    const = model.const
+    rt = const.gas_constant * const.temperature_k
+    f = const.faraday
+    live = model.alive
+    n_live = int(np.count_nonzero(live))
+    spec = model.config.skin
+    sheet_area_m2 = float(spec.width_x_um * spec.width_y_um * 1e-12)
+    dg_atp = atp_hydrolysis_delta_g(const, model.pump)
+
+    live_face = live[model.f_cell]
+    v = model.face_vmem()
+    diff = model.face_diffusion()
+    cin = model.conc[:, model.f_cell]
+    cout = np.repeat(model.c_out[:, None], len(v), axis=1)
+
+    # Passive membrane electrodiffusion across all living cell faces.
+    f_pass = electroflux(
+        cout,
+        cin,
+        diff,
+        const.membrane_thickness_m,
+        model.z[:, None],
+        v[None, :],
+        const,
+    )
+    active_ion = (diff > 0.0) & live_face[None, :]
+    has_zero_bath = bool(np.any(active_ion & ((cout <= 0.0) | (cin <= 0.0))))
+    c_in_safe = np.maximum(cin, CONC_FLOOR_MM)
+    c_out_safe = np.maximum(cout, CONC_FLOOR_MM)
+    dmu = rt * np.log(c_in_safe / c_out_safe) + model.z[:, None] * f * v[None, :]
+    p_pass_density = np.where(active_ion, -f_pass * dmu, 0.0)
+    mem_pass_w = float(np.sum(p_pass_density * model.f_area[None, :]))
+
+    # Na/K-ATPase pump ATP hydrolysis, useful work, and dissipation.
+    atp_mol_s = 0.0
+    pump_useful_w = 0.0
+    pump_diss_w = 0.0
+    pumped = live_face & (model.f_alpha > 0.0)
+    if np.any(pumped):
+        f_na, _ = pump_nak(
+            cin[model.i_na, pumped],
+            cout[model.i_na, pumped],
+            cin[model.i_k, pumped],
+            cout[model.i_k, pumped],
+            v[pumped],
+            model.f_alpha[pumped],
+            const,
+            model.pump,
+        )
+        j_pump = -f_na / 3.0
+        rate = j_pump * model.f_area[pumped]
+        atp_mol_s = float(np.sum(rate))
+        na_in_s = np.maximum(cin[model.i_na, pumped], CONC_FLOOR_MM)
+        na_out_s = np.maximum(cout[model.i_na, pumped], CONC_FLOOR_MM)
+        k_in_s = np.maximum(cin[model.i_k, pumped], CONC_FLOOR_MM)
+        k_out_s = np.maximum(cout[model.i_k, pumped], CONC_FLOOR_MM)
+        w_cycle = (
+            3.0 * rt * np.log(na_out_s / na_in_s)
+            + 2.0 * rt * np.log(k_in_s / k_out_s)
+            - f * v[pumped]
+        )
+        dg_cycle = dg_atp + w_cycle
+        pump_useful_w = float(np.sum(rate * w_cycle))
+        pump_diss_w = float(np.sum(-rate * dg_cycle))
+
+    # NKCC1 cotransporter dissipation.
+    nkcc_diss_w = 0.0
+    if model.i_cl is not None:
+        loaded = live_face & (model.f_nkcc > 0.0)
+        if np.any(loaded):
+            na_in = cin[model.i_na, loaded]
+            k_in = cin[model.i_k, loaded]
+            cl_in = cin[model.i_cl, loaded]
+            na_out = cout[model.i_na, loaded]
+            k_out = cout[model.i_k, loaded]
+            cl_out = cout[model.i_cl, loaded]
+            j_nk = nkcc_flux(na_in, k_in, cl_in, na_out, k_out, cl_out, model.f_nkcc[loaded])
+            p_in = np.maximum(na_in * k_in * cl_in**2, CONC_FLOOR_MM**4)
+            p_out = np.maximum(na_out * k_out * cl_out**2, CONC_FLOOR_MM**4)
+            dg_nk = rt * np.log(p_in / p_out)
+            nkcc_diss_w = float(np.sum(-j_nk * dg_nk * model.f_area[loaded]))
+
+    # Gap junction dissipation between living polyhedral cells.
+    gj_diss_w = 0.0
+    pa, pb = model.gj_cells.T
+    pairs_live = np.flatnonzero(live[pa] & live[pb])
+    if model.config.physics.gap_junctions.enabled and len(pairs_live):
+        phi = model.x[: model.n]
+        dv_pair = phi[pa] - phi[pb]
+        j_gj = model.gj_fluxes(dv_pair)[:, pairs_live]
+        ca = np.maximum(model.conc[:, pa[pairs_live]], CONC_FLOOR_MM)
+        cb = np.maximum(model.conc[:, pb[pairs_live]], CONC_FLOOR_MM)
+        dmu_gj = rt * np.log(ca / cb) + model.z[:, None] * f * dv_pair[None, pairs_live]
+        active_gj = (model.d_free[:, None] > 0.0) & (j_gj != 0.0)
+        p_gj = np.where(active_gj, -j_gj * dmu_gj, 0.0)
+        gj_diss_w = float(np.sum(p_gj * model.gj_area[None, pairs_live]))
+
+    # 3D ECS Joule dissipation matching SkinModel.step() harmonic conductivity links.
+    sig = model.sigma()
+    e = model.edges
+    s0, s1 = sig[e[:, 0]], sig[e[:, 1]]
+    g_edge = model.edge_factor * 2.0 * s0 * s1 / np.maximum(s0 + s1, 1e-300)
+    phi_ecs = model.phi_ecs()
+    edge_power = g_edge * (phi_ecs[e[:, 0]] - phi_ecs[e[:, 1]]) ** 2
+    r0, r1 = model.region[e[:, 0]], model.region[e[:, 1]]
+    is_tj = (r0 == TIGHT) | (r1 == TIGHT)
+    is_wound = ((r0 == WOUND) | (r1 == WOUND)) & ~is_tj
+    tj_diss_w = float(np.sum(edge_power[is_tj]))
+    shunt_diss_w = float(np.sum(edge_power[is_wound]))
+    bath_diss_w = float(np.sum(edge_power[~is_tj & ~is_wound]))
+
+    atp_power_in_w = float(atp_mol_s * (-dg_atp))
+    total_diss_w = (
+        mem_pass_w
+        + nkcc_diss_w
+        + pump_diss_w
+        + gj_diss_w
+        + tj_diss_w
+        + shunt_diss_w
+        + bath_diss_w
+    )
+    per_cell_atp_pw = (atp_power_in_w / n_live * 1e12) if n_live else 0.0
+    per_cell_pass_pw = (mem_pass_w / n_live * 1e12) if n_live else 0.0
+    sheet_atp_uW_cm2 = (atp_power_in_w / sheet_area_m2 * 100.0) if sheet_area_m2 > 0 else 0.0
+    return EnergyBudget(
+        n_live_cells=n_live,
+        sheet_area_m2=sheet_area_m2,
+        atp_hydrolysis_mol_s=atp_mol_s,
+        atp_power_in_w=atp_power_in_w,
+        pump_useful_work_w=pump_useful_w,
+        pump_dissipation_w=pump_diss_w,
+        membrane_passive_dissipation_w=mem_pass_w,
+        nkcc_dissipation_w=nkcc_diss_w,
+        gj_dissipation_w=gj_diss_w,
+        tj_dissipation_w=tj_diss_w,
+        shunt_dissipation_w=shunt_diss_w,
+        bath_joule_dissipation_w=bath_diss_w,
+        total_dissipation_w=total_diss_w,
+        per_cell_atp_power_pw=per_cell_atp_pw,
+        per_cell_passive_dissipation_pw=per_cell_pass_pw,
+        sheet_atp_power_uW_cm2=sheet_atp_uW_cm2,
+        atp_delta_g_j_per_mol=dg_atp,
+        has_zero_bath_ion=has_zero_bath,
+        kcc2_dissipation_w=0.0,
     )

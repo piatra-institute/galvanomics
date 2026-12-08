@@ -13,7 +13,21 @@ Topical 1 mM amiloride reduced the electric field at mouse skin wounds by 64 ± 
 | **Limited drug access**: amiloride reaches only cells near the wound | **fits**: a block confined to about 170–180 µm from the wound centre reproduces 64%, with keratinocytes at the model's −73 mV or depolarized to the cultured −32 mV | R1, R1b |
 | **Apical Cl⁻ secretion** (the original authors' "Cl⁻ efflux") | **not modelled**, against the sources | no basolateral Cl⁻ loader is documented in the granular layer (NKCC1 reported absent from epidermis), and keratinocyte [Cl⁻]i of 6.8 mM drives Cl⁻ inward (`docs/skin.md`) |
 | **Wound-edge Cl⁻ influx** through Ca²⁺-activated channels (ANO1-like), as in cornea | **does not fit**: 97% at every density, at −73 or −32 mV | the granular cells that carry it are depolarized by ENaC itself, so amiloride removes the drive; basal and spinous currents close below the barrier (R1, R1b and diagnostic) |
-| **An amiloride-insensitive part of the battery** (for example Na⁺ entry through non-selective cation channels above the tight junctions) | **not yet modelled** | candidate for the next rival |
+| **An amiloride-insensitive part of the battery** (Rival C: non-selective cation / TRPV3-like apical Na⁺ entry above SG2 tight junctions, uniform drug access) | **fits**: just **`7.42%`** amiloride-insensitive apical Na⁺ share (`2.21×10⁻¹⁷ m²/s`) reproduces `63.99%` reduction while matching the exact `21.28 mV` mouse battery (nonlinear GHK apical saturation lets `7.4%` conductance hold `36%` of the wound field!) | R1c–R3c (`runs/skin-rivals-c/`) |
+
+## Rival A vs. Rival C: decisive frozen predictions (`R1c`–`R3c`, 2026-12-08)
+
+Both Rival A (limited penetration `d* ≈ 177 µm`) and Rival C (uniform drug access with `7.42%` amiloride-insensitive apical Na⁺ above SG2 tight junctions) reproduce the intact mouse battery (`21.28 mV`) and Nuccitelli 2008's `~64%` near-wound drop (`R1c` honestly records `FAIL` only because the imported unrefined `R1` Rival A value `65.16%` sits `0.16 pp` above the `±1 pp` gate, while Rival C itself hits `63.99%`; exact conservation `KCL <= 3.5e-12`, `charge <= 5.4e-10`, Second Law dissipation `>= 3.89 nW`). Yet their predictions for untouched measurements split with **opposite sign** (`R3c: PASS`, **`9.66 SD`**, **`1.000 bit`**):
+
+| Readout under topical `1 mM` amiloride | Rival A (`d* = 177 µm`) | Rival C (`7.42%` insens., uniform) | Separation (`σ = 23.2%`) | Practical arm size |
+| --- | ---: | ---: | ---: | --- |
+| Near wound `20–100 µm` (point, cal.) | `-65.2%` | `-64.0%` | matched | — |
+| **`I3` Far band `200–400 µm` (point)** | **`+164.8%` (RISE)** | **`-59.6%` (DROP)** | **`9.66 SD` (`1.000 bit`)** | `n = 6` wounds/arm |
+| **`I3` Far band `200–400 µm` (`320 × 700 µm` BFI)** | **`+87.2%` (RISE)** | **`-60.8%` (DROP)** | **`148 pp` opposite sign!** | `n = 6` wounds/arm |
+| **`I5` Intact battery (`> 300 µm`, unwounded)** | **`-1.8%` (flat)** | **`-62.7%` (DROP)** | **`2.62 SD` (`0.670 bits`)** | `n = 6` intact sites/arm |
+| **`I6` Whole-skin ATP power (`SkinModel.energy_budget`)** | `-0.69%` | `-2.91%` | `0.44 SD` (at `5%` CV) | Not recommended (weak SNR) |
+
+Notably, the ideal `320 × 700 µm` Kelvin-probe BFI forward model (`R2c-bfi-forward-model`) shows that **even Nuccitelli's existing BFI instrument cleanly separates Rival A (`+87.2%` rise at `200–400 µm`; `-1.8%` intact battery) from Rival C (`-60.8%` drop at `200–400 µm`; `-62.7%` intact battery)**! Meanwhile Layer 0 skin energetics (`baseline 2.97 µW/cm²`, `1.27 pW/cell`) shows whole-skin respirometry is insensitive to apical ENaC block because basal and spinous keratinocytes dominate steady-state ATP turnover.
 
 ## The prediction that would test limited access
 
@@ -54,4 +68,4 @@ A post-hoc scale-bar measurement of Figure 6C—the specific example linked to t
 - The predictions are for 2 s after the cut. The experiments measured minutes to hours after wounding; slower responses (channel regulation, Ca²⁺ waves, migration) are not in the model.
 - The experiments' gap width was not reported. The study covers 40–800 µm V-shaped incisions conditionally, but cannot select the experimental condition.
 
-Frozen predictions and configuration hashes: `packages/epithelium-solver/runs/skin-rivals/result.json`, `runs/skin-rivals-b2/result.json`.
+Frozen predictions and configuration hashes: `packages/epithelium-solver/runs/skin-rivals/result.json`, `runs/skin-rivals-b2/result.json`, `runs/skin-rivals-c/result.json`. Standalone wet-lab handoff brief: `docs/partner-protocols.md`.

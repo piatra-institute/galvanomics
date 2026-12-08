@@ -764,6 +764,12 @@ class SkinModel:
         if any(ch[7] == "wound" for ch in self.channels):
             self.channel_scale = self._channel_scales()  # wound Cl channels switch on
 
+    def energy_budget(self):
+        """Instantaneous thermodynamic energy budget and ATP turnover (Adamala Layer 0)."""
+        from episolver.energetics import compute_skin_energy_budget
+
+        return compute_skin_energy_budget(self)
+
     # ------------------------------------------------------------------ recording
     def snapshot(self) -> Frame:
         n = self.n

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" aria-label="Figure 2: Corneal 5-parameter Fisher CRLB identifiability across D1-D5 and D5 recovery">
+<title>Figure 2: Corneal 5-parameter Fisher CRLB identifiability across D1-D5 and D5 recovery</title>
+<rect width="940" height="430" fill="#ffffff"/>
+<style>text { font-family: Helvetica Neue, Arial, sans-serif; fill: #0f172a; } .title { font-size: 16px; font-weight: 700; } .subtitle { font-size: 11.5px; fill: #475569; } .panel { font-size: 14px; font-weight: 700; } .axis-label { font-size: 11.5px; font-weight: 600; fill: #1e293b; } .tick { font-size: 10px; fill: #475569; } .val { font-size: 9.5px; font-weight: 600; } .legend { font-size: 10.5px; fill: #1e293b; } .footer { font-size: 9px; fill: #64748b; }</style>
+<text x="24" y="28" class="title">Figure 2. Corneal parameter identifiability: Fisher CRLB across D1-D5 and noisy recovery</text>
+<text x="24" y="46" class="subtitle">Only adding intracellular [Na+]i (D5) breaks the Na/K-ATPase degeneracy (kappa = 6.65, max CRLB 16.1%, synthetic noisy recovery max error 7.78%).</text>
+<text x="24" y="74" class="panel">A. Relative CRLB SD (%)</text>
+<text x="231.0" y="94" text-anchor="middle" class="axis-label">R_t (TJ)</text>
+<text x="303.0" y="94" text-anchor="middle" class="axis-label">D_Na,ap</text>
+<text x="375.0" y="94" text-anchor="middle" class="axis-label">D_Cl,ap</text>
+<text x="447.0" y="94" text-anchor="middle" class="axis-label">alpha_NKCC1</text>
+<text x="519.0" y="94" text-anchor="middle" class="axis-label">alpha_NaK</text>
+<text x="593.0" y="94" text-anchor="middle" class="axis-label">kappa</text>
+<text x="185" y="127.8" text-anchor="end" class="tick">D1: Intact TEP only (1 obs)</text>
+<rect x="197" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="231.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<rect x="269" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="303.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<rect x="341" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="375.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<rect x="413" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="447.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<rect x="485" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="519.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<text x="593.0" y="128.7" text-anchor="middle" class="val" fill="#475569">rank 1</text>
+<text x="185" y="173.8" text-anchor="end" class="tick">D2: + 4 wound drugs (5 obs)</text>
+<rect x="197" y="150" width="68" height="42" rx="4" fill="#fdba74"/>
+<text x="231.0" y="174.7" text-anchor="middle" class="val" fill="#1e293b">86.0%</text>
+<rect x="269" y="150" width="68" height="42" rx="4" fill="#ef4444"/>
+<text x="303.0" y="174.7" text-anchor="middle" class="val" fill="#ffffff">186.4%</text>
+<rect x="341" y="150" width="68" height="42" rx="4" fill="#ef4444"/>
+<text x="375.0" y="174.7" text-anchor="middle" class="val" fill="#ffffff">244.5%</text>
+<rect x="413" y="150" width="68" height="42" rx="4" fill="#ef4444"/>
+<text x="447.0" y="174.7" text-anchor="middle" class="val" fill="#ffffff">129.6%</text>
+<rect x="485" y="150" width="68" height="42" rx="4" fill="#ef4444"/>
+<text x="519.0" y="174.7" text-anchor="middle" class="val" fill="#ffffff">631.0%</text>
+<text x="593.0" y="174.7" text-anchor="middle" class="val" fill="#475569">189.6</text>
+<text x="185" y="219.8" text-anchor="end" class="tick">D3: + V_ap &amp; [Cl-]i (7 obs)</text>
+<rect x="197" y="196" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="231.0" y="220.7" text-anchor="middle" class="val" fill="#ffffff">20.0%</text>
+<rect x="269" y="196" width="68" height="42" rx="4" fill="#fef08a"/>
+<text x="303.0" y="220.7" text-anchor="middle" class="val" fill="#1e293b">27.9%</text>
+<rect x="341" y="196" width="68" height="42" rx="4" fill="#fef08a"/>
+<text x="375.0" y="220.7" text-anchor="middle" class="val" fill="#1e293b">27.0%</text>
+<rect x="413" y="196" width="68" height="42" rx="4" fill="#fef08a"/>
+<text x="447.0" y="220.7" text-anchor="middle" class="val" fill="#1e293b">28.2%</text>
+<rect x="485" y="196" width="68" height="42" rx="4" fill="#fdba74"/>
+<text x="519.0" y="220.7" text-anchor="middle" class="val" fill="#1e293b">89.5%</text>
+<text x="593.0" y="220.7" text-anchor="middle" class="val" fill="#475569">27.9</text>
+<text x="185" y="265.8" text-anchor="end" class="tick">D4: + ATP &amp; Furo TEP (9 obs)</text>
+<rect x="197" y="242" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="231.0" y="266.7" text-anchor="middle" class="val" fill="#ffffff">7.9%</text>
+<rect x="269" y="242" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="303.0" y="266.7" text-anchor="middle" class="val" fill="#ffffff">13.5%</text>
+<rect x="341" y="242" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="375.0" y="266.7" text-anchor="middle" class="val" fill="#ffffff">17.0%</text>
+<rect x="413" y="242" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="447.0" y="266.7" text-anchor="middle" class="val" fill="#ffffff">17.9%</text>
+<rect x="485" y="242" width="68" height="42" rx="4" fill="#fdba74"/>
+<text x="519.0" y="266.7" text-anchor="middle" class="val" fill="#1e293b">86.1%</text>
+<text x="593.0" y="266.7" text-anchor="middle" class="val" fill="#475569">32.1</text>
+<text x="185" y="311.8" text-anchor="end" class="tick">D5: + [Na+]i (10 obs)</text>
+<rect x="197" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="231.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">7.4%</text>
+<rect x="269" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="303.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">10.4%</text>
+<rect x="341" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="375.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">16.1%</text>
+<rect x="413" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="447.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">10.8%</text>
+<rect x="485" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="519.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">12.2%</text>
+<text x="593.0" y="312.7" text-anchor="middle" class="val" fill="#0f766e">6.7</text>
+<text x="628" y="74" class="panel">B. D5 Noisy Recovery (30% init shift)</text>
+<line x1="854.4" y1="102" x2="854.4" y2="332" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3"/>
+<text x="851.4" y="96" text-anchor="end" class="tick" fill="#dc2626">20% pass gate</text>
+<line x1="640.0" y1="102" x2="640.0" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="640.0" y="346" text-anchor="middle" class="tick">0%</text>
+<line x1="693.6" y1="102" x2="693.6" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="693.6" y="346" text-anchor="middle" class="tick">5%</text>
+<line x1="747.2" y1="102" x2="747.2" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="747.2" y="346" text-anchor="middle" class="tick">10%</text>
+<line x1="800.8" y1="102" x2="800.8" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="800.8" y="346" text-anchor="middle" class="tick">15%</text>
+<line x1="854.4" y1="102" x2="854.4" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="854.4" y="346" text-anchor="middle" class="tick">20%</text>
+<line x1="908.0" y1="102" x2="908.0" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="908.0" y="346" text-anchor="middle" class="tick">25%</text>
+<line x1="640" y1="102" x2="640" y2="332" stroke="#334155" stroke-width="1.2"/>
+<line x1="640" y1="332" x2="908" y2="332" stroke="#334155" stroke-width="1.2"/>
+<text x="634" y="127.8" text-anchor="end" class="tick">R_t (TJ)</text>
+<rect x="640" y="108.0" width="79.0" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="124.0" width="4.7" height="13" rx="2" fill="#1e3a8a"/>
+<text x="723.0" y="118.0" class="tick">CRLB 7.4%</text>
+<text x="648.7" y="134.0" class="val" fill="#1e3a8a">Err 0.44%</text>
+<text x="634" y="173.8" text-anchor="end" class="tick">D_Na,ap</text>
+<rect x="640" y="154.0" width="111.2" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="170.0" width="30.0" height="13" rx="2" fill="#1e3a8a"/>
+<text x="755.2" y="164.0" class="tick">CRLB 10.4%</text>
+<text x="674.0" y="180.0" class="val" fill="#1e3a8a">Err 2.80%</text>
+<text x="634" y="219.8" text-anchor="end" class="tick">D_Cl,ap</text>
+<rect x="640" y="200.0" width="172.2" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="216.0" width="83.4" height="13" rx="2" fill="#1e3a8a"/>
+<text x="816.2" y="210.0" class="tick">CRLB 16.1%</text>
+<text x="727.4" y="226.0" class="val" fill="#1e3a8a">Err 7.78%</text>
+<text x="634" y="265.8" text-anchor="end" class="tick">alpha_NKCC1</text>
+<rect x="640" y="246.0" width="115.2" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="262.0" width="7.5" height="13" rx="2" fill="#1e3a8a"/>
+<text x="759.2" y="256.0" class="tick">CRLB 10.8%</text>
+<text x="651.5" y="272.0" class="val" fill="#1e3a8a">Err 0.70%</text>
+<text x="634" y="311.8" text-anchor="end" class="tick">alpha_NaK</text>
+<rect x="640" y="292.0" width="130.7" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="308.0" width="31.4" height="13" rx="2" fill="#1e3a8a"/>
+<text x="774.7" y="302.0" class="tick">CRLB 12.2%</text>
+<text x="675.4" y="318.0" class="val" fill="#1e3a8a">Err 2.93%</text>
+<text x="774.0" y="364" text-anchor="middle" class="axis-label">Relative error / CRLB SD (%)</text>
+<rect x="640" y="374" width="12" height="9" fill="#99f6e4"/>
+<text x="656" y="382" class="tick">1-SD CRLB bound</text>
+<rect x="775" y="374" width="12" height="9" fill="#1e3a8a"/>
+<text x="791" y="382" class="tick">Recovered error (noisy fit)</text>
+<text x="24" y="420" class="footer">Sources: runs/phase3-cornea/result.json (33342868ca55), runs/phase3-cornea-d5/result.json (b844e57eb2a6).</text>
+</svg>

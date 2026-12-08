@@ -194,11 +194,17 @@ def skin_width_bfi(
 def skin_rivals(
     runs_dir: Path = typer.Option(DEFAULT_RUNS),
     b2: bool = typer.Option(False, help="rival B2 and A2 on depolarized keratinocytes"),
+    rival_c: bool = typer.Option(
+        False, help="Track 3 Rival C (amiloride-insensitive apical battery) vs. Rival A (R1c-R3c)"
+    ),
+    workers: int = typer.Option(8, min=1, help="parallel wide-block simulations"),
 ) -> None:
-    """Rival mechanisms after H1 (R1-R4, or with --b2 R1b-R4b): calibrate, freeze predictions,
-    name the most discriminating experiment; writes runs/skin-rivals[-b2]/result.json."""
-    from episolver.skin_rivals import run_rivals, run_rivals_b2
+    """Rival mechanisms after H1 (R1-R4, --b2 R1b-R4b, or --rival-c R1c-R3c)."""
+    from episolver.skin_rivals import run_rivals, run_rivals_b2, run_rivals_c
 
+    if rival_c:
+        typer.echo(f"wrote {run_rivals_c(runs_dir, workers=workers)}")
+        return
     typer.echo(f"wrote {(run_rivals_b2 if b2 else run_rivals)(runs_dir)}")
 
 
@@ -222,6 +228,19 @@ def cornea(
 
     cfg_out = PACKAGE_ROOT / "configs" / "cornea-rat.yaml"
     out = run_cornea_study(runs_dir, work_root, config_out=cfg_out, workers=workers)
+    typer.echo(f"wrote {out}")
+
+
+@app.command("benchmark")
+def benchmark(
+    runs_dir: Path = typer.Option(DEFAULT_RUNS),
+    steps: int = typer.Option(5, min=1, help="backward-Euler steps timed per size"),
+    skip_skin: bool = typer.Option(False, help="skip SC2 3D polyhedral skin reference runs"),
+) -> None:
+    """Run the Track 3 100 -> 10,000-cell 3D scaling benchmark (SC1-SC2)."""
+    from episolver.benchmark import run_scaling_benchmark
+
+    out = run_scaling_benchmark(runs_dir=runs_dir, n_steps=steps, include_skin=not skip_skin)
     typer.echo(f"wrote {out}")
 
 

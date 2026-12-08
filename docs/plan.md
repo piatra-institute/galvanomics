@@ -452,6 +452,35 @@ Specified in `docs/cornea.md` before implementation (`runs/cornea-electrodiffusi
 
 **H2b Results (2026-12-02, frozen first run):** Record `packages/epithelium-solver/runs/cornea-electrodiffusive/result.json`. **5 / 6 checks pass** (`H2b_conservation` KCL `1.94e-11`, `H2b_symmetric_invariance` `< 1.4e-12%`, `H2b_na_free` **`-44.8%`**, and both untouched Vieira 2011 ion-specific tests: `H2b_cl_influx` inward `Cl⁻` `-1.83 nmol/cm²/s` carrying **`52.6%`** of outward wound current; `H2b_high_k_reversal` `K⁺` reversing from `+0.069` to **`-57.35 nmol/cm²/s`** in `20 mM K⁺`). **`H2b_cl_free` fails** at **`-10.9%`** (and stays between `-27.1%` and `+5.9%` across `10:1` anion/cation TJ selectivity and `0 s` acute switching despite intact TEP rising to `46–56 mV`), quantitatively falsifying passive liquid-junction / driving-force explanations of Reid 2005's `+137%` and isolating active low-`[Cl⁻]` transport regulation (`docs/cornea.md`).
 
+## Track 3 preregistration (fixed 2026-12-08 before implementing or running)
+
+### Skin Rival C: amiloride-insensitive apical battery vs. limited penetration (`R1c`–`R3c`)
+
+Completes the remaining viable skin rival identified in `docs/discriminating-experiment.md` alongside Rival A (`runs/skin-rivals/result.json` remains frozen; new record: `packages/epithelium-solver/runs/skin-rivals-c/result.json`, command `episolver skin-rivals --rival-c`).
+
+- **Rival A (reference from `R1`):** pure ENaC (`NaLeak`) apical battery (`a_na ≈ 2.98e-16 m²/s`) with spatially limited drug penetration (`within_um = d* ≈ 177 µm`).
+- **Rival C (new):** uniform topical drug access (`within_um = None`), with total apical Na⁺ conductance above the SG2 tight-junction band split between amiloride-sensitive `NaLeak` (`a_na_c = (1 - α_insens) * a_na`) and an amiloride-insensitive apical cation pathway (`Modifier(target="base_na", side="apical", factor=1 + α_insens * a_na / D_base_na)` representing TRPV3/non-selective cation entry). Unblocked intact skin and unblocked wounds are identically matched to Rival A by construction; `α_insens` is calibrated solely to Nuccitelli 2008's `64%` near-wound (`20–100 µm`) amiloride reduction.
+- **Thermodynamic extension:** `SkinModel.energy_budget()` in `episolver/energetics.py` computes exact passive membrane, Na/K-ATPase, NKCC1, gap-junction, and 3D ECS Joule dissipation in the same `EnergyBudget` contract as `Epithelium.energy_budget()`.
+
+| Id | Check | Tolerance (fixed before running) |
+| --- | --- | --- |
+| R1c | Joint calibration & conservation of Rival A and Rival C | Intact battery within `±1%` of mouse target `T` (`21.28 mV`), near-wound (`20–100 µm`) amiloride reduction within `64 ± 1` percentage points for both rivals, exact conservation (`KCL <= 1e-9`, `charge <= 1e-6`), and non-negative Second Law dissipation (`total_dissipation_w >= 0`, `atp_power_in_w > 0`) on every run |
+| R2c | Frozen discriminating predictions (SHA-256 config hashes persisted on disk before running) | Report Rival A vs. Rival C on `I3_amiloride_far_band` (`200–400 µm` under amiloride), `I5_intact_battery_under_amiloride` (`far_um = 300 µm` intact TEP change), `I6_skin_atp_power` (`SkinModel.energy_budget()` ATP power change under amiloride), `I1_cl_blocker`, `I2_amiloride_plus_cl_blocker`, `I4_pge2`, plus the `320 × 700 µm` Kelvin-probe BFI forward model (`R2c-bfi-forward-model`) |
+| R3c | Discrimination power & information | `I3_amiloride_far_band` or `I5_intact_battery_under_amiloride` achieves `>= 2.0 SD` separation (`σ = 0.23` per-wound SD) and `>= 0.70` bits binary mutual information between Rival A and Rival C |
+
+### 3D scaling benchmark: 100 to 10,000 cells (`SC1`–`SC2`)
+
+Measures real wall-clock throughput, sparse linear-solver scaling exponent (`t_step ~ N^β`), peak memory, and exact conservation of `episolver` on laptop-class hardware (new record: `packages/epithelium-solver/runs/scaling-benchmark/result.json`, command `episolver benchmark`).
+
+| Id | Check | Tolerance (fixed before running) |
+| --- | --- | --- |
+| SC1_epithelium_10k | 3D `Epithelium` scaling sweep across `N ∈ {100, 400, 900, 2500, 5000, 10000}` hex cells (`5` backward-Euler steps after build, `dt = 0.01 s`) | Every size completes cleanly with `KCL <= 1e-9`, `charge <= 1e-6`, peak RSS `< 10 GB`; report build time, ms/step, matrix NNZ, peak RSS MB, empirical scaling exponent `β`, and projected wall-clock time for a `2 s` (`200`-step) run at `10,000` cells |
+| SC2_skin_polyhedral_reference | 3D polyhedral `SkinModel` throughput at forearm reference (`~740` cells) and wide-block mouse (`~4,500` cells, graded ECS) (`5` steps after build) | Both complete cleanly with `KCL <= 1e-9`, `charge <= 1e-6`; report build time, ms/step, CG/AMG iterations per step, and peak RSS MB |
+
+**Track 3 Results (2026-12-08, frozen first runs):**
+- **Skin Rival C vs. Rival A (`runs/skin-rivals-c/result.json`, `episolver skin-rivals --rival-c --workers 8`):** **`R3c` PASS (`9.66 SD`, `1.000 bit`)**, **`R1c` FAIL (preserved honestly)**. Only **`7.42%`** amiloride-insensitive apical Na⁺ share (`α* = 0.07423`, `2.21×10⁻¹⁷ m²/s`) reproduces `63.99%` near-wound amiloride reduction and exact `21.28 mV` mouse battery (`KCL <= 3.50e-12`, `charge <= 5.42e-10`, Second Law `total_dissipation_w >= 3.89 nW > 0`, baseline skin ATP power `2.97 µW/cm²`). `R1c` honestly recorded `FAIL` because the frozen `R1` Rival A reference (`d* = 177.2 µm`) sat `0.16 pp` outside `±1 pp` (`65.16%`). Untouched predictions cleanly separate the two rivals with opposite sign: `I3_amiloride_far_band` (`200–400 µm`: Rival A **`+164.8%`** rise vs. Rival C **`-59.6%`** drop; even under the `320 × 700 µm` BFI forward model: **`+87.2%`** vs. **`-60.8%`**), `I5_intact_battery_under_amiloride` (`> 300 µm`: **`-1.8%`** vs. **`-62.7%`**, `2.62 SD`, `0.670 bits`), and `I6_skin_atp_power` (`-0.69%` vs. `-2.91%`, showing whole-skin respirometry has weak SNR `0.44 SD`).
+- **3D Scaling Benchmark (`runs/scaling-benchmark/result.json`, `episolver benchmark`, Apple M4 Max arm64):** **2 / 2 PASS (`SC1`, `SC2`)**. `Epithelium` scales at empirical power law **`β = 0.95` (`R² = 0.975`)** from `100` cells (`4.28 ms/step`, `92 MiB` RSS) to **`10,000` cells** (`24,720` unknowns: **`326.8 ms/step`**, **`570.5 MiB` peak RSS**, `0.34 s` build, `11.9 ms` `energy_budget()`, `KCL 7.41e-13`, `charge 1.05e-12`, projecting **`65.4 s`** for a full `2 s` run on one laptop CPU core). `SkinModel` runs `skin-forearm` (`740` cells, `36,902` unknowns) at `196.0 ms/step` (`20.4` CG/AMG iters, `451 MiB`, `KCL 5.33e-13`) and `skin-mouse-wide` (`2,299` cells, `161,143` unknowns) at `606.5 ms/step` (`19.8` CG/AMG iters, `869 MiB`, `KCL 8.52e-13`).
+
 ## Open items
 
 - Licences: the Blender extension must be GPL-3.0-or-later; the bundle and adapter packages are undecided. BETSE ships BSD 2-clause text with an MIT classifier.

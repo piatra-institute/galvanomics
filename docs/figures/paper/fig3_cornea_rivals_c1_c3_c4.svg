@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="450" viewBox="0 0 920 450" role="img" aria-label="Figure 3: 3-way corneal rival discrimination — C1 vs C3 vs C4">
+<title>Figure 3: 3-way corneal rival discrimination — C1 vs C3 vs C4</title>
+<rect width="920" height="450" fill="#ffffff"/>
+<style>text { font-family: Helvetica Neue, Arial, sans-serif; fill: #0f172a; } .title { font-size: 16px; font-weight: 700; } .subtitle { font-size: 11.5px; fill: #475569; } .panel { font-size: 14px; font-weight: 700; } .axis-label { font-size: 11.5px; font-weight: 600; fill: #1e293b; } .tick { font-size: 10px; fill: #475569; } .val { font-size: 9.5px; font-weight: 600; } .legend { font-size: 10.5px; fill: #1e293b; } .footer { font-size: 9px; fill: #64748b; }</style>
+<text x="24" y="28" class="title">Figure 3. Three-way corneal rival discrimination: passive C1 vs. Cl-/NKCC1 (C3) vs. ENaC (C4)</text>
+<text x="24" y="46" class="subtitle">Both C3 and C4 jointly pass all 6/6 published Reid/Vieira criteria; sheet O2/ATP respirometry (1.576 / 1.585 bits) and double-drug splits separate all three.</text>
+<rect x="24" y="58" width="12" height="10" rx="2" fill="#475569"/>
+<text x="41" y="67" class="legend">C1: Passive GHK</text>
+<rect x="244" y="58" width="12" height="10" rx="2" fill="#0f766e"/>
+<text x="261" y="67" class="legend">C3: Cl-/NKCC1 (3.25x)</text>
+<rect x="464" y="58" width="12" height="10" rx="2" fill="#d97706"/>
+<text x="481" y="67" class="legend">C4: ENaC disinhibition (7.08x)</text>
+<text x="24" y="88" class="panel">A. Perturbation signatures (%)</text>
+<line x1="74" y1="366.0" x2="625" y2="366.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="66" y="369.5" text-anchor="end" class="tick">-80%</text>
+<line x1="74" y1="313.3" x2="625" y2="313.3" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="66" y="316.8" text-anchor="end" class="tick">-40%</text>
+<line x1="74" y1="260.6" x2="625" y2="260.6" stroke="#334155" stroke-width="1.4"/>
+<text x="66" y="264.1" text-anchor="end" class="tick">+0%</text>
+<line x1="74" y1="208.0" x2="625" y2="208.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="66" y="211.5" text-anchor="end" class="tick">+40%</text>
+<line x1="74" y1="155.3" x2="625" y2="155.3" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="66" y="158.8" text-anchor="end" class="tick">+80%</text>
+<line x1="74" y1="102.6" x2="625" y2="102.6" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="66" y="106.1" text-anchor="end" class="tick">+120%</text>
+<line x1="74" y1="96" x2="74" y2="366" stroke="#334155" stroke-width="1.2"/>
+<text x="20" y="231.0" text-anchor="middle" transform="rotate(-90 20 231.0)" class="axis-label">Predicted change vs. normal ATS (%)</text>
+<rect x="98.9" y="260.6" width="26.0" height="9.0" fill="#475569" rx="2"/>
+<text x="111.9" y="280.6" text-anchor="middle" class="val" fill="#475569">-7</text>
+<rect x="129.9" y="234.0" width="26.0" height="26.6" fill="#0f766e" rx="2"/>
+<text x="142.9" y="230.0" text-anchor="middle" class="val" fill="#0f766e">+20</text>
+<rect x="160.9" y="181.9" width="26.0" height="78.7" fill="#d97706" rx="2"/>
+<text x="173.9" y="177.9" text-anchor="middle" class="val" fill="#d97706">+60</text>
+<text x="142.9" y="384" text-anchor="middle" class="tick">I4: Intact ATP/O2</text>
+<text x="142.9" y="397" text-anchor="middle" class="tick">(1.576 bits)</text>
+<rect x="236.6" y="260.6" width="26.0" height="81.1" fill="#475569" rx="2"/>
+<text x="249.6" y="352.7" text-anchor="middle" class="val" fill="#475569">-62</text>
+<rect x="267.6" y="260.6" width="26.0" height="79.5" fill="#0f766e" rx="2"/>
+<text x="280.6" y="351.2" text-anchor="middle" class="val" fill="#0f766e">-60</text>
+<rect x="298.6" y="138.4" width="26.0" height="122.2" fill="#d97706" rx="2"/>
+<text x="311.6" y="134.4" text-anchor="middle" class="val" fill="#d97706">+93</text>
+<text x="280.6" y="384" text-anchor="middle" class="tick">I1: Cl--free+DIDS</text>
+<text x="280.6" y="397" text-anchor="middle" class="tick">(0.921 bits)</text>
+<rect x="374.4" y="260.6" width="26.0" height="66.6" fill="#475569" rx="2"/>
+<text x="387.4" y="338.2" text-anchor="middle" class="val" fill="#475569">-51</text>
+<rect x="405.4" y="260.6" width="26.0" height="83.2" fill="#0f766e" rx="2"/>
+<text x="418.4" y="354.8" text-anchor="middle" class="val" fill="#0f766e">-63</text>
+<rect x="436.4" y="129.3" width="26.0" height="131.3" fill="#d97706" rx="2"/>
+<text x="449.4" y="125.3" text-anchor="middle" class="val" fill="#d97706">+100</text>
+<text x="418.4" y="384" text-anchor="middle" class="tick">I2: Cl--free+Furo</text>
+<text x="418.4" y="397" text-anchor="middle" class="tick">(1.149 bits)</text>
+<rect x="512.1" y="260.6" width="26.0" height="56.7" fill="#475569" rx="2"/>
+<text x="525.1" y="328.3" text-anchor="middle" class="val" fill="#475569">-43</text>
+<rect x="543.1" y="117.3" width="26.0" height="143.4" fill="#0f766e" rx="2"/>
+<text x="556.1" y="113.3" text-anchor="middle" class="val" fill="#0f766e">+109</text>
+<rect x="574.1" y="260.6" width="26.0" height="56.7" fill="#d97706" rx="2"/>
+<text x="587.1" y="328.3" text-anchor="middle" class="val" fill="#d97706">-43</text>
+<text x="556.1" y="384" text-anchor="middle" class="tick">I3: Cl--free+Amil</text>
+<text x="556.1" y="397" text-anchor="middle" class="tick">(0.918 bits)</text>
+<text x="660" y="88" class="panel">B. 3-Way Info (bits)</text>
+<line x1="890.2" y1="96" x2="890.2" y2="366" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="890.2" y="91" text-anchor="end" class="tick" fill="#dc2626">max 1.585</text>
+<text x="694" y="121.2" text-anchor="end" class="tick">I4 ATP</text>
+<rect x="700" y="105.0" width="189.1" height="27.0" rx="3" fill="#0f766e"/>
+<text x="885.1" y="121.2" text-anchor="end" class="val" fill="#ffffff">1.575</text>
+<text x="694" y="166.2" text-anchor="end" class="tick">I6 [Na+]i</text>
+<rect x="700" y="150.0" width="161.1" height="27.0" rx="3" fill="#1e3a8a"/>
+<text x="857.1" y="166.2" text-anchor="end" class="val" fill="#ffffff">1.343</text>
+<text x="694" y="211.2" text-anchor="end" class="tick">I2 Furo</text>
+<rect x="700" y="195.0" width="137.9" height="27.0" rx="3" fill="#1e3a8a"/>
+<text x="833.9" y="211.2" text-anchor="end" class="val" fill="#ffffff">1.149</text>
+<text x="694" y="256.2" text-anchor="end" class="tick">I5 [Cl-]i</text>
+<rect x="700" y="240.0" width="110.7" height="27.0" rx="3" fill="#1e3a8a"/>
+<text x="806.7" y="256.2" text-anchor="end" class="val" fill="#ffffff">0.922</text>
+<text x="694" y="301.2" text-anchor="end" class="tick">I1 DIDS</text>
+<rect x="700" y="285.0" width="110.5" height="27.0" rx="3" fill="#1e3a8a"/>
+<text x="806.5" y="301.2" text-anchor="end" class="val" fill="#ffffff">0.921</text>
+<text x="694" y="346.2" text-anchor="end" class="tick">I3 Amil</text>
+<rect x="700" y="330.0" width="110.2" height="27.0" rx="3" fill="#1e3a8a"/>
+<text x="806.2" y="346.2" text-anchor="end" class="val" fill="#ffffff">0.918</text>
+<line x1="700" y1="96" x2="700" y2="366" stroke="#334155" stroke-width="1.2"/>
+<text x="24" y="440" class="footer">Source: runs/phase3-cornea-c3c4/result.json (1f1c0d729b4a).</text>
+</svg>

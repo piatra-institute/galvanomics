@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-label="Figure 5: Skin amiloride — Rival A (limited access) vs Rival C (insensitive battery)">
+<title>Figure 5: Skin amiloride — Rival A (limited access) vs Rival C (insensitive battery)</title>
+<rect width="900" height="440" fill="#ffffff"/>
+<style>text { font-family: Helvetica Neue, Arial, sans-serif; fill: #0f172a; } .title { font-size: 16px; font-weight: 700; } .subtitle { font-size: 11.5px; fill: #475569; } .panel { font-size: 14px; font-weight: 700; } .axis-label { font-size: 11.5px; font-weight: 600; fill: #1e293b; } .tick { font-size: 10px; fill: #475569; } .val { font-size: 9.5px; font-weight: 600; } .legend { font-size: 10.5px; fill: #1e293b; } .footer { font-size: 9px; fill: #64748b; }</style>
+<text x="24" y="28" class="title">Figure 5. Skin wound amiloride: Rival A (limited penetration) vs. Rival C (insensitive battery)</text>
+<text x="24" y="46" class="subtitle">Both fit intact mouse battery (21.28 mV) and 64% near-wound drop (A: d* = 177 um; C: alpha_insens = 7.4%), yet invert sign at 200-400 um.</text>
+<rect x="24" y="58" width="12" height="10" rx="2" fill="#1e3a8a"/>
+<text x="41" y="67" class="legend">Rival A: Limited penetration (d* = 177 um)</text>
+<rect x="384" y="58" width="12" height="10" rx="2" fill="#0f766e"/>
+<text x="401" y="67" class="legend">Rival C: Amiloride-insensitive apical Na+ (7.4%)</text>
+<line x1="78" y1="350.6" x2="872" y2="350.6" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="70" y="354.1" text-anchor="end" class="tick">-80%</text>
+<line x1="78" y1="312.9" x2="872" y2="312.9" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="70" y="316.4" text-anchor="end" class="tick">-40%</text>
+<line x1="78" y1="275.1" x2="872" y2="275.1" stroke="#334155" stroke-width="1.4"/>
+<text x="70" y="278.6" text-anchor="end" class="tick">+0%</text>
+<line x1="78" y1="237.4" x2="872" y2="237.4" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="70" y="240.9" text-anchor="end" class="tick">+40%</text>
+<line x1="78" y1="199.7" x2="872" y2="199.7" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="70" y="203.2" text-anchor="end" class="tick">+80%</text>
+<line x1="78" y1="162.0" x2="872" y2="162.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="70" y="165.5" text-anchor="end" class="tick">+120%</text>
+<line x1="78" y1="124.3" x2="872" y2="124.3" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="70" y="127.8" text-anchor="end" class="tick">+160%</text>
+<line x1="78" y1="96" x2="78" y2="360" stroke="#334155" stroke-width="1.2"/>
+<text x="22" y="228.0" text-anchor="middle" transform="rotate(-90 22 228.0)" class="axis-label">Signed change under 1 mM amiloride (%)</text>
+<text x="177.2" y="111" text-anchor="middle" class="val" fill="#475569">Matched to -64%</text>
+<rect x="130.2" y="275.1" width="42.0" height="61.4" fill="#1e3a8a" rx="2"/>
+<text x="151.2" y="348.6" text-anchor="middle" class="val" fill="#1e3a8a">-65.2%</text>
+<rect x="182.2" y="275.1" width="42.0" height="60.3" fill="#0f766e" rx="2"/>
+<text x="203.2" y="347.5" text-anchor="middle" class="val" fill="#0f766e">-64.0%</text>
+<text x="177.2" y="378" text-anchor="middle" class="axis-label">Near wound</text>
+<text x="177.2" y="391" text-anchor="middle" class="axis-label">20-100 um (cal.)</text>
+<rect x="288.4" y="96" width="174.7" height="264" fill="#ecfeff" opacity="0.7" rx="4"/>
+<text x="375.8" y="111" text-anchor="middle" class="val" fill="#0f766e">9.7 SD · 1.000 bits</text>
+<rect x="328.8" y="119.8" width="42.0" height="155.4" fill="#1e3a8a" rx="2"/>
+<text x="349.8" y="114.8" text-anchor="middle" class="val" fill="#1e3a8a">+164.8%</text>
+<rect x="380.8" y="275.1" width="42.0" height="56.2" fill="#0f766e" rx="2"/>
+<text x="401.8" y="343.3" text-anchor="middle" class="val" fill="#0f766e">-59.6%</text>
+<text x="375.8" y="378" text-anchor="middle" class="axis-label">I3: Far band</text>
+<text x="375.8" y="391" text-anchor="middle" class="axis-label">200-400 um</text>
+<rect x="486.9" y="96" width="174.7" height="264" fill="#ecfeff" opacity="0.7" rx="4"/>
+<text x="574.2" y="111" text-anchor="middle" class="val" fill="#0f766e">2.6 SD · 0.670 bits</text>
+<rect x="527.2" y="275.1" width="42.0" height="2.0" fill="#1e3a8a" rx="2"/>
+<text x="548.2" y="288.8" text-anchor="middle" class="val" fill="#1e3a8a">-1.8%</text>
+<rect x="579.2" y="275.1" width="42.0" height="59.1" fill="#0f766e" rx="2"/>
+<text x="600.2" y="346.2" text-anchor="middle" class="val" fill="#0f766e">-62.7%</text>
+<text x="574.2" y="378" text-anchor="middle" class="axis-label">I5: Intact battery</text>
+<text x="574.2" y="391" text-anchor="middle" class="axis-label">(&gt;300 um)</text>
+<text x="772.8" y="111" text-anchor="middle" class="val" fill="#475569">0.4 SD (5% CV)</text>
+<rect x="725.8" y="275.1" width="42.0" height="2.0" fill="#1e3a8a" rx="2"/>
+<text x="746.8" y="287.8" text-anchor="middle" class="val" fill="#1e3a8a">-0.7%</text>
+<rect x="777.8" y="275.1" width="42.0" height="2.7" fill="#0f766e" rx="2"/>
+<text x="798.8" y="289.9" text-anchor="middle" class="val" fill="#0f766e">-2.9%</text>
+<text x="772.8" y="378" text-anchor="middle" class="axis-label">I6: Skin ATP</text>
+<text x="772.8" y="391" text-anchor="middle" class="axis-label">power (Layer 0)</text>
+<text x="24" y="430" class="footer">Source: runs/skin-rivals-c/result.json (37e979b179ac).</text>
+</svg>

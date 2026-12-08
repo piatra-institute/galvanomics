@@ -48,10 +48,12 @@ def collect_data() -> dict[str, Any]:
         ("Skin (160 µm)", EPI_RUNS / "skin" / "result.json", "software_audit"),
         ("Skin Wide (1.9 mm)", EPI_RUNS / "skin-wide" / "result.json", "software_audit"),
         ("Skin Followup", EPI_RUNS / "skin-wide-followup" / "result.json", "software_audit"),
+        ("3D Scaling Benchmark (SC)", EPI_RUNS / "scaling-benchmark" / "result.json", "software_audit"),
         ("CellGemma Phase 0", CG_RUNS / "phase0" / "result.json", "software_audit"),
         ("Skin Amiloride (H1)", EPI_RUNS / "skin-amiloride" / "result.json", "retrospective_benchmark"),
         ("Skin Rivals (R1)", EPI_RUNS / "skin-rivals" / "result.json", "retrospective_benchmark"),
         ("Skin Rivals B2", EPI_RUNS / "skin-rivals-b2" / "result.json", "retrospective_benchmark"),
+        ("Skin Rivals C (R1c–R3c)", EPI_RUNS / "skin-rivals-c" / "result.json", "retrospective_benchmark"),
         ("Rat Cornea (H2)", EPI_RUNS / "cornea" / "result.json", "retrospective_benchmark"),
         ("Rat Cornea GHK (H2b)", EPI_RUNS / "cornea-electrodiffusive" / "result.json", "retrospective_benchmark"),
         ("Phase 3 Cornea (P3)", BIO_RUNS / "phase3-cornea" / "result.json", "in_silico_rehearsal"),
@@ -191,6 +193,8 @@ def collect_data() -> dict[str, Any]:
     chen2024_emp = _load_json(BIO_RUNS / "empirical-chen2024" / "result.json")
     rehearsal_rec = _load_json(BIO_RUNS / "assembloid-rehearsal" / "result.json")
     memory_rec = _load_json(BIO_RUNS / "bioelectric-memory" / "result.json")
+    rivals_c_rec = _load_json(EPI_RUNS / "skin-rivals-c" / "result.json")
+    scaling_rec = _load_json(EPI_RUNS / "scaling-benchmark" / "result.json")
 
     # 5. Embedded figures (Blender renders + existing PNGs).
     figures = {
@@ -229,6 +233,8 @@ def collect_data() -> dict[str, Any]:
         },
         "rehearsal": rehearsal_rec,
         "memory": memory_rec,
+        "rivals_c": rivals_c_rec,
+        "scaling": scaling_rec,
         "figures": figures,
     }
 
@@ -336,6 +342,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <section id="tab-overview" class="tab active">
     <div class="kpis" id="overview-kpis"></div>
     <div class="grid-2" id="overview-renders"></div>
+    <div id="overview-scaling"></div>
     <div class="card">
       <h2>Pre-Registered Audit Scoreboard (Separated by Evidence Class)</h2>
       <p class="sub">Every tolerance fixed before running. Software/numerical audits, retrospective published-data benchmarks, and in-silico rehearsals are tracked with separate denominators (<code>docs/project-critique.md</code>). Failed checks remain recorded as failed.</p>
@@ -383,6 +390,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <p class="sub">Limited drug access (~177 µm) moves the field peak outward rather than extinguishing it: −65% at 20–100 µm, +165% at 200–400 µm.</p>
       <div class="fig-box" id="fig-rival-a"></div>
     </div>
+    <div id="rival-c-card"></div>
   </section>
 
   <!-- TAB 3: CELLGEMMA -->
@@ -491,6 +499,38 @@ function svgEl(tag, attrs, text) {
   renderBox.innerHTML = figs.filter(([k]) => DATA.figures[k]).map(([k, title, cap]) =>
     `<div class="card"><h3>${title}</h3><div class="fig-box"><img src="${DATA.figures[k]}" alt="${title}" /><div class="fig-cap">${cap}</div></div></div>`
   ).join("");
+
+  if (DATA.scaling && DATA.scaling.checks && DATA.scaling.checks.SC1_epithelium_10k) {
+    const sc1 = DATA.scaling.checks.SC1_epithelium_10k.value;
+    const sc2 = DATA.scaling.checks.SC2_skin_polyhedral_reference?.value || { models: [] };
+    const env = DATA.scaling.environment || {};
+    const rowsEpi = (sc1.sizes || []).map(r => `<tr>
+      <td><code>${r.n_cells.toLocaleString()}</code> (${r.cols}×${r.rows})</td>
+      <td><code>${r.matrix_size.toLocaleString()}</code></td>
+      <td><code>${r.build_s.toFixed(3)} s</code></td>
+      <td><b><code>${r.median_step_ms.toFixed(1)} ms</code></b></td>
+      <td><code>${r.projected_2s_run_s.toFixed(1)} s</code></td>
+      <td><code>${r.peak_rss_mb.toFixed(0)} MiB</code></td>
+      <td><code>${r.max_kcl_residual.toExponential(1)}</code></td>
+    </tr>`).join("");
+    const rowsSkin = (sc2.models || []).map(m => `<tr>
+      <td><code>${m.config}</code> (${m.n_cells.toLocaleString()} polyhedra)</td>
+      <td><code>${m.matrix_size.toLocaleString()}</code></td>
+      <td><code>${m.build_s.toFixed(2)} s</code></td>
+      <td><b><code>${m.median_step_ms.toFixed(1)} ms</code></b> (${m.mean_cg_iterations.toFixed(1)} CG/AMG)</td>
+      <td><code>${m.projected_2s_run_s.toFixed(1)} s</code></td>
+      <td><code>${m.peak_rss_mb.toFixed(0)} MiB</code></td>
+      <td><code>${m.max_kcl_residual.toExponential(1)}</code></td>
+    </tr>`).join("");
+    document.getElementById("overview-scaling").innerHTML = `<div class="card">
+      <h2>3D Scaling Benchmark: 100 → 10,000 Cells (<code>SC1</code>–<code>SC2</code> · ${env.platform || "local"})</h2>
+      <p class="sub">Isolated-process measurements of wall-clock step time, peak RSS, and exact conservation. 3D <code>Epithelium</code> scales at empirical power law <b>β = ${sc1.scaling_exponent_beta.toFixed(2)}</b> (R² = ${sc1.scaling_loglog_r2.toFixed(3)}), reaching <b>10,000 cells in ${sc1.largest_median_step_ms.toFixed(1)} ms/step</b> (${sc1.max_peak_rss_mb.toFixed(0)} MiB RSS; projected 2 s run: <b>${sc1.largest_projected_2s_run_s.toFixed(1)} s</b> on one CPU core).</p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Model / Size</th><th>Matrix DOFs</th><th>Build</th><th>Median Step</th><th>Proj. 2 s (200 steps)</th><th>Peak RSS</th><th>Max KCL</th></tr></thead>
+        <tbody>${rowsEpi}${rowsSkin}</tbody>
+      </table></div>
+    </div>`;
+  }
 
   const catLabels = {
     all: "All Categories",
@@ -642,6 +682,36 @@ function svgEl(tag, attrs, text) {
     if (DATA.figures[key]) el.innerHTML = `<img src="${DATA.figures[key]}" /><div class="fig-cap">${cap}</div>`;
     else el.innerHTML = `<div class="sub">Figure not rendered yet.</div>`;
   });
+
+  if (DATA.rivals_c && DATA.rivals_c.checks && DATA.rivals_c.checks.R1c) {
+    const r1c = DATA.rivals_c.checks.R1c.value;
+    const r2c = DATA.rivals_c.reported?.R2c?.value || {};
+    const bfi = DATA.rivals_c.reported?.["R2c-bfi-forward-model"]?.value || {};
+    const r3c = DATA.rivals_c.checks.R3c?.value || {};
+    const per = r3c.per_intervention || {};
+    const fmtSigned = v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+    const rows = [
+      ["Near wound 20–100 µm (point, cal.)", -100 * r1c.amiloride_reduction_20_100.A, -100 * r1c.amiloride_reduction_20_100.C, "Calibrated to −64%", "—"],
+      ["I3 Far band 200–400 µm (point)", -100 * r2c.I3_amiloride_far_band.A, -100 * r2c.I3_amiloride_far_band.C, `${per.I3_amiloride_far_band.separation_in_sd.toFixed(2)} SD · ${per.I3_amiloride_far_band.mutual_info_bits.toFixed(3)} bits`, "n ≥ 6 wounds/arm"],
+      ["I3 Far band 200–400 µm (320×700 µm BFI)", -100 * bfi.I3_amiloride_far_band.A, -100 * bfi.I3_amiloride_far_band.C, "148 pp opposite sign on existing BFI!", "n ≥ 6 wounds/arm"],
+      ["I5 Intact battery (>300 µm, unwounded)", -100 * r2c.I5_intact_battery_under_amiloride.A, -100 * r2c.I5_intact_battery_under_amiloride.C, `${per.I5_intact_battery_under_amiloride.separation_in_sd.toFixed(2)} SD · ${per.I5_intact_battery_under_amiloride.mutual_info_bits.toFixed(3)} bits`, "n ≥ 6 sites (no wound)"],
+      ["I6 Whole-skin ATP power (Layer 0)", 100 * r2c.I6_skin_atp_power.A, 100 * r2c.I6_skin_atp_power.C, `${per.I6_skin_atp_power.separation_in_sd.toFixed(2)} SD (5% CV · weak)`, "Not recommended"]
+    ];
+    document.getElementById("rival-c-card").innerHTML = `<div class="card">
+      <h2>Skin Rival A vs. Rival C (Amiloride-Insensitive Apical Battery) &amp; Layer 0 Energetics</h2>
+      <p class="sub">Frozen record <code>runs/skin-rivals-c/result.json</code> (<code>R3c PASS</code>: <b>${(r3c.best_primary_separation_sd ?? 0).toFixed(2)} SD</b>, <b>${(r3c.best_primary_mutual_info_bits ?? 0).toFixed(3)} bits</b>; <code>R1c FAIL</code> preserved honestly because the frozen R1 Rival A reference <code>65.16%</code> sits 0.16 pp above ±1 pp, while Rival C hits <code>63.99%</code>). Only <b>${(r1c.C_alpha_insens * 100).toFixed(2)}%</b> amiloride-insensitive apical Na⁺ share holds 36% of the wound field via GHK saturation. Baseline skin ATP power: <code>${r1c.baseline_sheet_atp_uW_cm2.A.toFixed(2)} µW/cm²</code>.</p>
+      <table>
+        <thead><tr><th>Observable under 1 mM Amiloride</th><th>Rival A (d* = ${r1c.A_d_star_um.toFixed(0)} µm)</th><th>Rival C (${(r1c.C_alpha_insens * 100).toFixed(2)}% insens.)</th><th>Separation &amp; Info</th><th>Practical Design</th></tr></thead>
+        <tbody>${rows.map(([lbl, va, vc, sep, n]) => `<tr>
+          <td>${lbl}</td>
+          <td><code>${fmtSigned(va)}</code></td>
+          <td><b><code>${fmtSigned(vc)}</code></b></td>
+          <td>${sep}</td>
+          <td>${n}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+  }
 })();
 
 // ---------------- TAB 3: CELLGEMMA ----------------

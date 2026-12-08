@@ -1,0 +1,66 @@
+{
+  "figures": [
+    {
+      "file": "docs/figures/paper/fig1_cornea_h2_vs_tep0d.svg",
+      "sha256": "af106d77bdae924d5c7f76a22c6d8eeedac4709b4d7514e32f704621245828cd",
+      "sources": [
+        {
+          "path": "packages/epithelium-solver/runs/cornea/result.json",
+          "sha256": "6ab6c6a910381def577e47a08411cd826423fc8203f282f81702d6a1b4291f52"
+        },
+        {
+          "path": "packages/bio-compiler/runs/phase3-cornea-c3c4/result.json",
+          "sha256": "1f1c0d729b4a0a11200be96d08152ccd31836cbfa22c9bc96867ed452889d9b8"
+        }
+      ]
+    },
+    {
+      "file": "docs/figures/paper/fig2_cornea_identifiability_d1_d5.svg",
+      "sha256": "df6d5b8f04eadffdefa6a87451c535137d9b9071a152229882ebfefaecdbcefa",
+      "sources": [
+        {
+          "path": "packages/bio-compiler/runs/phase3-cornea/result.json",
+          "sha256": "33342868ca558e2ecc6278dfd1d353ef7b369a21c8fc036ffb3ad2dbbd287eea"
+        },
+        {
+          "path": "packages/bio-compiler/runs/phase3-cornea-d5/result.json",
+          "sha256": "b844e57eb2a629534efc921a6e103160bf16b5de779a055ad52f0b26e50eb1e9"
+        }
+      ]
+    },
+    {
+      "file": "docs/figures/paper/fig3_cornea_rivals_c1_c3_c4.svg",
+      "sha256": "43b23f5d7d46e6e179fd6ac9c1a4568af064460a4e685d34f6d3fb4a11efcf25",
+      "sources": [
+        {
+          "path": "packages/bio-compiler/runs/phase3-cornea-c3c4/result.json",
+          "sha256": "1f1c0d729b4a0a11200be96d08152ccd31836cbfa22c9bc96867ed452889d9b8"
+        }
+      ]
+    },
+    {
+      "file": "docs/figures/paper/fig4_metrology_and_scaling.svg",
+      "sha256": "7e9533151048396261173fbfef7ed832ab8b0674c19c3449eee4775596a64f82",
+      "sources": [
+        {
+          "path": "packages/bio-compiler/runs/phase3-metrology/result.json",
+          "sha256": "c4a0927894e120929aadf4cc9c5b726f6ee03add75e156f02b75cae10d3fcd61"
+        },
+        {
+          "path": "packages/epithelium-solver/runs/scaling-benchmark/result.json",
+          "sha256": "5d1c873a1f62bd0942a51e919d168965ed8a024a123e7d23cb45872780f7ca7f"
+        }
+      ]
+    },
+    {
+      "file": "docs/figures/paper/fig5_skin_rivals_a_vs_c.svg",
+      "sha256": "70f3747cff2c0f8678a910708b690c422d61bdad7aacd3849ad7876164bf5e29",
+      "sources": [
+        {
+          "path": "packages/epithelium-solver/runs/skin-rivals-c/result.json",
+          "sha256": "37e979b179ac833c72dafc2b18413356d21e67403421a3f57a4c6db99766e161"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "run": "skin-rivals-c",
+  "started_utc": "2026-12-08T17:21:00+00:00",
+  "note": "R1c-R3c were fixed in docs/plan.md (Track 3 preregistration) before implementing or running Rival C. Machine-checked, not human-confirmed.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.3"
+  },
+  "checks": {
+    "R1c": {
+      "passed": false,
+      "value": {
+        "a_na_total_m2_per_s": 2.9785365223142775e-16,
+        "A_d_star_um": 177.2279467572617,
+        "C_alpha_insens": 0.07423285966336561,
+        "C_a_na_sensitive_m2_per_s": 2.7574312386511127e-16,
+        "C_d_insensitive_m2_per_s": 2.211052836631648e-17,
+        "C_base_na_apical_factor": 12.05526418315824,
+        "amiloride_reduction_20_100": {
+          "A": 0.6515983995252534,
+          "C": 0.6398504761710017
+        },
+        "battery_intact_mV": {
+          "A": 21.28031737980181,
+          "C": 21.28031737980181
+        },
+        "target_mV": 21.280007772468863,
+        "field_unblocked_20_100": {
+          "A": -144.7120127948704,
+          "C": -144.7120127948704
+        },
+        "max_kcl_residual": 3.4986314187150777e-12,
+        "max_charge_error": 5.4215426377266e-10,
+        "min_total_dissipation_w": 3.887501223539518e-09,
+        "min_atp_power_in_w": 2.2135172038860655e-09,
+        "baseline_sheet_atp_uW_cm2": {
+          "A": 2.968594391542435,
+          "C": 2.968594391542435
+        }
+      },
+      "tolerance": "battery within 1% of T; amiloride reduction within 64 +- 1 points; KCL <= 1e-9, charge <= 1e-6; Second Law dissipation >= 0 and ATP power > 0",
+      "detail": "joint calibration, conservation, and Second Law energetics of Rival A vs. Rival C"
+    },
+    "R3c": {
+      "passed": true,
+      "value": {
+        "per_intervention": {
+          "I1_cl_blocker": {
+            "delta": 0.0,
+            "sigma": 0.232163735324878,
+            "separation_in_sd": 0.0,
+            "mutual_info_bits": 0.0,
+            "wounds_per_arm_ideal_normal": null,
+            "wounds_per_arm_practical_min": null
+          },
+          "I2_amiloride_plus_cl_blocker": {
+            "delta": 0.011747923354251788,
+            "sigma": 0.232163735324878,
+            "separation_in_sd": 0.05060188809338525,
+            "mutual_info_bits": 0.00046161406032307895,
+            "wounds_per_arm_ideal_normal": 6124,
+            "wounds_per_arm_practical_min": 6124
+          },
+          "I4_pge2": {
+            "delta": 0.0,
+            "sigma": 0.232163735324878,
+            "separation_in_sd": 0.0,
+            "mutual_info_bits": 0.0,
+            "wounds_per_arm_ideal_normal": null,
+            "wounds_per_arm_practical_min": null
+          },
+          "I3_amiloride_far_band": {
+            "delta": 2.243543377348984,
+            "sigma": 0.232163735324878,
+            "separation_in_sd": 9.663625433186128,
+            "mutual_info_bits": 0.9999970688036002,
+            "wounds_per_arm_ideal_normal": 1,
+            "wounds_per_arm_practical_min": 6
+          },
+          "I5_intact_battery_under_amiloride": {
+            "delta": 0.6085973222889411,
+            "sigma": 0.232163735324878,
+            "separation_in_sd": 2.621414242139503,
+            "mutual_info_bits": 0.6699279834682037,
+            "wounds_per_arm_ideal_normal": 3,
+            "wounds_per_arm_practical_min": 6
+          },
+          "I6_skin_atp_power": {
+            "delta": 0.02219785487407417,
+            "sigma": 0.05,
+            "separation_in_sd": 0.4439570974814834,
+            "mutual_info_bits": 0.03469546895362807,
+            "wounds_per_arm_ideal_normal": 80,
+            "wounds_per_arm_practical_min": 80
+          }
+        },
+        "recommended_primary": "I3_amiloride_far_band",
+        "best_primary_separation_sd": 9.663625433186128,
+        "best_primary_mutual_info_bits": 0.9999970688036002,
+        "sigma_field_battery": 0.232163735324878
+      },
+      "tolerance": "I3_amiloride_far_band or I5_intact_battery_under_amiloride >= 2.0 SD and >= 0.70 bits",
+      "detail": "Rival A vs. Rival C separation in per-wound SDs, mutual information, and practical n"
+    }
+  },
+  "reported": {
+    "R2c": {
+      "value": {
+        "I1_cl_blocker": {
+          "A": 0.0,
+          "C": 0.0
+        },
+        "I2_amiloride_plus_cl_blocker": {
+          "A": 0.6515983995252534,
+          "C": 0.6398504761710017
+        },
+        "I4_pge2": {
+          "A": 0.0,
+          "C": 0.0
+        },
+        "I3_amiloride_far_band": {
+          "A": -1.6478060670198564,
+          "C": 0.5957373103291275
+        },
+        "I5_intact_battery_under_amiloride": {
+          "A": 0.01808596752553715,
+          "C": 0.6266832898144783
+        },
+        "I6_skin_atp_power": {
+          "A": -0.006910376470016368,
+          "C": -0.02910823134409054
+        }
+      },
+      "detail": "frozen Rival A vs. Rival C predictions: fractional wound-field reductions (positive = drop; negative = rise) for I1-I4, intact battery reduction at >300 um for I5, and fractional sheet ATP power change under amiloride for I6"
+    },
+    "R2c-bfi-forward-model": {
+      "value": {
+        "I1_cl_blocker": {
+          "A": 0.0,
+          "C": 0.0
+        },
+        "I2_amiloride_plus_cl_blocker": {
+          "A": -0.486638150192904,
+          "C": 0.6179451433073795
+        },
+        "I4_pge2": {
+          "A": 0.0,
+          "C": 0.0
+        },
+        "I3_amiloride_far_band": {
+          "A": -0.8724009771659638,
+          "C": 0.6080144186591654
+        }
+      },
+      "detail": "Ideal 320 x 700 um Kelvin-probe surface average applied to frozen Rival A and Rival C"
+    }
+  },
+  "target_battery_mV": 21.280007772468863,
+  "reference_r1": {
+    "path": "/Users/ly3xqhl8g9/Data/i/theings/piatra/research/galvanomics/packages/epithelium-solver/runs/skin-rivals/result.json",
+    "sha256": "32b67565c23add61bea8e022fa0a640efe42b3095126a296bd266859f618e294",
+    "a_na_m2_per_s": 2.9785365223142775e-16,
+    "d_star_um": 177.2279467572617
+  },
+  "phase1_rival_c_calibration": {
+    "alpha_grid": [
+      0.1,
+      0.18,
+      0.25,
+      0.32,
+      0.4,
+      0.5
+    ],
+    "reduction_C": [
+      0.5899894521410634,
+      0.46526700393060494,
+      0.3842214737674806,
+      0.31919534160931706,
+      0.2581270706785085,
+      0.19560376799048718
+    ],
+    "alpha_star": 0.07423285966336561,
+    "amiloride_reduction_star": 0.6398504761710017,
+    "history": [
+      [
+        0.06792202297084601,
+        0.652248483778872
+      ],
+      [
+        0.07423285966336561,
+        0.6398504761710017
+      ]
+    ],
+    "a_na_sensitive_m2_per_s": 2.7574312386511127e-16,
+    "d_insensitive_m2_per_s": 2.211052836631648e-17,
+    "base_na_apical_factor": 12.05526418315824,
+    "field_C_unblocked_20_100": -144.7120127948704
+  },
+  "all_passed": false,
+  "finished_utc": "2026-12-08T17:38:56+00:00",
+  "frozen_config_sha256": {
+    "A:none": "068582364ca02a75db7d8625fda2ae30c1e68f0ab48513ac616dbe956b6cbb6e",
+    "A:amiloride": "59978d3cba603fa2a2c55acb50a02ebe6b7379193a33a06dda7475fca5cf0498",
+    "A:I1_cl_blocker": "366718c3bed33d8f838d228ee03acceafd2d35be66992eaa3ecf44ec534cbf59",
+    "A:I2_amiloride_plus_cl_blocker": "b82f0daa4e0feaf05baeeb5e56175683ccb1a7a40f612d4e8d06011ad742e96e",
+    "A:I4_pge2": "ee1e9c21d5cc3ef96054564d1ccb51ea8c9575e369b2fa18f199f5ea777138ae",
+    "C:none": "a1ba6737d3e68b2b20ff2c9577e4cb8642a6f628a54e4c95dfb1dd7f8c49c50c",
+    "C:amiloride": "0c0f89297b7e725035ffb536e6eaf9edbdc51267c5a6e26b45f3492dd5c9762a",
+    "C:I1_cl_blocker": "afd800491de580335904f608749fbfb1d497ef05a8424dedc6e1d5fba64c31d3",
+    "C:I2_amiloride_plus_cl_blocker": "6dc90c1aebddd45ac1d6e50883759bc0592bdf929d75fd478ccc927e2fa26285",
+    "C:I4_pge2": "d7df905f7b4bc6eb797bd885a9273132dab34a90474fbb106274327949e3ff95"
+  },
+  "conservation": {
+    "A:none": {
+      "kcl": 3.1648352659934375e-12,
+      "charge": 5.4215426377266e-10
+    },
+    "A:amiloride": {
+      "kcl": 3.4986314187150777e-12,
+      "charge": 3.8265263648194775e-10
+    },
+    "A:I1_cl_blocker": {
+      "kcl": 3.1648352659934375e-12,
+      "charge": 5.4215426377266e-10
+    },
+    "A:I2_amiloride_plus_cl_blocker": {
+      "kcl": 3.4986314187150777e-12,
+      "charge": 3.8265263648194775e-10
+    },
+    "A:I4_pge2": {
+      "kcl": 3.1648352659934375e-12,
+      "charge": 5.4215426377266e-10
+    },
+    "C:none": {
+      "kcl": 3.1648352659934375e-12,
+      "charge": 5.4215426377266e-10
+    },
+    "C:amiloride": {
+      "kcl": 2.9426521167958714e-12,
+      "charge": 2.249784363410271e-10
+    },
+    "C:I1_cl_blocker": {
+      "kcl": 3.1648352659934375e-12,
+      "charge": 5.4215426377266e-10
+    },
+    "C:I2_amiloride_plus_cl_blocker": {
+      "kcl": 2.9426521167958714e-12,
+      "charge": 2.249784363410271e-10
+    },
+    "C:I4_pge2": {
+      "kcl": 3.1648352659934375e-12,
+      "charge": 5.4215426377266e-10
+    }
+  },
+  "energy_budgets": {
+    "A:none": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.366740137016718e-14,
+      "atp_power_in_w": 2.27988049270459e-09,
+      "pump_useful_work_w": 1.4068170108710638e-09,
+      "pump_dissipation_w": 8.730634818335257e-10,
+      "membrane_passive_dissipation_w": 5.940892421232467e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 8.743224735696302e-11,
+      "tj_dissipation_w": 2.1001240798266074e-10,
+      "shunt_dissipation_w": 5.156795261125569e-13,
+      "bath_joule_dissipation_w": 2.3141707695481594e-11,
+      "total_dissipation_w": 7.135057945627211e-09,
+      "per_cell_atp_power_pw": 1.2651945020558213,
+      "per_cell_passive_dissipation_pw": 3.2968326421933782,
+      "sheet_atp_power_uW_cm2": 2.968594391542435,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "A:amiloride": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.343474695193218e-14,
+      "atp_power_in_w": 2.264125660193355e-09,
+      "pump_useful_work_w": 1.4061594249439164e-09,
+      "pump_dissipation_w": 8.579662352494387e-10,
+      "membrane_passive_dissipation_w": 5.177692346244157e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 7.350173340835336e-11,
+      "tj_dissipation_w": 1.8177200868827699e-10,
+      "shunt_dissipation_w": 2.2574613940135458e-14,
+      "bath_joule_dissipation_w": 1.712255328350067e-11,
+      "total_dissipation_w": 6.308077451487667e-09,
+      "per_cell_atp_power_pw": 1.2564515317388207,
+      "per_cell_passive_dissipation_pw": 2.8733031888147376,
+      "sheet_atp_power_uW_cm2": 2.9480802867100975,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "A:I1_cl_blocker": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.366740137016718e-14,
+      "atp_power_in_w": 2.27988049270459e-09,
+      "pump_useful_work_w": 1.4068170108710638e-09,
+      "pump_dissipation_w": 8.730634818335257e-10,
+      "membrane_passive_dissipation_w": 5.940892421232467e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 8.743224735696302e-11,
+      "tj_dissipation_w": 2.1001240798266074e-10,
+      "shunt_dissipation_w": 5.156795261125569e-13,
+      "bath_joule_dissipation_w": 2.3141707695481594e-11,
+      "total_dissipation_w": 7.135057945627211e-09,
+      "per_cell_atp_power_pw": 1.2651945020558213,
+      "per_cell_passive_dissipation_pw": 3.2968326421933782,
+      "sheet_atp_power_uW_cm2": 2.968594391542435,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "A:I2_amiloride_plus_cl_blocker": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.343474695193218e-14,
+      "atp_power_in_w": 2.264125660193355e-09,
+      "pump_useful_work_w": 1.4061594249439164e-09,
+      "pump_dissipation_w": 8.579662352494387e-10,
+      "membrane_passive_dissipation_w": 5.177692346244157e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 7.350173340835336e-11,
+      "tj_dissipation_w": 1.8177200868827699e-10,
+      "shunt_dissipation_w": 2.2574613940135458e-14,
+      "bath_joule_dissipation_w": 1.712255328350067e-11,
+      "total_dissipation_w": 6.308077451487667e-09,
+      "per_cell_atp_power_pw": 1.2564515317388207,
+      "per_cell_passive_dissipation_pw": 2.8733031888147376,
+      "sheet_atp_power_uW_cm2": 2.9480802867100975,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "A:I4_pge2": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.366740137016718e-14,
+      "atp_power_in_w": 2.27988049270459e-09,
+      "pump_useful_work_w": 1.4068170108710638e-09,
+      "pump_dissipation_w": 8.730634818335257e-10,
+      "membrane_passive_dissipation_w": 5.940892421232467e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 8.743224735696302e-11,
+      "tj_dissipation_w": 2.1001240798266074e-10,
+      "shunt_dissipation_w": 5.156795261125569e-13,
+      "bath_joule_dissipation_w": 2.3141707695481594e-11,
+      "total_dissipation_w": 7.135057945627211e-09,
+      "per_cell_atp_power_pw": 1.2651945020558213,
+      "per_cell_passive_dissipation_pw": 3.2968326421933782,
+      "sheet_atp_power_uW_cm2": 2.968594391542435,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "C:none": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.366740137016718e-14,
+      "atp_power_in_w": 2.27988049270459e-09,
+      "pump_useful_work_w": 1.4068170108710638e-09,
+      "pump_dissipation_w": 8.730634818335257e-10,
+      "membrane_passive_dissipation_w": 5.940892421232467e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 8.743224735696302e-11,
+      "tj_dissipation_w": 2.1001240798266074e-10,
+      "shunt_dissipation_w": 5.156795261125569e-13,
+      "bath_joule_dissipation_w": 2.3141707695481594e-11,
+      "total_dissipation_w": 7.135057945627211e-09,
+      "per_cell_atp_power_pw": 1.2651945020558213,
+      "per_cell_passive_dissipation_pw": 3.2968326421933782,
+      "sheet_atp_power_uW_cm2": 2.968594391542435,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "C:amiloride": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.268740286233e-14,
+      "atp_power_in_w": 2.2135172038860655e-09,
+      "pump_useful_work_w": 1.4001651275737417e-09,
+      "pump_dissipation_w": 8.133520763123238e-10,
+      "membrane_passive_dissipation_w": 3.0079815171662363e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 3.237956123789556e-11,
+      "tj_dissipation_w": 2.675697474830159e-11,
+      "shunt_dissipation_w": 5.97735273816011e-14,
+      "bath_joule_dissipation_w": 6.971320547380555e-12,
+      "total_dissipation_w": 3.887501223539518e-09,
+      "per_cell_atp_power_pw": 1.228366927794709,
+      "per_cell_passive_dissipation_pw": 1.6692461249535162,
+      "sheet_atp_power_uW_cm2": 2.882183859226648,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "C:I1_cl_blocker": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.366740137016718e-14,
+      "atp_power_in_w": 2.27988049270459e-09,
+      "pump_useful_work_w": 1.4068170108710638e-09,
+      "pump_dissipation_w": 8.730634818335257e-10,
+      "membrane_passive_dissipation_w": 5.940892421232467e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 8.743224735696302e-11,
+      "tj_dissipation_w": 2.1001240798266074e-10,
+      "shunt_dissipation_w": 5.156795261125569e-13,
+      "bath_joule_dissipation_w": 2.3141707695481594e-11,
+      "total_dissipation_w": 7.135057945627211e-09,
+      "per_cell_atp_power_pw": 1.2651945020558213,
+      "per_cell_passive_dissipation_pw": 3.2968326421933782,
+      "sheet_atp_power_uW_cm2": 2.968594391542435,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "C:I2_amiloride_plus_cl_blocker": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.268740286233e-14,
+      "atp_power_in_w": 2.2135172038860655e-09,
+      "pump_useful_work_w": 1.4001651275737417e-09,
+      "pump_dissipation_w": 8.133520763123238e-10,
+      "membrane_passive_dissipation_w": 3.0079815171662363e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 3.237956123789556e-11,
+      "tj_dissipation_w": 2.675697474830159e-11,
+      "shunt_dissipation_w": 5.97735273816011e-14,
+      "bath_joule_dissipation_w": 6.971320547380555e-12,
+      "total_dissipation_w": 3.887501223539518e-09,
+      "per_cell_atp_power_pw": 1.228366927794709,
+      "per_cell_passive_dissipation_pw": 1.6692461249535162,
+      "sheet_atp_power_uW_cm2": 2.882183859226648,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    },
+    "C:I4_pge2": {
+      "n_live_cells": 1802,
+      "sheet_area_m2": 7.68e-08,
+      "atp_hydrolysis_mol_s": 3.366740137016718e-14,
+      "atp_power_in_w": 2.27988049270459e-09,
+      "pump_useful_work_w": 1.4068170108710638e-09,
+      "pump_dissipation_w": 8.730634818335257e-10,
+      "membrane_passive_dissipation_w": 5.940892421232467e-09,
+      "nkcc_dissipation_w": 0.0,
+      "kcc2_dissipation_w": 0.0,
+      "gj_dissipation_w": 8.743224735696302e-11,
+      "tj_dissipation_w": 2.1001240798266074e-10,
+      "shunt_dissipation_w": 5.156795261125569e-13,
+      "bath_joule_dissipation_w": 2.3141707695481594e-11,
+      "total_dissipation_w": 7.135057945627211e-09,
+      "per_cell_atp_power_pw": 1.2651945020558213,
+      "per_cell_passive_dissipation_pw": 3.2968326421933782,
+      "sheet_atp_power_uW_cm2": 2.968594391542435,
+      "atp_delta_g_j_per_mol": -67717.74475961787,
+      "has_zero_bath_ion": false
+    }
+  }
+}
