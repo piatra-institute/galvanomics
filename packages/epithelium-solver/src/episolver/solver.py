@@ -53,9 +53,16 @@ class Frame:
 
 
 class Epithelium:
-    def __init__(self, config: RunConfig, tissue: Tissue) -> None:
+    def __init__(
+        self,
+        config: RunConfig,
+        tissue: Tissue,
+        *,
+        finite_bath_volumes_m3: tuple[float, float] | None = None,
+    ) -> None:
         self.config = config
         self.tissue = tissue
+        self.finite_bath_volumes_m3 = finite_bath_volumes_m3
         c = config.constants
         self.const = Constants(
             c.temperature_k,
@@ -493,8 +500,14 @@ class Epithelium:
         for d in DOMAINS:
             f0, slope = lin[d]
             dv = self.vmem(d) - v_old[d]
-            dconc += self.area[d][None, :] * (f0 + slope * dv[None, :])
+            dom_flux = self.area[d][None, :] * (f0 + slope * dv[None, :])
+            dconc += dom_flux
             charge_mem += self.area[d] * cm * dv
+            if self.finite_bath_volumes_m3 is not None:
+                vol_b = self.finite_bath_volumes_m3[0 if d == "apical" else 1]
+                if vol_b > 0.0:
+                    mol_into_cells = dt * dom_flux[:, self.alive].sum(axis=1)
+                    self.bath[d] = self.bath[d] - mol_into_cells / vol_b
         if gj_lin is not None:
             j0, js = gj_lin
             phi = self.phi_cell()
@@ -624,6 +637,12 @@ class Epithelium:
             else 0.0
         )
         return j_core, j_edge
+
+    def energy_budget(self):
+        """Instantaneous thermodynamic dissipation & ATP turnover (``episolver.energetics``)."""
+        from episolver.energetics import compute_energy_budget
+
+        return compute_energy_budget(self)
 
     def snapshot(self) -> Frame:
         frame = Frame(self.time_s)

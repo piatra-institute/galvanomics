@@ -139,3 +139,62 @@ Additionally, across every H2b run the outer wound edge (`r >= 0.5 R`) carries `
 | H2b + acute `0 s` switch (no `[Cl⁻]i` depletion) | `51.0` | `35.0` | **`+5.9%`** |
 
 **Conclusion from H2 + H2b:** Fixed-conductance GHK + NKCC1 electrophysiology quantitatively predicts **7 independent held-out corneal observables** (`Na⁺-free`, `furosemide`, `DIDS`, `apical ouabain`, `aminophylline`, normal `Cl⁻` wound influx dominance, and `20 mM K⁺` flux reversal) with zero fit to wound or drug data. At the same time, H2b **rules out passive liquid-junction / driving-force explanations of `Cl⁻-free` (`+137%`)**: at a short-circuited wound (`V_ap ≈ -80 mV ≈ -3 RT/F`), `exp(-3) = 0.05` limits passive relief from removing external `[Cl⁻]_ap` to `~19%`, which is offset by the `+8.29 mV` stroma-positive Cl⁻/methanesulfonate liquid-junction EMF and lower bath conductivity. Reproducing Reid 2005's `+137%` surge therefore requires active low-`[Cl⁻]` upregulation of Cl⁻ transport (e.g. WNK/SPAK → NKCC1/CFTR or wound-edge channel recruitment as observed in Vieira 2011).
+
+---
+
+## Phase 3: Corneal Identifiability & Rival Discrimination (fixed 2026-12-08 before running)
+
+Written **before** implementing or running `biocompiler identifiability` / `biocompiler plan` (`packages/bio-compiler/runs/phase3-cornea/result.json`). Directly addresses the Phase 3 gate in `docs/plan.md` on the validated H2b corneal model.
+
+### Study 1 — Synthetic Parameter Identifiability (`P3_id`, denominator = 4 designs)
+Unknown 5-parameter vector $\theta = \ln(R_t,\; d_{\text{Na,ap}},\; d_{\text{Cl,ap}},\; \alpha_{\text{NKCC}},\; \alpha_{\text{pump}})$ around the H2b intact corneal baseline, with realistic stated instrument noise ($\sigma_{\text{TEP}} = 1.0\text{ mV}$, $\sigma_{V_{\text{ap}}} = 2.0\text{ mV}$, $\sigma_{\Delta I\%} = 5.0\%$, $\sigma_{[\text{Cl}^-]_i} = 2.0\text{ mM}$, $\sigma_{\text{ATP}} = 5\%$ relative):
+- **Design 1 (`D1_intact_tep_only`):** intact `TEP` alone (1 observable).
+- **Design 2 (`D2_wound_drugs_only`):** intact `TEP` + relative `%` wound-current changes under `Na⁺-free`, `furosemide`, `DIDS`, `aminophylline 3×` (5 observables — matching Reid 2005 / Vieira 2011).
+- **Design 3 (`D3_drugs_plus_microelectrode`):** `D2` + intracellular `V_ap` + `[Cl⁻]i` (7 observables).
+- **Design 4 (`D4_full_plus_bioenergetics`):** `D3` + intact `TEP` under `furosemide` + sheet ATP power (`episolver.energetics`, 9 observables).
+
+**Pre-registered pass rules:**
+- **`P3_id_unidentifiable`**: At least one design in `{D1..D4}` is formally unidentifiable (max relative Cramer–Rao SD $> 100\%$ or FIM condition number $> 10^4$).
+- **`P3_id_recoverable`**: At least one design in `{D1..D4}` recovers all 5 parameters in synthetic noisy inversion from `±30%` perturbed initial guesses with max relative error $\le 25\%$ and max Cramer–Rao relative SD $\le 25\%$.
+
+### Study 2 — Rival Mechanisms after `H2b_cl_free` (`P3_rivals`, Rival C1 vs Rival C2)
+- **Rival C1 (Fixed-conductance GHK + NKCC1):** frozen H2b baseline (`Cl⁻-free` `-10.9%`).
+- **Rival C2 (Low-`[Cl⁻]i` WNK/SPAK upregulation):** identical to C1 at intact `[Cl⁻]i >= 35 mM`; for `[Cl⁻]i < 35 mM`, scales `d_cl_ap` and `nkcc_alpha` by $1 + (F_{\max} - 1)\,\Delta^2 / (6^2 + \Delta^2)$ where $\Delta = \max(0, 35 - [\text{Cl}^-]_i)$. $F_{\max} \in [1, 10]$ is calibrated strictly against `Cl⁻-free` (`+137%`), and its side effects on the other 5 H2 drugs are checked honestly without retuning.
+- **Pre-registered check `P3_rivals_discriminate`:** Evaluate 6 untouched candidate discriminating interventions (`I1_cl_free_plus_dids`, `I2_cl_free_plus_furosemide`, `I3_cl_free_30m_vs_acute`, `I4_cl_free_atp_power`, `I5_cl_free_cl_i`, `I6_aminophylline_plus_furosemide`), freeze SHA-256 hashes, compute exact mutual information (bits), cost-adjusted rate (bits/hr), and wounds/arm at 80% power (`α = 0.05`), and name the single highest-information discriminator.
+
+### Study 3 — Degenerate-Voltage Metrology Planner (`P3_metrology`)
+Compare FLIM optical dye (`Lazzari-Dean 2019`: `3.5 mV` within-cell, `19 mV` between-cell RMSD), patch clamp (`0.5 mV`), vibrating probe, and ATP respirometry on distinguishing the 3 degenerate `30 mV` corneal baselines (`R_t = 1,000 / 2,000 / 4,000 Ω·cm²`, check `EN3`), plus exact sequential adaptive vs. fixed-deadline trade-off on the 4-model `-60 mV` passive membrane catalog.
+
+### Phase 3 Follow-Up `D5` (fixed 2026-12-08 after `P3_id` failed on `pump_alpha`, before running `D5`)
+In `runs/phase3-cornea/result.json`, `D4_full_plus_bioenergetics` made 4 of 5 parameters recoverable (`7.9%–17.9%` CRLB SD) while `pump_alpha` remained unidentifiable (`86.1%` SD) due to demand-driven steady-state `Na/K-ATPase` homeostasis (`[Na⁺]i` shifts to keep `J_pump` equal to passive `Na⁺` entry).
+- **Follow-up Design 5 (`D5_full_plus_na_i`, `runs/phase3-cornea-d5/result.json`):** `D4` + intracellular `[Na⁺]i` microelectrode (`sigma = 1.0 mM`, 10 observables).
+- **Pre-registered check `P3_id_d5_recoverable`:** All 5 parameters have CRLB relative SD `<= 25%` AND synthetic noisy nonlinear least-squares recovery from `±30%` perturbed initial guesses achieves max relative error `<= 25%`.
+
+### Phase 3 Results (2026-12-08, frozen runs)
+
+Records: `packages/bio-compiler/runs/phase3-cornea/result.json`, `runs/phase3-cornea-d5/result.json`, and `runs/phase3-metrology/result.json` (`biocompiler phase3-cornea [--d5-followup]`, `biocompiler phase3-metrology`). Machine-checked, not human-confirmed.
+
+**1. 5-Parameter Identifiability Matrix across 5 Stated Designs (`P3_id`, denominator = 5):**
+
+| Design | Observables | FIM Cond. | `R_t` SD | `d_na_ap` SD | `d_cl_ap` SD | `nkcc` SD | `pump_alpha` SD | Status |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `D1_intact_tep_only` | `TEP` (1) | ∞ | ∞ | ∞ | ∞ | ∞ | ∞ | **UNIDENTIFIABLE** |
+| `D2_wound_drugs_only` | `TEP` + 4 drug `%` (5) | `189.6` | `86.0%` | `186.4%` | `244.5%` | `129.6%` | `631.0%` | **UNIDENTIFIABLE** |
+| `D3_drugs_plus_microelectrode` | `D2` + `V_ap`, `[Cl⁻]i` (7) | `27.9` | `20.0%` | `27.9%` | `27.0%` | `28.2%` | `89.5%` | **UNIDENTIFIABLE** |
+| `D4_full_plus_bioenergetics` | `D3` + `furo_TEP`, **ATP** (9) | `32.1` | **`7.9%`** | **`13.5%`** | **`17.0%`** | **`17.9%`** | `86.1%` | **UNIDENTIFIABLE** (`pump_alpha` only) |
+| **`D5_full_plus_na_i`** | `D4` + **`[Na⁺]i`** (10) | **`6.65`** | **`7.4%`** | **`10.4%`** | **`16.1%`** | **`10.8%`** | **`12.2%`** | **RECOVERABLE (PASS)** |
+
+- **Verdicts:** `P3_id_unidentifiable` **PASS** (`D1`, `D2` formally unidentifiable), `P3_id_recoverable` **FAIL** on `D1`–`D4` (kept recorded as failed), and follow-up `P3_id_d5_recoverable` **PASS** — synthetic noisy recovery from `±30%` perturbed guesses converged in 6 iterations with max relative error **`7.78%`** (`R_t 0.44%`, `nkcc 0.70%`, `d_na_ap 2.80%`, `pump_alpha 2.93%`, `d_cl_ap 7.78%`).
+- **Biophysical finding:** Steady-state `Na/K-ATPase` turnover is *demand-driven* (`3 J_pump = J_Na_in`), so `[Na⁺]i` shifts via its cubic Hill kinetics to absorb `pump_alpha` ($V_{\max}$) perturbations without changing steady-state ATP burn rate. Sheet ATP power (`D4`) collapses uncertainty on `R_t`, `d_na_ap`, `d_cl_ap`, and `nkcc_alpha` to `8–18%`, while intracellular `[Na⁺]i` (`D5`) is strictly required to identify `pump_alpha`.
+
+**2. Rival C1 (Fixed Conductance) vs. Rival C2 (Low-`[Cl⁻]i` WNK/SPAK, `P3_rivals`):**
+- **Automatic falsification of global `[Cl⁻]i`-triggered WNK/SPAK:** Even at the upper bound `F_max = 10×`, Rival C2 reaches only `+80.5%` on `H2_cl_free` (below `+137%`) while breaking `H2_na_free` (`-0.8%` vs `-60.5%`) and flipping the sign of `H2_furosemide` (`+16.8%` vs `-36.0%`), because both `Na⁺-free` and `furosemide` also lower `[Cl⁻]i`. Any active `Cl⁻-free` upregulation must therefore sense *external* apical `[Cl⁻]` or local wound-edge depletion rather than global `[Cl⁻]i`.
+- **Ranked discriminating experiments (`P3_rivals_discriminate` PASS, `1.000 bit`):**
+  1. `I3_cl_free_30m_minus_1m` (**`1.000 bit`**, `1.000 bits/eff-hr`, `n = 1 wound/arm`): `C1 -15.7%` vs `C2 +70.9%` (`SNR = 10.8`).
+  2. `I6_aminophylline_plus_furosemide` (**`1.000 bit`**, `0.850 bits/eff-hr`, `n = 1 wound/arm`): `C1 -20.8%` vs `C2 +56.2%`.
+  3. `I4_cl_free_atp_power` (**`0.898 bit`**, `0.809 bits/eff-hr`, `n = 2 corneas/arm`): `C1 -6.8%` vs `C2 +12.5%` (opposite-sign bioenergetic discriminator).
+  4. `I5_cl_free_cl_i` (`0.695 bit`), `I2_cl_free_plus_furosemide` (`0.455 bit`), `I1_cl_free_plus_dids` (`0.000 bits` — blocked in both).
+
+**3. Degenerate-Voltage Metrology & Sequential Deadline (`P3_metrology`: 2/2 PASS):**
+- Across 3 degenerate `30.0 mV` corneal models (`R_t = 1,000 / 2,000 / 4,000 Ω·cm²`, max `1.585 bits`): intact TEP yields `0.000 bits`, single-trial FLIM (`19 mV` between-cell RMSD, Lazzari-Dean 2019) yields `0.025 bits`, calibrated FLIM (`3.5 mV` within-cell) yields `0.495 bits`, vibrating probe yields `1.570 bits` (`1.780 bits/eff-hr`), patch clamp (`0.5 mV`, `65%` QC) yields `1.574 bits`, and **sheet ATP respirometry (`5%` SD) yields `1.581 bits` (`99.7%` of ceiling)**.
+- Sequential deadline benchmark reproduces `0.000 bits` at rest, `2.000 bits` at `20 ms`, and `23.58 ms` optimal adaptive mean (`63.12%` finishing within the `25.0 ms` guaranteed fixed deadline).

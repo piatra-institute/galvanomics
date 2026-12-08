@@ -15,6 +15,7 @@ The simulator never imports Blender, and Blender never imports the simulator. Th
 | `packages/epithelium-solver` (`episolver`) | Python ≥ 3.12, uv; NumPy, SciPy, pyamg | Two models on the same BETSE ports (flux law, pump, channels, gap junctions). The 3D polarized epithelium (`docs/epithelium.md`): prisms between two baths, schema-0.2 bundles, audit E1–E8. The skin (`docs/skin.md`): procedural polyhedral anatomy, keratinocyte membranes, tight junctions and a 3D extracellular grid, schema-0.3 bundles, audit K1–K5 |
 | `packages/blender-addon` (`bioelectric_playback`) | Blender 5.2's bundled Python 3.13 | Imports a bundle as a mesh (polygons, prisms, or polyhedral cells), plays it back frame by frame, shows the selected cell's values. Draws bath planes, field arrows and channel glyphs. For the skin: channel and pump populations and ion particles as Geometry Nodes instances, a movable section plane, a probe with a time plot, a scale bar, per-face quantities, and the nanoscope (`docs/nanoscope.md`): a membrane patch at nanometre scale with molecules from Protein Data Bank structures, sampled from the solver's per-face outputs. Simulate buttons run either solver through uv. uv is used only to lint and test its pure-Python core |
 | `packages/cellgemma-adapter` (`cellgemma_adapter`) | Python ≥ 3.12, uv; PyTorch, `transformers>=5.18`, `safetensors`, `huggingface-hub` | Optional, decoupled upstream adapter for Google DeepMind's CellGemma (`google/cellgemma-e4b`, Apache 2.0; `docs/cellgemma.md`). Runs Phase 0 checks (`G1`–`G6`), screens transcriptional perturbation priors over the curated bioelectric gene panel on HPA keratinocytes (Stage 1 rank-only) and matched epithelial controls (`rpe1`), emits SHA-256-hashed `SkinRunConfig` sensitivity scenarios tagged `cellgemma_prior_unverified`, and optionally runs `episolver skin-sim` via subprocess, CLI `cellgemma-adapter` |
+| `packages/bio-compiler` (`biocompiler`) | Python ≥ 3.12, uv; NumPy, SciPy, Pydantic, Typer (zero ML/Blender deps) | Layer 3–4 compiler, debugger, and Phase 3 planner: five MLIR-style typed dialects (`FeatureContract`, `InstrumentModel`, `MechanismSpec`, `TargetManifest`, `EvidenceRecord`), 3-valued (`PASS / FAIL / UNKNOWN`) interval contract evaluator, FLIM/probe/cadence metrology, content-addressed incremental replay cache, SHA-256-verified Chen 2024 Fig. 4 empirical replay, and Fisher identifiability + mutual-information discriminating-experiment planner, CLI `biocompiler` |
 
 One uv project per package, each with its own lock. The adapter depends on the bundle package through a path source:
 
@@ -29,11 +30,11 @@ tissue-bundle = { path = "../tissue-bundle", editable = true }
 betse  ←  betse-adapter  →  tissue-bundle  ←(vendored reader)  blender-addon
                                   ↑  ↑                              │ runs, via uv
                           epithelium-solver  ←──────────────────────┘
-                                  ↑ (hashed YAML / subprocess only)
-CellGemma (HF) ← cellgemma-adapter┘
+                             ↑           ↑ (hashed YAML / subprocess only)
+                       bio-compiler   cellgemma-adapter ← CellGemma (HF)
 ```
 
-`betse-adapter` and `cellgemma-adapter` also depend on `epithelium-solver` for dev/tests only (check E5 compares the channel port with BETSE; `cellgemma-adapter`'s contract tests validate emitted `SkinRunConfig` YAMLs), and neither `tissue-bundle`, `epithelium-solver`, `betse-adapter`, nor `blender-addon` ever imports `cellgemma-adapter`, PyTorch, or `transformers`. The solver reads BETSE bundles as footprints without importing BETSE.
+`betse-adapter` and `cellgemma-adapter` also depend on `epithelium-solver` for dev/tests only (check E5 compares the channel port with BETSE; `cellgemma-adapter`'s contract tests validate emitted `SkinRunConfig` YAMLs), and neither `tissue-bundle`, `epithelium-solver`, `betse-adapter`, nor `blender-addon` ever imports `bio-compiler`, `cellgemma-adapter`, PyTorch, or `transformers`. The solver reads BETSE bundles as footprints without importing BETSE.
 
 The add-on carries a byte-identical copy of `tissuebundle/reader.py`, because Blender extensions may not install packages or modify `sys.path`. A test in the add-on fails if the copy drifts; `scripts/build_extension.py` refreshes it. The reader imports only the standard library and NumPy, which a test enforces by parsing its imports.
 

@@ -1,0 +1,479 @@
+{
+  "run": "phase3-cornea",
+  "started_utc": "2026-12-08T09:15:12+00:00",
+  "note": "Phase 3 cornea identifiability (P3_id, 4 designs) and Rival C1 vs C2 WNK/SPAK discrimination (P3_rivals, 6 untouched interventions), preregistered in docs/cornea.md and docs/plan.md before running. Machine-checked, not human-confirmed.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.5"
+  },
+  "checks": {
+    "P3_id_unidentifiable": {
+      "passed": true,
+      "value": {
+        "denominator_designs": 4,
+        "unidentifiable_designs": [
+          "D1_intact_tep_only",
+          "D2_wound_drugs_only"
+        ],
+        "D1_rank": 1,
+        "D2_max_crlb_rel_sd": 6.3104,
+        "D2_condition_number": 189.63
+      },
+      "tolerance": "At least 1 of 4 designs formally unidentifiable (max CRLB SD > 100% or cond > 1e4)",
+      "detail": "Demonstrates non-identifiability from incomplete corneal measurement designs"
+    },
+    "P3_id_recoverable": {
+      "passed": false,
+      "value": {
+        "denominator_designs": 4,
+        "recoverable_designs": [],
+        "D4_max_crlb_rel_sd": 0.8606,
+        "D4_max_recovery_error": null
+      },
+      "tolerance": "At least 1 of 4 designs recovers all 5 parameters <= 25% error and <= 25% CRLB SD",
+      "detail": "Adding microelectrode + ATP bioenergetics breaks R_t / pump_alpha scale degeneracy"
+    },
+    "P3_rivals_discriminate": {
+      "passed": true,
+      "value": {
+        "recommended_experiment": "I3_cl_free_30m_minus_1m",
+        "info_bits": 1.0,
+        "bits_per_effective_hr": 1.0,
+        "n_per_arm_80pct": 0.13,
+        "c2_reaches_137pct_within_10x": false,
+        "c2_cl_free_full_30x30_pct": 80.52
+      },
+      "tolerance": "Top discriminating experiment achieves >= 0.50 bits (out of 1.00 bit max)",
+      "detail": "Ranks 6 untouched interventions separating fixed-conductance C1 vs WNK/SPAK C2"
+    }
+  },
+  "reported": {
+    "identifiability": {
+      "value": {
+        "param_names": [
+          "rt_ohm_cm2",
+          "d_na_ap",
+          "d_cl_ap",
+          "nkcc_alpha",
+          "pump_alpha"
+        ],
+        "true_observables": {
+          "intact_tep_mV": 29.9999,
+          "intact_v_ap_mV": -51.4898,
+          "intact_cl_i_mM": 34.9835,
+          "furosemide_tep_mV": 20.4314,
+          "sheet_atp_uW_cm2": 4.3067,
+          "na_free_pct": -44.843,
+          "furosemide_pct": -38.8824,
+          "dids_pct": -58.7015,
+          "aminophylline_pct": 57.1436
+        },
+        "obs_sigmas": {
+          "intact_tep_mV": 1.0,
+          "na_free_pct": 5.0,
+          "furosemide_pct": 5.0,
+          "dids_pct": 5.0,
+          "aminophylline_pct": 5.0,
+          "intact_v_ap_mV": 2.0,
+          "intact_cl_i_mM": 2.0,
+          "furosemide_tep_mV": 1.0,
+          "sheet_atp_uW_cm2": 0.2153
+        },
+        "designs": {
+          "D1_intact_tep_only": {
+            "n_observables": 1,
+            "observables": [
+              "intact_tep_mV"
+            ],
+            "fim_rank": 1,
+            "n_parameters": 5,
+            "singular_values": [
+              24.9116
+            ],
+            "condition_number": null,
+            "crlb_relative_sd": {
+              "rt_ohm_cm2": null,
+              "d_na_ap": null,
+              "d_cl_ap": null,
+              "nkcc_alpha": null,
+              "pump_alpha": null
+            },
+            "max_crlb_relative_sd": null,
+            "status": "UNIDENTIFIABLE",
+            "synthetic_recovery": null
+          },
+          "D2_wound_drugs_only": {
+            "n_observables": 5,
+            "observables": [
+              "intact_tep_mV",
+              "na_free_pct",
+              "furosemide_pct",
+              "dids_pct",
+              "aminophylline_pct"
+            ],
+            "fim_rank": 5,
+            "n_parameters": 5,
+            "singular_values": [
+              26.4767,
+              10.4208,
+              2.4795,
+              2.1269,
+              0.1396
+            ],
+            "condition_number": 189.63,
+            "crlb_relative_sd": {
+              "rt_ohm_cm2": 0.8598,
+              "d_na_ap": 1.8643,
+              "d_cl_ap": 2.4448,
+              "nkcc_alpha": 1.2962,
+              "pump_alpha": 6.3104
+            },
+            "max_crlb_relative_sd": 6.3104,
+            "status": "UNIDENTIFIABLE",
+            "synthetic_recovery": null
+          },
+          "D3_drugs_plus_microelectrode": {
+            "n_observables": 7,
+            "observables": [
+              "intact_tep_mV",
+              "na_free_pct",
+              "furosemide_pct",
+              "dids_pct",
+              "aminophylline_pct",
+              "intact_v_ap_mV",
+              "intact_cl_i_mM"
+            ],
+            "fim_rank": 5,
+            "n_parameters": 5,
+            "singular_values": [
+              29.7775,
+              10.5207,
+              7.4224,
+              2.4828,
+              1.0658
+            ],
+            "condition_number": 27.94,
+            "crlb_relative_sd": {
+              "rt_ohm_cm2": 0.1996,
+              "d_na_ap": 0.2787,
+              "d_cl_ap": 0.2704,
+              "nkcc_alpha": 0.2821,
+              "pump_alpha": 0.8948
+            },
+            "max_crlb_relative_sd": 0.8948,
+            "status": "UNIDENTIFIABLE",
+            "synthetic_recovery": null
+          },
+          "D4_full_plus_bioenergetics": {
+            "n_observables": 9,
+            "observables": [
+              "intact_tep_mV",
+              "na_free_pct",
+              "furosemide_pct",
+              "dids_pct",
+              "aminophylline_pct",
+              "intact_v_ap_mV",
+              "intact_cl_i_mM",
+              "furosemide_tep_mV",
+              "sheet_atp_uW_cm2"
+            ],
+            "fim_rank": 5,
+            "n_parameters": 5,
+            "singular_values": [
+              36.5881,
+              12.9084,
+              8.1755,
+              5.5166,
+              1.1386
+            ],
+            "condition_number": 32.14,
+            "crlb_relative_sd": {
+              "rt_ohm_cm2": 0.0794,
+              "d_na_ap": 0.135,
+              "d_cl_ap": 0.1699,
+              "nkcc_alpha": 0.179,
+              "pump_alpha": 0.8606
+            },
+            "max_crlb_relative_sd": 0.8606,
+            "status": "UNIDENTIFIABLE",
+            "synthetic_recovery": null
+          }
+        }
+      },
+      "detail": "Fisher Information Matrix & synthetic noisy recovery across all 4 corneal designs"
+    },
+    "rivals_c1_vs_c2": {
+      "value": {
+        "c2_calibration": {
+          "target_cl_free_pct": 137.0,
+          "reaches_target_within_10x": false,
+          "selected_f_max": 10.0,
+          "sweep": [
+            {
+              "f_max": 1.0,
+              "cl_free_pct": -11.02,
+              "cl_i_mM": 26.86
+            },
+            {
+              "f_max": 2.0,
+              "cl_free_pct": 20.27,
+              "cl_i_mM": 28.46
+            },
+            {
+              "f_max": 3.0,
+              "cl_free_pct": 40.83,
+              "cl_i_mM": 29.74
+            },
+            {
+              "f_max": 4.0,
+              "cl_free_pct": 53.45,
+              "cl_i_mM": 30.56
+            },
+            {
+              "f_max": 6.0,
+              "cl_free_pct": 67.68,
+              "cl_i_mM": 31.5
+            },
+            {
+              "f_max": 8.0,
+              "cl_free_pct": 75.72,
+              "cl_i_mM": 32.02
+            },
+            {
+              "f_max": 10.0,
+              "cl_free_pct": 81.06,
+              "cl_i_mM": 32.36
+            }
+          ]
+        },
+        "h2_side_effects": {
+          "H2_na_free": {
+            "C1_pct": -44.78,
+            "C2_pct": -0.82,
+            "measured_pct": -60.5
+          },
+          "H2_cl_free": {
+            "C1_pct": -10.9,
+            "C2_pct": 80.52,
+            "measured_pct": 137.0
+          },
+          "H2_furosemide": {
+            "C1_pct": -38.82,
+            "C2_pct": 16.83,
+            "measured_pct": -36.0
+          },
+          "H2_dids": {
+            "C1_pct": -58.54,
+            "C2_pct": -58.54,
+            "measured_pct": -50.0
+          },
+          "H2_ouabain_apical": {
+            "C1_pct": 0.0,
+            "C2_pct": 0.0,
+            "measured_pct": 0.0
+          },
+          "H2_aminophylline": {
+            "C1_pct": 56.16,
+            "C2_pct": 130.38,
+            "measured_pct": 48.0
+          }
+        },
+        "ranked_discriminators": [
+          {
+            "id": "I3_cl_free_30m_minus_1m",
+            "label": "Cl--free slow ramp: 30-min minus 1-min delta (%)",
+            "predictions": [
+              -15.6896,
+              70.9108
+            ],
+            "delta": 86.6004,
+            "sigma": 8.0,
+            "unit": "% pts",
+            "signal_to_noise": 10.825,
+            "info_bits": 1.0,
+            "effective_cost_hr": 1.0,
+            "bits_per_effective_hr": 1.0,
+            "qc_survival_rate": 0.85,
+            "n_per_arm_80pct": 0.13,
+            "source": "Time-course vibrating probe on single cornea"
+          },
+          {
+            "id": "I6_aminophylline_plus_furosemide",
+            "label": "Aminophylline 10 mM + 20 uM furosemide (vibrating probe %)",
+            "predictions": [
+              -20.8049,
+              56.1631
+            ],
+            "delta": 76.968,
+            "sigma": 8.0,
+            "unit": "%",
+            "signal_to_noise": 9.621,
+            "info_bits": 1.0,
+            "effective_cost_hr": 1.176,
+            "bits_per_effective_hr": 0.85,
+            "qc_survival_rate": 0.85,
+            "n_per_arm_80pct": 0.17,
+            "source": "Vibrating probe combination assay"
+          },
+          {
+            "id": "I4_cl_free_atp_power",
+            "label": "Cl--free intact sheet ATP / O2 consumption change (%)",
+            "predictions": [
+              -6.7971,
+              12.5132
+            ],
+            "delta": 19.3103,
+            "sigma": 5.0,
+            "unit": "%",
+            "signal_to_noise": 3.862,
+            "info_bits": 0.8983,
+            "effective_cost_hr": 1.111,
+            "bits_per_effective_hr": 0.8085,
+            "qc_survival_rate": 0.9,
+            "n_per_arm_80pct": 1.05,
+            "source": "Corneal O2/ATP respirometry (episolver.energetics)"
+          },
+          {
+            "id": "I5_cl_free_cl_i",
+            "label": "Cl--free intracellular [Cl-]i microelectrode (mM)",
+            "predictions": [
+              26.8349,
+              32.2704
+            ],
+            "delta": 5.4356,
+            "sigma": 2.0,
+            "unit": "mM",
+            "signal_to_noise": 2.718,
+            "info_bits": 0.6946,
+            "effective_cost_hr": 2.308,
+            "bits_per_effective_hr": 0.301,
+            "qc_survival_rate": 0.65,
+            "n_per_arm_80pct": 2.13,
+            "source": "Ion-selective microelectrode (Klyce / Bonanno)"
+          },
+          {
+            "id": "I2_cl_free_plus_furosemide",
+            "label": "Cl--free ATS + 20 uM furosemide (vibrating probe %)",
+            "predictions": [
+              -50.801,
+              -66.0475
+            ],
+            "delta": 15.2465,
+            "sigma": 8.0,
+            "unit": "%",
+            "signal_to_noise": 1.906,
+            "info_bits": 0.4551,
+            "effective_cost_hr": 1.176,
+            "bits_per_effective_hr": 0.3869,
+            "qc_survival_rate": 0.85,
+            "n_per_arm_80pct": 4.32,
+            "source": "Vibrating probe (Reid 2005 protocol)"
+          },
+          {
+            "id": "I1_cl_free_plus_dids",
+            "label": "Cl--free ATS + 200 uM DIDS (vibrating probe %)",
+            "predictions": [
+              -61.8191,
+              -61.8191
+            ],
+            "delta": 0.0,
+            "sigma": 8.0,
+            "unit": "%",
+            "signal_to_noise": 0.0,
+            "info_bits": 0.0,
+            "effective_cost_hr": 1.176,
+            "bits_per_effective_hr": 0.0,
+            "qc_survival_rate": 0.85,
+            "n_per_arm_80pct": null,
+            "source": "Vibrating probe (Reid 2005 / Vieira 2011 protocol)"
+          }
+        ]
+      },
+      "detail": "Rival C1 (fixed conductance) vs Rival C2 (low-[Cl-]i WNK/SPAK) discrimination ledger"
+    }
+  },
+  "baseline_calibration": {
+    "rt_ohm_cm2": 2000.0,
+    "pump_alpha": 3e-07,
+    "k_leak_bl": 5e-16,
+    "d_na_ap": 1.513113362734412e-17,
+    "d_cl_ap": 1.6211101228599555e-16,
+    "nkcc_alpha": 1.0713180269844565e-07,
+    "v_ap_v": -0.05149089617526333,
+    "v_bl_v": -0.08149089617526334,
+    "tep_mv": 30.000000000000007,
+    "na_i_mm": 12.377244737995621,
+    "k_i_mm": 138.62275526200438,
+    "cl_i_mm": 35.0,
+    "na_current_fraction": 0.5000000000000016,
+    "intact_current_uA_cm2": 15.0
+  },
+  "c2_calibration": {
+    "target_cl_free_pct": 137.0,
+    "reaches_target_within_10x": false,
+    "selected_f_max": 10.0,
+    "sweep": [
+      {
+        "f_max": 1.0,
+        "cl_free_pct": -11.02,
+        "cl_i_mM": 26.86
+      },
+      {
+        "f_max": 2.0,
+        "cl_free_pct": 20.27,
+        "cl_i_mM": 28.46
+      },
+      {
+        "f_max": 3.0,
+        "cl_free_pct": 40.83,
+        "cl_i_mM": 29.74
+      },
+      {
+        "f_max": 4.0,
+        "cl_free_pct": 53.45,
+        "cl_i_mM": 30.56
+      },
+      {
+        "f_max": 6.0,
+        "cl_free_pct": 67.68,
+        "cl_i_mM": 31.5
+      },
+      {
+        "f_max": 8.0,
+        "cl_free_pct": 75.72,
+        "cl_i_mM": 32.02
+      },
+      {
+        "f_max": 10.0,
+        "cl_free_pct": 81.06,
+        "cl_i_mM": 32.36
+      }
+    ]
+  },
+  "frozen_config_sha256": {
+    "normal": "0b2bd36e5a1a4e844a5e38b4d5f91d300419b273aaa4cb7532b01e17ab023a6d",
+    "C1:H2_na_free": "a2511d7a197d8dd9f88966220a49d4f00b08d78e8d3339cbaab4d1b94ebf581d",
+    "C1:H2_cl_free": "03b58b1e2a566d938ff9e23ccc96670c2873d4ad0b609cc1a8616ece30e344be",
+    "C1:H2_furosemide": "8144a648a90db4e848b9a78c24019fbfed5250eb41dbdb522971554980cc263e",
+    "C1:H2_dids": "5dda7472876d587809660d71b9df33e3fad6f4c21198ff52047a997257b3957c",
+    "C1:H2_ouabain_apical": "a380071d875f5046f7fb5a70b9213ee612f4a7e28927dc4693dfce4616346b67",
+    "C1:H2_aminophylline": "06f55eb124c2fab74bb10dea715823ccb7240e741e8ad11470fdc60897c89ccd",
+    "C1:I1_cl_free_plus_dids": "8c9945320ca3dd3c541c784df83fffea799d12b0a888081ae778234667730bac",
+    "C1:I2_cl_free_plus_furosemide": "a552c14f912e9f255133839e66fd3a3e4e469369283ef046dbde3e7d4063ff34",
+    "C1:I3_cl_free_acute_1m": "a717b7143c4fb9dce8c30c45a1d3d88c3eb376baea35bdfeacea2baea3f0b778",
+    "C1:I6_aminophylline_plus_furosemide": "70b684b88efca8eb7427426680187f4b98ba77924c875a6fb35d4d8bddc1a640",
+    "C2:H2_na_free": "30d8e69869bbde4304cb848ba56f2b4fc6fa25bfc198b401d638d5a509922512",
+    "C2:H2_cl_free": "daf6bdc5ff2483c19fba7d8ae480837c7869a36d52fb2602a24d3f56e47cd7a6",
+    "C2:H2_furosemide": "614a3c8dd7ded305a04affdd77ed0e5c790d968fc76405aa40e60e8e090e4cbe",
+    "C2:H2_dids": "86fe169ad794cb5abd760f2f90f6df62ee72a44b6678320297a1f610de37296e",
+    "C2:H2_ouabain_apical": "1f47151c3d120d06390e92eab7b66323cac6c5e7587a796a0cc605bcdee69113",
+    "C2:H2_aminophylline": "4ac62daf4c4ff20755e23770c6838641afde278219d0c3035ecdc7baf19c1a3f",
+    "C2:I1_cl_free_plus_dids": "6fa388e5fec66206dddb67dc782acb3315264942c63056c9ea9eaa5bfddcdb0b",
+    "C2:I2_cl_free_plus_furosemide": "1a876380e1c26d47b990d69b2c5c2f36d93b32ef3873b4a0144fb0c752cbc260",
+    "C2:I3_cl_free_acute_1m": "593141ad8c17d7206eceea669600a1e1141138bc0694f6d1baa8985edf0764c5",
+    "C2:I6_aminophylline_plus_furosemide": "c6f7c9bc38b6318d89e5a5be8fc2b7ef077835053e6ee00102cff3ac14425a80"
+  },
+  "all_passed": false,
+  "finished_utc": "2026-12-08T09:17:22+00:00"
+}

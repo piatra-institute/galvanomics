@@ -556,6 +556,24 @@ def solve_intact_voltages(
     return float(sol.x[0]), float(sol.x[1])
 
 
+def wnk_upregulation_factor(
+    cl_i_mm: float,
+    f_max: float = 1.0,
+    cl_ref_mm: float = CORNEA_TARGET_CL_MM,
+    k_half_mm: float = 6.0,
+    hill_n: float = 2.0,
+) -> float:
+    """Hill-type WNK/SPAK upregulation of Cl- transport when [Cl-]i falls below intact baseline.
+
+    Returns exact ``1.0`` whenever ``f_max <= 1.0`` or ``cl_i_mm >= cl_ref_mm``, so Rival C2
+    is strictly identical to Rival C1 at the intact 30 mV / 35 mM [Cl-]i baseline.
+    """
+    if f_max <= 1.0 or cl_i_mm >= cl_ref_mm:
+        return 1.0
+    deficit = cl_ref_mm - cl_i_mm
+    return float(1.0 + (f_max - 1.0) * (deficit**hill_n) / (k_half_mm**hill_n + deficit**hill_n))
+
+
 def equilibrate_intact_column(
     baseline: CorneaBaseline,
     spec: InterventionSpec,
@@ -563,15 +581,16 @@ def equilibrate_intact_column(
     *,
     electrodiffusive: bool = False,
     tj_ion_weights: dict[str, float] | None = None,
+    wnk_fmax: float = 1.0,
 ) -> EquilibratedState:
     """Integrate the exact intact single-column ODE over the experimental pre-incubation window."""
     const = Constants()
     pump = PumpParameters()
     a_ap, a_bl, vol = cell_geometry()
     ap_bath = bath_dict(spec.apical_bath)
-    d_na_ap = baseline.d_na_ap * spec.d_na_scale
-    d_cl_ap = baseline.d_cl_ap * spec.d_cl_scale
-    nkcc_alpha = baseline.nkcc_alpha * spec.nkcc_scale
+    base_d_na_ap = baseline.d_na_ap * spec.d_na_scale
+    base_d_cl_ap = baseline.d_cl_ap * spec.d_cl_scale
+    base_nkcc_alpha = baseline.nkcc_alpha * spec.nkcc_scale
     pump_bl = baseline.pump_alpha * spec.pump_bl_scale
     pump_ap = baseline.pump_alpha * spec.pump_ap_scale
     last_v = [baseline.v_ap_v, baseline.v_bl_v]
@@ -580,12 +599,15 @@ def equilibrate_intact_column(
         na_i = float(max(y[0], 1e-4))
         cl_i = float(max(y[1], 1e-4))
         k_i = float(max(CORNEA_FIXED_ANIONS_MM + cl_i - na_i, 1e-4))
+        wnk = wnk_upregulation_factor(cl_i, wnk_fmax)
+        d_cl_ap = base_d_cl_ap * wnk
+        nkcc_alpha = base_nkcc_alpha * wnk
         v_ap, v_bl = solve_intact_voltages(
             na_i,
             k_i,
             cl_i,
             ap_bath,
-            d_na_ap,
+            base_d_na_ap,
             d_cl_ap,
             baseline.k_leak_bl,
             nkcc_alpha,
@@ -605,7 +627,7 @@ def equilibrate_intact_column(
             cl_i,
             ap_bath,
             ATS_NORMAL_BATH,
-            d_na_ap,
+            base_d_na_ap,
             d_cl_ap,
             baseline.k_leak_bl,
             nkcc_alpha,
@@ -630,15 +652,16 @@ def equilibrate_intact_column(
     na_i = float(y_end[0])
     cl_i = float(y_end[1])
     k_i = float(CORNEA_FIXED_ANIONS_MM + cl_i - na_i)
+    wnk_end = wnk_upregulation_factor(cl_i, wnk_fmax)
     v_ap, v_bl = solve_intact_voltages(
         na_i,
         k_i,
         cl_i,
         ap_bath,
-        d_na_ap,
-        d_cl_ap,
+        base_d_na_ap,
+        base_d_cl_ap * wnk_end,
         baseline.k_leak_bl,
-        nkcc_alpha,
+        base_nkcc_alpha * wnk_end,
         pump_bl,
         pump_ap,
         baseline.rt_ohm_cm2,
@@ -676,13 +699,15 @@ def build_cornea_config(
     wound_radius_um: float = CORNEA_WOUND_RADIUS_UM,
     electrodiffusive: bool = False,
     tj_ion_weights: dict[str, float] | None = None,
+    wnk_fmax: float = 1.0,
 ) -> RunConfig:
     """Build a fully resolved 3D corneal ``RunConfig`` for ``Epithelium``."""
     spec = spec or InterventionSpec(id="normal", label="Normal ATS control", short_label="Control")
     cx, cy = wound_centre_um(cols, rows, CORNEA_CELL_RADIUS_UM)
+    wnk = wnk_upregulation_factor(state.cl_i_mm, wnk_fmax)
     d_na_ap = baseline.d_na_ap * spec.d_na_scale
-    d_cl_ap = baseline.d_cl_ap * spec.d_cl_scale
-    nkcc_alpha = baseline.nkcc_alpha * spec.nkcc_scale
+    d_cl_ap = baseline.d_cl_ap * spec.d_cl_scale * wnk
+    nkcc_alpha = baseline.nkcc_alpha * spec.nkcc_scale * wnk
     pump_bl = baseline.pump_alpha * spec.pump_bl_scale
     pump_ap = baseline.pump_alpha * spec.pump_ap_scale
 

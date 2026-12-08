@@ -19,6 +19,7 @@ EPI_RUNS = ROOT / "packages" / "epithelium-solver" / "runs"
 BETSE_RUNS = ROOT / "packages" / "betse-adapter" / "runs"
 CG_RUNS = ROOT / "packages" / "cellgemma-adapter" / "runs"
 CG_WORK = ROOT / "packages" / "cellgemma-adapter" / "data" / "work"
+BIO_RUNS = ROOT / "packages" / "bio-compiler" / "runs"
 FIGURES = ROOT / "docs" / "figures"
 OUT_HTML = ROOT / "docs" / "dashboard.html"
 
@@ -53,6 +54,9 @@ def collect_data() -> dict[str, Any]:
         ("CellGemma Phase 0", CG_RUNS / "phase0" / "result.json"),
         ("Rat Cornea (H2)", EPI_RUNS / "cornea" / "result.json"),
         ("Rat Cornea GHK (H2b)", EPI_RUNS / "cornea-electrodiffusive" / "result.json"),
+        ("Phase 3 Cornea (P3)", BIO_RUNS / "phase3-cornea" / "result.json"),
+        ("Phase 3 Cornea D5", BIO_RUNS / "phase3-cornea-d5" / "result.json"),
+        ("Phase 3 Metrology", BIO_RUNS / "phase3-metrology" / "result.json"),
     ]
     for suite, path in sources:
         rec = _load_json(path)
@@ -173,9 +177,13 @@ def collect_data() -> dict[str, Any]:
     kc_bridge = _load_json(CG_WORK / "keratinocyte-bridge" / "bridge.json")
     tahoe_bridge = _load_json(CG_WORK / "tahoe-scenarios" / "bridge.json")
 
-    # 4. Rat Cornea held-out validation (H2 Ohmic + H2b GHK electrodiffusive).
+    # 4. Rat Cornea held-out validation (H2 Ohmic + H2b GHK electrodiffusive) & Phase 3.
     cornea_rec = _load_json(EPI_RUNS / "cornea" / "result.json")
     cornea_h2b = _load_json(EPI_RUNS / "cornea-electrodiffusive" / "result.json")
+    p3_cornea = _load_json(BIO_RUNS / "phase3-cornea" / "result.json")
+    p3_cornea_d5 = _load_json(BIO_RUNS / "phase3-cornea-d5" / "result.json")
+    p3_metrology = _load_json(BIO_RUNS / "phase3-metrology" / "result.json")
+    chen2024_emp = _load_json(BIO_RUNS / "empirical-chen2024" / "result.json")
 
     # 5. Embedded figures (Blender renders + existing PNGs).
     figures = {
@@ -203,6 +211,12 @@ def collect_data() -> dict[str, Any]:
         },
         "cornea": cornea_rec,
         "cornea_h2b": cornea_h2b,
+        "phase3": {
+            "cornea": p3_cornea,
+            "cornea_d5": p3_cornea_d5,
+            "metrology": p3_metrology,
+            "chen2024": chen2024_emp,
+        },
         "figures": figures,
     }
 
@@ -301,6 +315,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <button data-tab="skin">2. Skin Wound, BFI &amp; 3D Views</button>
   <button data-tab="cellgemma">3. CellGemma Audit &amp; Bridge</button>
   <button data-tab="cornea">4. Rat Cornea Held-Out Study</button>
+  <button data-tab="phase3">5. Bioenergetics, Replay &amp; Phase 3 Planner</button>
 </nav>
 
 <main>
@@ -387,6 +402,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <!-- TAB 4: CORNEA -->
   <section id="tab-cornea" class="tab">
     <div id="cornea-content"></div>
+  </section>
+
+  <!-- TAB 5: PHASE 3 BIOENERGETICS, EMPIRICAL REPLAY & PLANNER -->
+  <section id="tab-phase3" class="tab">
+    <div id="phase3-content"></div>
   </section>
 </main>
 <div class="tooltip" id="tip"></div>
@@ -894,6 +914,115 @@ function svgEl(tag, attrs, text) {
     svg.appendChild(svgEl("text", { x: m.l + 24, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, "Frozen model prediction"));
     svg.appendChild(svgEl("rect", { x: m.l + 190, y: H - 14, width: 10, height: 10, fill: "#3ddc97" }));
     svg.appendChild(svgEl("text", { x: m.l + 204, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, "Published vibrating-probe change"));
+  }
+})();
+
+// ---------------- TAB 5: PHASE 3 BIOENERGETICS, REPLAY & PLANNER ----------------
+(function renderPhase3() {
+  const wrap = document.getElementById("phase3-content");
+  const p3 = DATA.phase3 || {};
+  const cor = p3.cornea, d5 = p3.cornea_d5, met = p3.metrology, chen = p3.chen2024;
+  if (!cor && !met) {
+    wrap.innerHTML = `<div class="card"><h2>Phase 3 Bioenergetics &amp; Planner</h2><p class="sub">No Phase 3 records found.</p></div>`;
+    return;
+  }
+  const d5Obj = d5?.reported?.design_d5?.value;
+  const sensors = met?.reported?.sensor_ranking?.value || [];
+  const rivals = cor?.reported?.rivals_c1_vs_c2?.value;
+  const idDesigns = cor?.reported?.identifiability?.value?.designs || {};
+  const allDesigns = { ...idDesigns, ...(d5Obj ? { D5_full_plus_na_i: d5Obj } : {}) };
+  const params = cor?.reported?.identifiability?.value?.param_names || [];
+
+  let html = `<div class="kpis">
+    <div class="kpi"><div class="lbl">Phase 3 Gate (D5)</div><div class="val">${d5?.checks?.P3_id_d5_recoverable?.passed ? "PASS" : "—"}</div><div class="note">Max recovery error ${((d5Obj?.synthetic_recovery?.max_relative_error ?? 0)*100).toFixed(1)}% (5/5 params)</div></div>
+    <div class="kpi"><div class="lbl">D5 FIM Condition</div><div class="val">${(d5Obj?.condition_number ?? 0).toFixed(2)}</div><div class="note">Down from 189.6 (Reid/Vieira drugs)</div></div>
+    <div class="kpi"><div class="lbl">ATP Respirometry Info</div><div class="val">${(met?.checks?.P3_metrology_degeneracy?.value?.atp_respirometry_bits ?? 0).toFixed(2)} / 1.59 b</div><div class="note">vs. 0.025 b (19 mV FLIM) on 30 mV family</div></div>
+    <div class="kpi"><div class="lbl">Top C1 vs C2 Discriminator</div><div class="val">${(rivals?.ranked_discriminators?.[0]?.info_bits ?? 0).toFixed(2)} bits</div><div class="note">${rivals?.ranked_discriminators?.[0]?.id || "—"} (n = 1/arm)</div></div>
+    <div class="kpi"><div class="lbl">Chen 2024 Fig. 4 Replay</div><div class="val">${chen?.pairs ?? 0} pairs</div><div class="note">F = 14.03 &amp; 5.648 exact; flags 35 vs 37</div></div>
+  </div>`;
+
+  // 1. 5-Design Identifiability Matrix
+  html += `<div class="card"><h2>Phase 3 Corneal Identifiability Matrix (Denominator = 5 Stated Designs)</h2>
+    <p class="sub">Log-parameter Cramer–Rao relative SDs on the real 3D GHK corneal solver. Sheet ATP power (<code>D4</code>) solves 4/5 transport parameters (<code>7.9–17.9%</code>), while demand-driven steady-state Na/K-ATPase homeostasis hides <code>pump_alpha</code> (<code>86.1%</code>) until intracellular <code>[Na⁺]i</code> is measured in <code>D5</code> (<code>12.2%</code> CRLB, <code>7.8%</code> max noisy recovery error).</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Design</th><th># Obs</th><th>Cond.</th>${params.map(p => `<th><code>${p}</code></th>`).join("")}<th>Status</th></tr></thead><tbody>`;
+  Object.entries(allDesigns).forEach(([name, d]) => {
+    const cr = d.crlb_relative_sd || {};
+    html += `<tr><td><code>${name}</code></td><td>${d.n_observables}</td><td><code>${d.condition_number != null ? d.condition_number.toFixed(1) : "∞"}</code></td>` +
+      params.map(p => {
+        const v = cr[p];
+        const cls = v == null ? "fail" : (v <= 0.25 ? "pass" : "warn");
+        return `<td><span class="pill ${cls}">${v != null ? (v * 100).toFixed(1) + "%" : "∞"}</span></td>`;
+      }).join("") +
+      `<td><span class="pill ${d.status === "RECOVERABLE" ? "pass" : "fail"}">${d.status}</span></td></tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+
+  // 2. Metrology bar chart + Rival C1 vs C2 planner
+  html += `<div class="grid-2"><div class="card"><h2>Metrology Information on 3 Degenerate 30 mV Corneas</h2>
+    <p class="sub">Exact mutual information (bits, ceiling = log₂3 = 1.585) separating R_t = 1,000 / 2,000 / 4,000 Ω·cm² baselines (all at identical intact TEP = 30.0 mV, spanning 2.25× sheet ATP power).</p>
+    <svg id="svg-metrology" class="chart" viewBox="0 0 640 290"></svg></div>`;
+
+  if (rivals) {
+    html += `<div class="card"><h2>Phase 3 Optimal Planner: Rival C1 vs. C2 (Low-[Cl⁻]i WNK/SPAK)</h2>
+      <p class="sub">Global low-[Cl⁻]i WNK/SPAK (C2) is falsified by collateral damage on <code>Na⁺-free</code> (<code>-0.8%</code> vs <code>-60.5%</code>) and <code>furosemide</code> (<code>+16.8%</code> vs <code>-36.0%</code>). Ranked untouched discriminators:</p>
+      <table><thead><tr><th>Experiment</th><th>C1 vs C2</th><th>Bits</th><th>Bits/eff-hr</th><th>n/arm</th></tr></thead><tbody>`;
+    (rivals.ranked_discriminators || []).forEach(r => {
+      html += `<tr><td><code>${r.id}</code></td><td><code>${r.predictions[0].toFixed(1)} vs ${r.predictions[1].toFixed(1)} ${r.unit}</code></td>
+        <td><b>${r.info_bits.toFixed(3)}</b></td><td><code>${r.bits_per_effective_hr.toFixed(2)}</code></td>
+        <td><code>${r.n_per_arm_80pct != null ? Math.ceil(r.n_per_arm_80pct) : "—"}</code></td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+  html += `</div>`;
+
+  // 3. Chen 2024 Fig. 4 Empirical Saltation Replay
+  if (chen) {
+    const fFreq = chen.post_exposure_anova?.jumps_per_hour;
+    const fLen = chen.post_exposure_anova?.mean_jump_length_um;
+    html += `<div class="card"><h2>Pașca Lab Empirical Replay: Chen et al. 2024 Fig. 4 (SHA-256 Verified)</h2>
+      <p class="sub">Reproduces both published post-exposure ANOVAs to printed precision — Frequency <code>F(3,125) = ${(fFreq?.F ?? 0).toFixed(3)}</code> (reported 14.03) and Jump Length <code>F(3,125) = ${(fLen?.F ?? 0).toFixed(3)}</code> (reported 5.648) — while flagging the 35 vs. 37 caption count mismatch in <code>TS_scrambled</code> and separating CaV1.2 jump length from GABA jump frequency.</p>
+      <table><thead><tr><th>Group</th><th>Workbook Pairs</th><th>Caption n</th><th>Count Match</th><th>Mean Freq (jumps/h)</th><th>Mean Jump Length (µm)</th></tr></thead><tbody>`;
+    (chen.groups || []).forEach(g => {
+      html += `<tr><td><code>${g.group}</code></td><td><code>${g.source_pairs}</code></td><td><code>${g.caption_cells}</code></td>
+        <td><span class="pill ${g.count_matches_caption ? "pass" : "warn"}">${g.count_matches_caption ? "MATCH" : "35 vs 37"}</span></td>
+        <td><code>${g.mean_jumps_per_hour.toFixed(3)}</code></td><td><code>${g.mean_jump_length_um.toFixed(2)}</code></td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+  wrap.innerHTML = html;
+
+  // Draw metrology bar chart
+  if (sensors.length) {
+    const svg = document.getElementById("svg-metrology");
+    const W = 640, H = 290, m = { l: 54, r: 20, t: 24, b: 64 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const maxB = 1.7;
+    const sy = y => m.t + ph - (y / maxB) * ph;
+    [0, 0.5, 1.0, 1.5, 1.585].forEach(y => {
+      const isCeil = Math.abs(y - 1.585) < 0.01;
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: isCeil ? "#ffb84d" : "#223044", "stroke-dasharray": isCeil ? "4,4" : "none" }));
+      if (!isCeil) svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, y.toFixed(1)));
+    });
+    const labels = {
+      sheet_atp_respirometry: "ATP Power",
+      patch_clamp_0p5mv: "Patch 0.5mV",
+      vibrating_probe_abs_wound: "Vib. Probe",
+      flim_within_cell_3p5mv: "FLIM 3.5mV",
+      flim_between_cell_19mv: "FLIM 19mV",
+      intact_tep_electrode: "TEP Only",
+    };
+    const bw = pw / sensors.length;
+    sensors.forEach((s, i) => {
+      const x = m.l + i * bw + 10, w = bw - 20;
+      const col = s.info_bits > 1.3 ? "#3ddc97" : (s.info_bits > 0.3 ? "#ffb84d" : "#ff6b6b");
+      const r = svgEl("rect", { x, y: sy(s.info_bits), width: w, height: Math.max(2, sy(0) - sy(s.info_bits)), fill: col, rx: 4 });
+      r.addEventListener("mousemove", e => showTip(e, `${s.label}<br>Info: <b>${s.info_bits.toFixed(3)} bits</b><br>Rate: ${s.bits_per_effective_hr.toFixed(2)} bits/eff-hr`));
+      r.addEventListener("mouseleave", hideTip);
+      svg.appendChild(r);
+      svg.appendChild(svgEl("text", { x: x + w / 2, y: sy(s.info_bits) - 5, fill: "#e6edf6", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, s.info_bits.toFixed(2)));
+      svg.appendChild(svgEl("text", { x: x + w / 2, y: H - 24, fill: "#93a6be", "font-size": 9.5, "text-anchor": "middle" }, labels[s.id] || s.id));
+    });
+    svg.appendChild(svgEl("text", { x: W - m.r - 4, y: sy(1.585) - 5, fill: "#ffb84d", "font-size": 10, "text-anchor": "end" }, "log₂(3) = 1.585 bits"));
   }
 })();
 </script>

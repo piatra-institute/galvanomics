@@ -366,6 +366,16 @@ Parameter fitting, sensitivity and identifiability on simulated measurements fir
 
 **Gate: at least one parameter set is shown recoverable and at least one shown unidentifiable from a stated measurement design, with the denominator of designs tried.**
 
+**Pre-registered Phase 3 studies (fixed 2026-12-08 before running; full spec in `docs/cornea.md`):**
+- **`P3_id` (`runs/phase3-cornea/result.json`):** 5-parameter rat corneal model `(R_t, d_na_ap, d_cl_ap, nkcc_alpha, pump_alpha)` evaluated across a stated denominator of 4 measurement designs (`D1_intact_tep_only`, `D2_wound_drugs_only`, `D3_drugs_plus_microelectrode`, `D4_full_plus_bioenergetics`). Pass rules: at least one design formally unidentifiable (max Cramer–Rao relative SD `> 100%` or FIM condition number `> 10^4`) AND at least one design recovers all 5 parameters in synthetic noisy inversion from `±30%` perturbed guesses within `±25%` (Cramer–Rao SD `<= 25%`).
+- **`P3_rivals` (`runs/phase3-cornea/result.json`):** Rival C1 (fixed-conductance H2b) vs. Rival C2 (low-`[Cl⁻]i` WNK/SPAK upregulation) calibrated identically to intact `30 mV` cornea; evaluate 6 untouched discriminating interventions with frozen SHA-256 hashes and rank by mutual information (bits), bits/hr (including setup & QC attrition), and wounds/arm.
+- **`P3_metrology` (`runs/phase3-metrology/result.json`):** Exact mutual information & sequential deadline planner comparing FLIM voltage dyes (`Lazzari-Dean 2019`), patch clamp, vibrating probe, and ATP respirometry on degenerate `30 mV` corneas and `-60 mV` membranes.
+
+**Phase 3 Results (2026-12-08, `packages/bio-compiler/runs/phase3-{cornea,cornea-d5,metrology}/result.json`) — Phase 3 Gate Met:**
+- **`P3_id` (denominator = 5 designs, `docs/cornea.md`):** `P3_id_unidentifiable` **PASS** (`D1` rank 1/5; `D2` Reid/Vieira drugs max CRLB `631%`); `P3_id_recoverable` **FAIL** on `D1`–`D4` because `D4` (`+` sheet ATP power) recovers 4/5 parameters (`7.9–17.9%` CRLB) while demand-driven `Na/K-ATPase` homeostasis keeps `pump_alpha` at `86.1%`; preregistered follow-up **`P3_id_d5_recoverable` PASS** (`D5` `+ [Na⁺]i ± 1.0 mM`, FIM cond `6.65`, max CRLB **`16.1%`**, synthetic noisy recovery max error **`7.78%`** from `±30%` perturbed guesses across all 5 parameters).
+- **`P3_rivals_discriminate` PASS (`1.000 bit`):** Top discriminator between fixed-conductance C1 and low-`[Cl⁻]i` WNK/SPAK C2 is `I3_cl_free_30m_minus_1m` (`-15.7%` vs `+70.9%`, `1.000 bit`, `1 wound/arm`), while global `[Cl⁻]i`-triggered WNK/SPAK is falsified by collateral damage on `H2_na_free` (`-0.8%` vs `-60.5%`) and `H2_furosemide` (`+16.8%` vs `-36.0%`).
+- **`P3_metrology` (2/2 PASS):** On 3 degenerate `30 mV` corneas (`max 1.585 bits`), intact TEP (`0.000 bits`) and `19 mV` FLIM (`0.025 bits`) fail, while sheet ATP respirometry (`1.581 bits`), patch clamp (`1.574 bits`), and calibrated vibrating probe (`1.570 bits`) separate all 3 models; sequential adaptive benchmark reproduces `23.58 ms` mean (`63.12%` within `25 ms` fixed deadline).
+
 ## Phase 4: electrotaxis
 
 A constrained cell-migration response to the simulated extracellular field, against a prespecified comparator with no bioelectric input.

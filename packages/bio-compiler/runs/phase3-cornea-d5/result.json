@@ -1,0 +1,85 @@
+{
+  "run": "phase3-cornea-d5",
+  "started_utc": "2026-12-08T09:18:22+00:00",
+  "note": "Follow-up design D5_full_plus_na_i preregistered in docs/cornea.md after D1-D4 showed pump_alpha unidentifiable (86.1% SD) due to steady-state Na/K-ATPase homeostasis. Original runs/phase3-cornea/result.json unchanged. Machine-checked, not human-confirmed.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.5"
+  },
+  "checks": {
+    "P3_id_d5_recoverable": {
+      "passed": true,
+      "value": {
+        "denominator_designs_total": 5,
+        "max_crlb_relative_sd": 0.1606,
+        "pump_alpha_crlb_sd": 0.1219,
+        "max_recovery_error": 0.0778,
+        "recovery_errors": {
+          "rt_ohm_cm2": 0.0044,
+          "d_na_ap": 0.028,
+          "d_cl_ap": 0.0778,
+          "nkcc_alpha": 0.007,
+          "pump_alpha": 0.0293
+        }
+      },
+      "tolerance": "All 5 parameters <= 25% CRLB relative SD and <= 25% noisy recovery error from +-30% guess",
+      "detail": "Adding intracellular [Na+]i breaks pump_alpha <-> [Na+]i steady-state homeostasis"
+    }
+  },
+  "reported": {
+    "design_d5": {
+      "value": {
+        "n_observables": 10,
+        "observables": [
+          "intact_tep_mV",
+          "na_free_pct",
+          "furosemide_pct",
+          "dids_pct",
+          "aminophylline_pct",
+          "intact_v_ap_mV",
+          "intact_cl_i_mM",
+          "furosemide_tep_mV",
+          "sheet_atp_uW_cm2",
+          "intact_na_i_mM"
+        ],
+        "fim_rank": 5,
+        "n_parameters": 5,
+        "singular_values": [
+          36.5891,
+          13.1008,
+          8.7242,
+          7.9869,
+          5.504
+        ],
+        "condition_number": 6.65,
+        "crlb_relative_sd": {
+          "rt_ohm_cm2": 0.0737,
+          "d_na_ap": 0.1037,
+          "d_cl_ap": 0.1606,
+          "nkcc_alpha": 0.1075,
+          "pump_alpha": 0.1219
+        },
+        "max_crlb_relative_sd": 0.1606,
+        "status": "RECOVERABLE",
+        "synthetic_recovery": {
+          "success": true,
+          "nfev": 6,
+          "cost": 1.574722,
+          "initial_perturbation_frac": 0.3,
+          "relative_errors": {
+            "rt_ohm_cm2": 0.0044,
+            "d_na_ap": 0.028,
+            "d_cl_ap": 0.0778,
+            "nkcc_alpha": 0.007,
+            "pump_alpha": 0.0293
+          },
+          "max_relative_error": 0.0778
+        }
+      },
+      "detail": "Full FIM and synthetic noisy recovery for D5_full_plus_na_i"
+    }
+  },
+  "all_passed": true,
+  "finished_utc": "2026-12-08T09:25:20+00:00"
+}

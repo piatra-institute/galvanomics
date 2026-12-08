@@ -1,0 +1,203 @@
+{
+  "run": "phase3-metrology",
+  "started_utc": "2026-12-08T09:15:09+00:00",
+  "note": "Phase 3 metrology study comparing FLIM voltage dyes (Lazzari-Dean 2019), patch clamp, vibrating probe, and ATP respirometry on degenerate 30 mV corneas plus the 4-model -60 mV sequential deadline benchmark.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.5"
+  },
+  "checks": {
+    "P3_metrology_degeneracy": {
+      "passed": true,
+      "value": {
+        "max_bits_3models": 1.585,
+        "intact_tep_bits": 0.0,
+        "flim_19mv_bits": 0.0246,
+        "patch_clamp_bits": 1.5735,
+        "atp_respirometry_bits": 1.5805
+      },
+      "tolerance": "TEP & 19 mV FLIM < 0.10 bits on 30 mV degenerate corneas; ATP respirometry > 1.30 bits",
+      "detail": "Proves bioenergetic readout breaks resting-voltage degeneracy where 19 mV FLIM fails"
+    },
+    "P3_metrology_deadline": {
+      "passed": true,
+      "value": {
+        "info_at_rest_bits": 0.0,
+        "info_at_20ms_bits": 2.0,
+        "n_models": 4,
+        "half_width": 0.1,
+        "setup_ms": 5.0,
+        "fixed_guaranteed_time_ms": 20.0,
+        "fixed_guaranteed_cost_ms": 25.0,
+        "optimal_adaptive_first_time_ms": 10.0,
+        "optimal_adaptive_mean_cost_ms": 23.5806,
+        "optimal_adaptive_within_fixed_deadline_pct": 63.12
+      },
+      "tolerance": "0 bits at rest, 2.0 bits at 20 ms, optimal adaptive mean ~23.58 ms vs 25 ms fixed",
+      "detail": "Reproduces exact sequential deadline benchmark from biological-compiler-export"
+    }
+  },
+  "reported": {
+    "degenerate_cornea_models": {
+      "value": [
+        {
+          "rt_ohm_cm2": 1000.0,
+          "intact_tep_mV": 30.0,
+          "v_ap_mV": -45.655,
+          "wound_current_uA_cm2": 540.88,
+          "sheet_atp_uW_cm2": 6.829
+        },
+        {
+          "rt_ohm_cm2": 2000.0,
+          "intact_tep_mV": 30.0,
+          "v_ap_mV": -51.49,
+          "wound_current_uA_cm2": 250.04,
+          "sheet_atp_uW_cm2": 4.306
+        },
+        {
+          "rt_ohm_cm2": 4000.0,
+          "intact_tep_mV": 30.003,
+          "v_ap_mV": -54.12,
+          "wound_current_uA_cm2": 122.85,
+          "sheet_atp_uW_cm2": 3.038
+        }
+      ],
+      "detail": "Three intact-30 mV corneal baselines spanning R_t = 1000..4000 ohm*cm^2"
+    },
+    "sensor_ranking": {
+      "value": [
+        {
+          "id": "sheet_atp_respirometry",
+          "label": "Sheet ATP / O2 metabolic power (5% SD)",
+          "predictions": [
+            6.829,
+            4.306,
+            3.038
+          ],
+          "delta": 3.791,
+          "sigma": 0.21530000000000002,
+          "unit": "uW/cm2",
+          "signal_to_noise": 17.608,
+          "info_bits": 1.5805,
+          "effective_cost_hr": 1.111,
+          "bits_per_effective_hr": 1.4225,
+          "qc_survival_rate": 0.9,
+          "n_per_arm_80pct": null,
+          "source": "episolver.energetics (2.25x spread across 30 mV family)"
+        },
+        {
+          "id": "patch_clamp_0p5mv",
+          "label": "Whole-cell patch clamp V_ap (0.5 mV SD)",
+          "predictions": [
+            -45.655,
+            -51.49,
+            -54.12
+          ],
+          "delta": 8.465,
+          "sigma": 0.5,
+          "unit": "mV",
+          "signal_to_noise": 16.93,
+          "info_bits": 1.5735,
+          "effective_cost_hr": 1.154,
+          "bits_per_effective_hr": 1.3637,
+          "qc_survival_rate": 0.65,
+          "n_per_arm_80pct": null,
+          "source": "Landry 2023 (23/32 cell recovery)"
+        },
+        {
+          "id": "vibrating_probe_abs_wound",
+          "label": "Vibrating-probe calibrated wound current (10% SD)",
+          "predictions": [
+            540.88,
+            250.04,
+            122.85
+          ],
+          "delta": 418.03,
+          "sigma": 25.004,
+          "unit": "uA/cm2",
+          "signal_to_noise": 16.719,
+          "info_bits": 1.5703,
+          "effective_cost_hr": 0.882,
+          "bits_per_effective_hr": 1.7797,
+          "qc_survival_rate": 0.85,
+          "n_per_arm_80pct": null,
+          "source": "Reid 2005 calibrated vibrating probe"
+        },
+        {
+          "id": "flim_within_cell_3p5mv",
+          "label": "FLIM VoltageFluor calibrated V_ap (3.5 mV RMSD)",
+          "predictions": [
+            -45.655,
+            -51.49,
+            -54.12
+          ],
+          "delta": 8.465,
+          "sigma": 3.5,
+          "unit": "mV",
+          "signal_to_noise": 2.419,
+          "info_bits": 0.4946,
+          "effective_cost_hr": 0.824,
+          "bits_per_effective_hr": 0.6006,
+          "qc_survival_rate": 0.85,
+          "n_per_arm_80pct": null,
+          "source": "Lazzari-Dean 2019 (eLife 44522): within-cell RMSD 3.5 mV"
+        },
+        {
+          "id": "flim_between_cell_19mv",
+          "label": "FLIM VoltageFluor single-trial absolute V_ap (19.0 mV RMSD)",
+          "predictions": [
+            -45.655,
+            -51.49,
+            -54.12
+          ],
+          "delta": 8.465,
+          "sigma": 19.0,
+          "unit": "mV",
+          "signal_to_noise": 0.446,
+          "info_bits": 0.0246,
+          "effective_cost_hr": 0.333,
+          "bits_per_effective_hr": 0.0737,
+          "qc_survival_rate": 0.9,
+          "n_per_arm_80pct": null,
+          "source": "Lazzari-Dean 2019 (eLife 44522): between-cell RMSD 19 mV"
+        },
+        {
+          "id": "intact_tep_electrode",
+          "label": "Intact TEP alone (1.0 mV SD)",
+          "predictions": [
+            30.0,
+            30.0,
+            30.003
+          ],
+          "delta": 0.003,
+          "sigma": 1.0,
+          "unit": "mV",
+          "signal_to_noise": 0.003,
+          "info_bits": 0.0,
+          "effective_cost_hr": 0.368,
+          "bits_per_effective_hr": 0.0,
+          "qc_survival_rate": 0.95,
+          "n_per_arm_80pct": null,
+          "source": "Intact corneal TEP (degenerate at 30 mV)"
+        }
+      ],
+      "detail": "Exact mutual information (bits) and effective bits/hr across 6 sensors"
+    },
+    "sequential_deadline": {
+      "value": {
+        "n_models": 4,
+        "half_width": 0.1,
+        "setup_ms": 5.0,
+        "fixed_guaranteed_time_ms": 20.0,
+        "fixed_guaranteed_cost_ms": 25.0,
+        "optimal_adaptive_first_time_ms": 10.0,
+        "optimal_adaptive_mean_cost_ms": 23.5806,
+        "optimal_adaptive_within_fixed_deadline_pct": 63.12
+      },
+      "detail": "Fixed-deadline vs. optimal adaptive policy on 4 degenerate -60 mV membranes"
+    }
+  },
+  "all_passed": true,
+  "finished_utc": "2026-12-08T09:15:10+00:00"
+}

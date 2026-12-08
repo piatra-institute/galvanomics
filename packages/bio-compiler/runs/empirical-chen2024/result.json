@@ -1,0 +1,95 @@
+{
+  "source_sha256": "76923cd31ad6a61484014e734264596dacd79a48f7db8ef1e7aed5f9fdea8ed8",
+  "pairs": 158,
+  "groups": [
+    {
+      "group": "control_baseline",
+      "source_pairs": 13,
+      "caption_cells": 13,
+      "count_matches_caption": true,
+      "mean_jumps_per_hour": 0.43649948723076926,
+      "mean_jump_length_um": 38.31273333846154
+    },
+    {
+      "group": "TS_baseline",
+      "source_pairs": 16,
+      "caption_cells": 16,
+      "count_matches_caption": true,
+      "mean_jumps_per_hour": 1.2295560265625,
+      "mean_jump_length_um": 26.07178471875
+    },
+    {
+      "group": "control_scrambled",
+      "source_pairs": 30,
+      "caption_cells": 30,
+      "count_matches_caption": true,
+      "mean_jumps_per_hour": 0.3755162930666666,
+      "mean_jump_length_um": 27.783278943333336
+    },
+    {
+      "group": "TS_scrambled",
+      "source_pairs": 35,
+      "caption_cells": 37,
+      "count_matches_caption": false,
+      "mean_jumps_per_hour": 0.9671458301428573,
+      "mean_jump_length_um": 23.270786828330397
+    },
+    {
+      "group": "TS_ASO14",
+      "source_pairs": 38,
+      "caption_cells": 38,
+      "count_matches_caption": true,
+      "mean_jumps_per_hour": 0.6477329899736842,
+      "mean_jump_length_um": 31.655152939473684
+    },
+    {
+      "group": "TS_ASO17",
+      "source_pairs": 26,
+      "caption_cells": 26,
+      "count_matches_caption": true,
+      "mean_jumps_per_hour": 0.764508383923077,
+      "mean_jump_length_um": 25.40202785
+    }
+  ],
+  "post_exposure_anova": {
+    "jumps_per_hour": {
+      "df_between": 3,
+      "df_within": 125,
+      "F": 14.027476607499487,
+      "reported_F": 14.03,
+      "matches_reported_precision": true
+    },
+    "mean_jump_length_um": {
+      "df_between": 3,
+      "df_within": 125,
+      "F": 5.648013965778208,
+      "reported_F": 5.648,
+      "matches_reported_precision": true
+    }
+  },
+  "cache_stats": {
+    "derived_recomputed": [
+      "control_baseline:mean_freq",
+      "control_baseline:mean_len",
+      "TS_baseline:mean_freq",
+      "TS_baseline:mean_len",
+      "control_scrambled:mean_freq",
+      "control_scrambled:mean_len",
+      "TS_scrambled:mean_freq",
+      "TS_scrambled:mean_len",
+      "TS_ASO14:mean_freq",
+      "TS_ASO14:mean_len",
+      "TS_ASO17:mean_freq",
+      "TS_ASO17:mean_len",
+      "post_anova:jumps_per_hour",
+      "post_anova:mean_jump_length_um"
+    ],
+    "derived_reused": []
+  },
+  "unavailable": [
+    "all-eligible-cell denominator (stationary/excluded cells)",
+    "individual trajectories and event timestamps",
+    "donor, batch, and assembloid IDs per cell",
+    "within-cell linkage across observation periods"
+  ]
+}
