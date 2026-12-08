@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a self-contained interactive HTML dashboard for galvanomics (docs/dashboard.html).
+"""Build a self-contained scientific monograph & evidence dashboard (docs/dashboard.html).
 
 Reads all versioned audit/screen JSON records directly from packages/*/runs/*/result.json
 plus optional bridge summaries and rendered Blender figures in docs/figures/. Zero external
@@ -38,7 +38,6 @@ def _img_data_uri(path: Path) -> str | None:
 
 
 def collect_data() -> dict[str, Any]:
-    # 1. Audit scoreboard across all packages, separated by evidence category!
     scoreboard: list[dict[str, Any]] = []
     sources: list[tuple[str, Path, str]] = [
         ("BETSE 2D", BETSE_RUNS / "wound-default" / "result.json", "software_audit"),
@@ -48,20 +47,48 @@ def collect_data() -> dict[str, Any]:
         ("Skin (160 µm)", EPI_RUNS / "skin" / "result.json", "software_audit"),
         ("Skin Wide (1.9 mm)", EPI_RUNS / "skin-wide" / "result.json", "software_audit"),
         ("Skin Followup", EPI_RUNS / "skin-wide-followup" / "result.json", "software_audit"),
-        ("3D Scaling Benchmark (SC)", EPI_RUNS / "scaling-benchmark" / "result.json", "software_audit"),
+        (
+            "3D Scaling Benchmark (SC)",
+            EPI_RUNS / "scaling-benchmark" / "result.json",
+            "software_audit",
+        ),
         ("CellGemma Phase 0", CG_RUNS / "phase0" / "result.json", "software_audit"),
-        ("Skin Amiloride (H1)", EPI_RUNS / "skin-amiloride" / "result.json", "retrospective_benchmark"),
+        (
+            "Skin Amiloride (H1)",
+            EPI_RUNS / "skin-amiloride" / "result.json",
+            "retrospective_benchmark",
+        ),
         ("Skin Rivals (R1)", EPI_RUNS / "skin-rivals" / "result.json", "retrospective_benchmark"),
         ("Skin Rivals B2", EPI_RUNS / "skin-rivals-b2" / "result.json", "retrospective_benchmark"),
-        ("Skin Rivals C (R1c–R3c)", EPI_RUNS / "skin-rivals-c" / "result.json", "retrospective_benchmark"),
+        (
+            "Skin Rivals C (R1c–R3c)",
+            EPI_RUNS / "skin-rivals-c" / "result.json",
+            "retrospective_benchmark",
+        ),
         ("Rat Cornea (H2)", EPI_RUNS / "cornea" / "result.json", "retrospective_benchmark"),
-        ("Rat Cornea GHK (H2b)", EPI_RUNS / "cornea-electrodiffusive" / "result.json", "retrospective_benchmark"),
+        (
+            "Rat Cornea GHK (H2b)",
+            EPI_RUNS / "cornea-electrodiffusive" / "result.json",
+            "retrospective_benchmark",
+        ),
         ("Phase 3 Cornea (P3)", BIO_RUNS / "phase3-cornea" / "result.json", "in_silico_rehearsal"),
         ("Phase 3 Cornea D5", BIO_RUNS / "phase3-cornea-d5" / "result.json", "in_silico_rehearsal"),
-        ("Phase 3 Cornea C3/C4", BIO_RUNS / "phase3-cornea-c3c4" / "result.json", "in_silico_rehearsal"),
+        (
+            "Phase 3 Cornea C3/C4",
+            BIO_RUNS / "phase3-cornea-c3c4" / "result.json",
+            "in_silico_rehearsal",
+        ),
         ("Phase 3 Metrology", BIO_RUNS / "phase3-metrology" / "result.json", "in_silico_rehearsal"),
-        ("Assembloid Rehearsal (AS)", BIO_RUNS / "assembloid-rehearsal" / "result.json", "in_silico_rehearsal"),
-        ("Bioelectric Memory (MEM/CL)", BIO_RUNS / "bioelectric-memory" / "result.json", "in_silico_rehearsal"),
+        (
+            "Assembloid Rehearsal (AS)",
+            BIO_RUNS / "assembloid-rehearsal" / "result.json",
+            "in_silico_rehearsal",
+        ),
+        (
+            "Bioelectric Memory (MEM/CL)",
+            BIO_RUNS / "bioelectric-memory" / "result.json",
+            "in_silico_rehearsal",
+        ),
     ]
     for suite, path, category in sources:
         rec = _load_json(path)
@@ -81,7 +108,6 @@ def collect_data() -> dict[str, Any]:
                 }
             )
 
-    # 2. Skin width-conditioned BFI scans + amiloride variants + rivals.
     width_bfi = _load_json(EPI_RUNS / "skin-width-bfi" / "result.json")
     bfi_series: dict[str, Any] = {}
     if width_bfi:
@@ -91,10 +117,9 @@ def collect_data() -> dict[str, Any]:
                 continue
             unb = item["unblocked"]["bfi"]
             blk = item["primary"]["bfi"]
-            edge_x = float(item["unblocked"]["wound_edge_x_um"])
             bfi_series[key] = {
                 "width_um": float(item["unblocked"]["wound_top_width_um"]),
-                "edge_x_um": edge_x,
+                "edge_x_um": float(item["unblocked"]["wound_edge_x_um"]),
                 "reduction_pct": float(item["amiloride_reduction_edge_0_100"]) * 100.0,
                 "unblocked_0_100": abs(float(unb["field_edge_0_100"])),
                 "amiloride_0_100": abs(float(blk["field_edge_0_100"])),
@@ -122,7 +147,6 @@ def collect_data() -> dict[str, Any]:
         else {}
     )
 
-    # 3. CellGemma Phase 0 G5 visibility, screens, and episolver bridges.
     cg_phase0 = _load_json(CG_RUNS / "phase0" / "result.json")
     g5_profiles: dict[str, list[dict[str, Any]]] = {}
     if cg_phase0:
@@ -154,57 +178,29 @@ def collect_data() -> dict[str, Any]:
     def _compact_screen(rec: dict[str, Any] | None) -> list[dict[str, Any]]:
         if not rec:
             return []
-        out = []
-        for r in rec.get("results", []):
-            out.append(
-                {
-                    "baseline": r["baseline"],
-                    "perturbation": r["perturbation_id"],
-                    "mode": r["mode"],
-                    "jaccard": r.get("mean_pairwise_jaccard_top50"),
-                    "hits": [
-                        {
-                            "symbol": h["symbol"],
-                            "category": h["category"],
-                            "target": h["episolver_target"],
-                            "evidence": h["evidence"],
-                            "dir": h["net_direction"],
-                            "rate": max(float(h["up_rate"]), float(h["down_rate"])),
-                            "rank": h["mean_rank"],
-                            "lfc": h["mean_lfc"],
-                            "warnings": h.get("warnings", []),
-                        }
-                        for h in r.get("panel_hits", [])
-                    ],
-                }
-            )
-        return out
-
-    kc_bridge = _load_json(CG_WORK / "keratinocyte-bridge" / "bridge.json")
-    tahoe_bridge = _load_json(CG_WORK / "tahoe-scenarios" / "bridge.json")
-
-    # 4. Rat Cornea held-out validation (H2 Ohmic + H2b GHK electrodiffusive) & Phase 3.
-    cornea_rec = _load_json(EPI_RUNS / "cornea" / "result.json")
-    cornea_h2b = _load_json(EPI_RUNS / "cornea-electrodiffusive" / "result.json")
-    p3_cornea = _load_json(BIO_RUNS / "phase3-cornea" / "result.json")
-    p3_cornea_d5 = _load_json(BIO_RUNS / "phase3-cornea-d5" / "result.json")
-    p3_metrology = _load_json(BIO_RUNS / "phase3-metrology" / "result.json")
-    p3_c3c4 = _load_json(BIO_RUNS / "phase3-cornea-c3c4" / "result.json")
-    chen2024_emp = _load_json(BIO_RUNS / "empirical-chen2024" / "result.json")
-    rehearsal_rec = _load_json(BIO_RUNS / "assembloid-rehearsal" / "result.json")
-    memory_rec = _load_json(BIO_RUNS / "bioelectric-memory" / "result.json")
-    rivals_c_rec = _load_json(EPI_RUNS / "skin-rivals-c" / "result.json")
-    scaling_rec = _load_json(EPI_RUNS / "scaling-benchmark" / "result.json")
-
-    # 5. Embedded figures (Blender renders + existing PNGs).
-    figures = {
-        "skin_3d": _img_data_uri(FIGURES / "skin-forearm-3d.png"),
-        "nanoscope": _img_data_uri(FIGURES / "skin-nanoscope.png"),
-        "rival_a_profile": _img_data_uri(FIGURES / "rival-a-amiloride-profile.png"),
-        "cornea_3d": _img_data_uri(FIGURES / "cornea-3d.png"),
-        "sender_3d": _img_data_uri(FIGURES / "sender-boundary-3d.png"),
-        "memory_3d": _img_data_uri(FIGURES / "memory-boundary-3d.png"),
-    }
+        return [
+            {
+                "baseline": r["baseline"],
+                "perturbation": r["perturbation_id"],
+                "mode": r["mode"],
+                "jaccard": r.get("mean_pairwise_jaccard_top50"),
+                "hits": [
+                    {
+                        "symbol": h["symbol"],
+                        "category": h["category"],
+                        "target": h["episolver_target"],
+                        "evidence": h["evidence"],
+                        "dir": h["net_direction"],
+                        "rate": max(float(h["up_rate"]), float(h["down_rate"])),
+                        "rank": h["mean_rank"],
+                        "lfc": h["mean_lfc"],
+                        "warnings": h.get("warnings", []),
+                    }
+                    for h in r.get("panel_hits", [])
+                ],
+            }
+            for r in rec.get("results", [])
+        ]
 
     return {
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -212,6 +208,8 @@ def collect_data() -> dict[str, Any]:
         "bfi_series": bfi_series,
         "h1_variants": h1_variants,
         "rivals": rivals_data,
+        "rivals_c": _load_json(EPI_RUNS / "skin-rivals-c" / "result.json"),
+        "scaling": _load_json(EPI_RUNS / "scaling-benchmark" / "result.json"),
         "g5_profiles": g5_profiles,
         "screens": {
             "keratinocyte": _compact_screen(kc_screen),
@@ -219,23 +217,28 @@ def collect_data() -> dict[str, Any]:
             "k562": _compact_screen(k562_screen),
         },
         "bridges": {
-            "keratinocyte": kc_bridge,
-            "tahoe": tahoe_bridge,
+            "keratinocyte": _load_json(CG_WORK / "keratinocyte-bridge" / "bridge.json"),
+            "tahoe": _load_json(CG_WORK / "tahoe-scenarios" / "bridge.json"),
         },
-        "cornea": cornea_rec,
-        "cornea_h2b": cornea_h2b,
+        "cornea": _load_json(EPI_RUNS / "cornea" / "result.json"),
+        "cornea_h2b": _load_json(EPI_RUNS / "cornea-electrodiffusive" / "result.json"),
         "phase3": {
-            "cornea": p3_cornea,
-            "cornea_d5": p3_cornea_d5,
-            "cornea_c3c4": p3_c3c4,
-            "metrology": p3_metrology,
-            "chen2024": chen2024_emp,
+            "cornea": _load_json(BIO_RUNS / "phase3-cornea" / "result.json"),
+            "cornea_d5": _load_json(BIO_RUNS / "phase3-cornea-d5" / "result.json"),
+            "cornea_c3c4": _load_json(BIO_RUNS / "phase3-cornea-c3c4" / "result.json"),
+            "metrology": _load_json(BIO_RUNS / "phase3-metrology" / "result.json"),
+            "chen2024": _load_json(BIO_RUNS / "empirical-chen2024" / "result.json"),
         },
-        "rehearsal": rehearsal_rec,
-        "memory": memory_rec,
-        "rivals_c": rivals_c_rec,
-        "scaling": scaling_rec,
-        "figures": figures,
+        "rehearsal": _load_json(BIO_RUNS / "assembloid-rehearsal" / "result.json"),
+        "memory": _load_json(BIO_RUNS / "bioelectric-memory" / "result.json"),
+        "figures": {
+            "skin_3d": _img_data_uri(FIGURES / "skin-forearm-3d.png"),
+            "nanoscope": _img_data_uri(FIGURES / "skin-nanoscope.png"),
+            "rival_a_profile": _img_data_uri(FIGURES / "rival-a-amiloride-profile.png"),
+            "cornea_3d": _img_data_uri(FIGURES / "cornea-3d.png"),
+            "sender_3d": _img_data_uri(FIGURES / "sender-boundary-3d.png"),
+            "memory_3d": _img_data_uri(FIGURES / "memory-boundary-3d.png"),
+        },
     }
 
 
@@ -244,221 +247,431 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>galvanomics — Interactive Scientific Dashboard</title>
+<title>galvanomics — Evidence Ledger &amp; Bioelectric Workbench</title>
 <style>
   :root {
-    --bg: #0c1118; --panel: #131b26; --panel2: #192434; --border: #253449;
-    --text: #e6edf6; --muted: #93a6be; --accent: #4ea8ff; --green: #3ddc97;
-    --red: #ff6b6b; --amber: #ffb84d; --purple: #b388ff;
-    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --bg: #f6f5f0;
+    --rail: #eeece4;
+    --surface: #ffffff;
+    --surface-tint: #faf9f5;
+    --darkroom: #111214;
+    --rule: #ddd8cc;
+    --rule-soft: #eae6dc;
+    --rule-strong: #1b1a17;
+    --ink: #171614;
+    --ink-2: #4b4841;
+    --ink-3: #7d796f;
+    --c-primary: #1d4ed8;
+    --c-ok: #0f766e;
+    --c-fail: #b91c1c;
+    --c-warn: #a16207;
+    --c-slate: #64748b;
+    --c-violet: #6d28d9;
+    --c-band-ok: rgba(15, 118, 110, 0.10);
+    --c-band-warn: rgba(161, 98, 7, 0.10);
+    --c-band-fail: rgba(185, 28, 28, 0.08);
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
+
+  [data-theme="dark"] {
+    --bg: #121210;
+    --rail: #181815;
+    --surface: #1b1b18;
+    --surface-tint: #20201c;
+    --darkroom: #0b0b0a;
+    --rule: #2e2d28;
+    --rule-soft: #252420;
+    --rule-strong: #e4e0d5;
+    --ink: #f0ede4;
+    --ink-2: #bab5a8;
+    --ink-3: #868176;
+    --c-primary: #60a5fa;
+    --c-ok: #2dd4bf;
+    --c-fail: #f87171;
+    --c-warn: #fbbf24;
+    --c-slate: #94a3b8;
+    --c-violet: #a78bfa;
+    --c-band-ok: rgba(45, 212, 191, 0.12);
+    --c-band-warn: rgba(251, 191, 36, 0.10);
+    --c-band-fail: rgba(248, 113, 113, 0.10);
+  }
+
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; }
-  header {
-    padding: 20px 28px; border-bottom: 1px solid var(--border);
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px;
-    background: linear-gradient(180deg, #101824 0%, #0c1118 100%);
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "kern" 1;
   }
-  header h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.02em; }
-  header h1 span { color: var(--accent); font-weight: 400; font-size: 0.95rem; margin-left: 10px; }
-  .meta { color: var(--muted); font-size: 0.82rem; font-family: var(--mono); }
-  nav {
-    display: flex; gap: 6px; padding: 12px 28px 0; border-bottom: 1px solid var(--border);
-    background: var(--bg); position: sticky; top: 0; z-index: 10; flex-wrap: wrap;
+
+  /* Layout shell: sticky editorial rail + generous archival reading canvas */
+  .shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+
+  aside.rail {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--rail); border-right: 1px solid var(--rule);
+    padding: 28px 20px 22px; display: flex; flex-direction: column; gap: 22px;
   }
-  nav button {
-    background: transparent; color: var(--muted); border: 1px solid transparent;
-    border-bottom: none; padding: 9px 16px; border-radius: 8px 8px 0 0; cursor: pointer;
-    font-size: 0.9rem; font-weight: 500; transition: all .15s;
+  .brand h1 {
+    font-family: var(--serif); font-size: 1.55rem; font-weight: 600;
+    letter-spacing: -0.02em; margin: 0; line-height: 1.1;
   }
-  nav button:hover { color: var(--text); background: var(--panel); }
-  nav button.active {
-    color: var(--text); background: var(--panel); border-color: var(--border);
-    box-shadow: 0 2px 0 var(--panel);
+  .brand .org {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-3); margin-top: 6px;
   }
-  main { max-width: 1380px; margin: 0 auto; padding: 24px 28px 60px; }
-  .tab { display: none; }
-  .tab.active { display: block; }
-  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
-  .grid-2 { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); }
-  .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 18px 20px; margin-bottom: 18px;
+
+  nav.toc { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--rule); padding-top: 14px; }
+  nav.toc button {
+    all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 10px;
+    padding: 8px 10px; border-left: 2px solid transparent;
+    color: var(--ink-2); font-size: 13px; transition: background 0.12s, color 0.12s;
   }
-  .card h2 { margin: 0 0 6px; font-size: 1.08rem; }
-  .card h3 { margin: 0 0 10px; font-size: 0.96rem; color: var(--accent); }
-  .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .kpi { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; }
-  .kpi .lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-  .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 3px; font-family: var(--mono); }
-  .kpi .note { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.74rem; font-family: var(--mono); font-weight: 600; }
-  .pass { background: rgba(61,220,151,.14); color: var(--green); border: 1px solid rgba(61,220,151,.35); }
-  .fail { background: rgba(255,107,107,.14); color: var(--red); border: 1px solid rgba(255,107,107,.35); }
-  .warn { background: rgba(255,184,77,.14); color: var(--amber); border: 1px solid rgba(255,184,77,.35); }
-  .info { background: rgba(78,168,255,.14); color: var(--accent); border: 1px solid rgba(78,168,255,.35); }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: .04em; }
-  tr:hover td { background: rgba(255,255,255,.02); }
-  code { font-family: var(--mono); font-size: 0.82rem; color: #b8dcff; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
-  .controls button, .controls select {
-    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 7px; padding: 6px 11px; font-size: 0.82rem; cursor: pointer; font-family: var(--mono);
+  nav.toc button:hover { color: var(--ink); background: rgba(127, 127, 120, 0.08); }
+  nav.toc button.active {
+    color: var(--ink); font-weight: 600; border-left-color: var(--rule-strong);
+    background: var(--surface);
   }
-  .controls button.sel { background: var(--accent); color: #08111c; border-color: var(--accent); font-weight: 700; }
-  svg.chart { width: 100%; height: auto; display: block; background: #0e1520; border-radius: 8px; border: 1px solid var(--border); }
-  .fig-box { text-align: center; }
-  .fig-box img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #000; }
-  .fig-cap { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
-  .heatmap-wrap { overflow-x: auto; }
-  .hm-cell { text-align: center; font-family: var(--mono); font-size: 0.72rem; border-radius: 3px; padding: 4px 5px; }
+  nav.toc button .num {
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); width: 18px; flex-shrink: 0;
+  }
+  nav.toc button.active .num { color: var(--ink); }
+
+  /* Evidence denominator ledger pinned in rail */
+  .rail-ledger {
+    border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    padding: 14px 0; display: flex; flex-direction: column; gap: 8px;
+  }
+  .rail-ledger .rl-title {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px;
+  }
+  .rl-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; color: var(--ink-2);
+  }
+  .rl-row .rl-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  .rl-row.rl-zero .rl-val { color: var(--c-warn); }
+
+  .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+  .rail-actions { display: flex; gap: 6px; }
+  .btn-flat {
+    flex: 1; background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+    padding: 6px 8px; font-family: var(--mono); font-size: 11px; cursor: pointer;
+    border-radius: 2px; transition: border-color 0.12s;
+  }
+  .btn-flat:hover { border-color: var(--rule-strong); }
+  .rail-meta { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); line-height: 1.45; }
+
+  /* Main reading column */
+  main.canvas { padding: 36px 48px 80px; max-width: 1180px; width: 100%; }
+  section.view { display: none; }
+  section.view.active { display: block; }
+
+  /* Section editorial masthead */
+  .masthead { padding-bottom: 20px; border-bottom: 1.5px solid var(--rule-strong); margin-bottom: 24px; }
+  .masthead .kicker {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px;
+  }
+  .masthead h2 {
+    font-family: var(--serif); font-size: 1.95rem; font-weight: 500;
+    letter-spacing: -0.02em; margin: 0 0 8px; line-height: 1.18;
+  }
+  .masthead p.lede {
+    margin: 0; max-width: 76ch; color: var(--ink-2); font-size: 14.5px; line-height: 1.6;
+  }
+
+  /* Hairline metric bar (replaces bubbly KPI boxes) */
+  .stat-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    border-bottom: 1px solid var(--rule); margin-bottom: 28px; padding-bottom: 18px;
+  }
+  .stat { padding: 4px 18px 4px 0; border-right: 1px solid var(--rule-soft); margin-right: 18px; }
+  .stat:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+  .stat .s-lbl {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+  .stat .s-val {
+    font-family: var(--serif); font-size: 1.7rem; font-weight: 600;
+    font-variant-numeric: tabular-nums; line-height: 1.15; margin: 4px 0 3px;
+  }
+  .stat .s-note { font-size: 11.5px; color: var(--ink-3); line-height: 1.35; }
+
+  /* Callout rule (left-accent editorial note) */
+  .epistemic-banner {
+    border-left: 3px solid var(--c-warn); background: var(--c-band-warn);
+    padding: 10px 16px; margin-bottom: 24px; font-size: 13px; color: var(--ink);
+  }
+  .epistemic-banner strong { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-warn); margin-right: 8px; }
+
+  /* Section blocks & figure plates */
+  .block { margin-bottom: 36px; }
+  .block-head {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 14px;
+  }
+  .block-head h3 {
+    font-family: var(--serif); font-size: 1.25rem; font-weight: 500;
+    letter-spacing: -0.01em; margin: 0;
+  }
+  .block-head .tag-ref { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .prose { margin: 0 0 14px; max-width: 78ch; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  .asym-col { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+
+  figure.plate {
+    margin: 0; background: var(--surface); border: 1px solid var(--rule);
+    padding: 16px 18px 14px; border-radius: 2px;
+  }
+  figure.plate .plate-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 10px;
+  }
+  figure.plate .plate-id {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em;
+    font-weight: 600; color: var(--ink-2);
+  }
+  figure.plate figcaption {
+    margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule-soft);
+    font-size: 12px; color: var(--ink-2); line-height: 1.5;
+  }
+  figure.plate figcaption strong { color: var(--ink); font-family: var(--serif); font-size: 12.5px; }
+
+  figure.darkroom {
+    margin: 0; background: var(--surface); border: 1px solid var(--rule);
+    padding: 10px; border-radius: 2px;
+  }
+  figure.darkroom .frame {
+    background: var(--darkroom); overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  figure.darkroom img { width: 100%; height: auto; display: block; }
+  figure.darkroom figcaption {
+    padding: 9px 4px 2px; font-size: 12px; color: var(--ink-2); line-height: 1.45;
+  }
+  figure.darkroom figcaption strong { color: var(--ink); font-family: var(--serif); }
+
+  svg.chart { width: 100%; height: auto; display: block; }
+
+  /* Segmented controls & inputs (architectural, hairline) */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+  }
+  .seg { display: inline-flex; border: 1px solid var(--rule); background: var(--surface); border-radius: 2px; overflow: hidden; }
+  .seg button {
+    background: transparent; color: var(--ink-2); border: none; border-right: 1px solid var(--rule);
+    padding: 5px 11px; font-family: var(--mono); font-size: 11px; cursor: pointer;
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button:hover { color: var(--ink); background: var(--surface-tint); }
+  .seg button.sel { background: var(--rule-strong); color: var(--bg); font-weight: 600; }
+
+  select.ctrl, input.ctrl {
+    background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+    padding: 5px 10px; font-family: var(--mono); font-size: 11.5px; border-radius: 2px;
+  }
+  select.ctrl:focus, input.ctrl:focus { outline: none; border-color: var(--rule-strong); }
+  label.ctrl-lbl {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--rule-strong); cursor: pointer; }
+
+  /* Booktabs scientific tables */
+  .tbl-wrap { overflow-x: auto; }
+  table.booktabs {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+    border-top: 1.5px solid var(--rule-strong); border-bottom: 1.5px solid var(--rule-strong);
+    background: var(--surface);
+  }
+  table.booktabs th {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.03em;
+    color: var(--ink-2); font-weight: 600; text-align: left; padding: 9px 10px;
+    border-bottom: 1px solid var(--rule-strong); background: var(--surface-tint);
+    white-space: nowrap;
+  }
+  table.booktabs td {
+    padding: 7.5px 10px; border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top; color: var(--ink);
+  }
+  table.booktabs.compact { font-size: 11.5px; }
+  table.booktabs.compact th, table.booktabs.compact td { padding: 6px 7px; }
+  table.booktabs.compact code { font-size: 10.8px; }
+  table.booktabs tbody tr:last-child td { border-bottom: none; }
+  table.booktabs tbody tr:hover td { background: var(--surface-tint); }
+  table.booktabs th.num, table.booktabs td.num {
+    text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  code {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink);
+    background: var(--surface-tint); padding: 1px 4px; border-radius: 2px;
+  }
+  table.booktabs code { background: transparent; padding: 0; font-size: 11.5px; }
+
+  /* Typographic verdict marks (zero glowing neon pills) */
+  .mk {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  }
+  .mk::before { display: inline-block; margin-right: 5px; font-size: 9px; vertical-align: 1px; }
+  .mk-pass { color: var(--c-ok); }
+  .mk-pass::before { content: "●"; }
+  .mk-fail { color: var(--c-fail); }
+  .mk-fail::before { content: "■"; }
+  .mk-warn { color: var(--c-warn); }
+  .mk-warn::before { content: "▲"; }
+  .mk-cat {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em;
+    color: var(--ink-2); border: 1px solid var(--rule); padding: 1px 6px;
+    border-radius: 2px; white-space: nowrap;
+  }
+
+  /* Heatmap cells */
+  .hm-cell {
+    font-family: var(--mono); font-size: 10.5px; font-variant-numeric: tabular-nums;
+    text-align: center; padding: 3px 5px; border-radius: 2px; font-weight: 600;
+  }
+
+  /* Precision tooltip */
   .tooltip {
-    position: fixed; pointer-events: none; background: #0b1018; border: 1px solid var(--accent);
-    color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.78rem;
-    font-family: var(--mono); z-index: 99; display: none; max-width: 320px; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+    position: fixed; pointer-events: none; z-index: 99; display: none; max-width: 300px;
+    background: var(--ink); color: var(--bg); padding: 8px 11px; border-radius: 2px;
+    font-family: var(--mono); font-size: 11px; line-height: 1.45;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  }
+  .tooltip b { font-weight: 700; }
+
+  @media (max-width: 980px) {
+    .shell { grid-template-columns: 1fr; }
+    aside.rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); padding: 18px 20px; }
+    nav.toc { flex-direction: row; flex-wrap: wrap; }
+    nav.toc button { border-left: none; border-bottom: 2px solid transparent; }
+    nav.toc button.active { border-bottom-color: var(--rule-strong); }
+    main.canvas { padding: 24px 20px 60px; }
+    .two-col, .asym-col { grid-template-columns: 1fr; }
+  }
+  @media print {
+    aside.rail { display: none; }
+    .shell { grid-template-columns: 1fr; }
+    section.view { display: block !important; page-break-after: always; }
+    main.canvas { padding: 0; max-width: none; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>galvanomics <span>Unified Cellular Emulation Stack &amp; Bioelectric Debugger</span></h1>
-  <div class="meta" id="gen-meta"></div>
-</header>
-<nav id="nav-tabs">
-  <button class="active" data-tab="overview">1. Overview &amp; Audits</button>
-  <button data-tab="skin">2. Skin Wound, BFI &amp; 3D Views</button>
-  <button data-tab="cellgemma">3. CellGemma Audit &amp; Bridge</button>
-  <button data-tab="cornea">4. Rat Cornea Held-Out Study</button>
-  <button data-tab="phase3">5. Bioenergetics, Replay &amp; Phase 3 Planner</button>
-  <button data-tab="rehearsal">6. Adamala × Levin × Pașca Rehearsal</button>
-</nav>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <h1>galvanomics</h1>
+      <div class="org">Piatra Institute · Evidence Ledger</div>
+    </div>
 
-<main>
-  <!-- TAB 1: OVERVIEW -->
-  <section id="tab-overview" class="tab active">
-    <div class="kpis" id="overview-kpis"></div>
-    <div class="grid-2" id="overview-renders"></div>
-    <div id="overview-scaling"></div>
-    <div class="card">
-      <h2>Pre-Registered Audit Scoreboard (Separated by Evidence Class)</h2>
-      <p class="sub">Every tolerance fixed before running. Software/numerical audits, retrospective published-data benchmarks, and in-silico rehearsals are tracked with separate denominators (<code>docs/project-critique.md</code>). Failed checks remain recorded as failed.</p>
-      <div class="controls" id="cat-filters"></div>
-      <div class="controls" id="suite-filters"></div>
-      <div style="overflow-x:auto">
-        <table id="audit-table">
-          <thead><tr><th>Category</th><th>Suite</th><th>ID</th><th>Verdict</th><th>Tolerance</th><th>Detail</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+    <nav class="toc" id="nav-tabs" aria-label="Dashboard sections">
+      <button class="active" data-tab="ledger"><span class="num">01</span><span>Ledger &amp; Scaling</span></button>
+      <button data-tab="cornea"><span class="num">02</span><span>Rat Cornea (H2 / C3–C4)</span></button>
+      <button data-tab="skin"><span class="num">03</span><span>Skin Wound (H1 / Rival C)</span></button>
+      <button data-tab="phase3"><span class="num">04</span><span>Identifiability &amp; Replay</span></button>
+      <button data-tab="rehearsal"><span class="num">05</span><span>Rehearsals &amp; Memory</span></button>
+      <button data-tab="cellgemma"><span class="num">06</span><span>CellGemma (Upstream)</span></button>
+    </nav>
 
-  <!-- TAB 2: SKIN -->
-  <section id="tab-skin" class="tab">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Width-Conditioned BFI Forward Model (320 × 700 µm Kelvin Probe)</h2>
-        <p class="sub">Signed surface-averaged wound field vs. distance from incision edge (mouse preset, unblocked vs. 1 mM amiloride). Click a wound width to compare; dashed line = Nuccitelli 2008 measured 177 mV/mm.</p>
-        <div class="controls" id="width-buttons"></div>
-        <svg id="svg-bfi" class="chart" viewBox="0 0 640 310"></svg>
-        <div id="bfi-stats" class="meta" style="margin-top:8px"></div>
-      </div>
-      <div class="card">
-        <h2>Amiloride Puzzle (H1): Uniform Block vs. Spatial Penetration</h2>
-        <p class="sub">Measured reduction: 64 ± 7% (green band, Nuccitelli 2008). Full block predicts 97% across all widths (40–800 µm); penetration limited to ~177 µm reproduces 64% and predicts a +165% far-band rise.</p>
-        <svg id="svg-h1" class="chart" viewBox="0 0 640 310"></svg>
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="card">
-        <h2>3D Forearm Skin Wound (Blender EEVEE)</h2>
-        <p class="sub">Stratified epidermis (basal, spinous, 14-sided Kelvin granular cells, SG2 tight junctions, corneocytes) over dermal papillae with V-shaped incision.</p>
-        <div class="fig-box" id="fig-skin-3d"></div>
-      </div>
-      <div class="card">
-        <h2>Molecular Nanoscope (Apical Granular Membrane Patch)</h2>
-        <p class="sub">PDB structures (ENaC 6BQN, TWIK-1 3UKM, Na/K-ATPase 7E20) instanced at counts derived directly from solver per-face conductances.</p>
-        <div class="fig-box" id="fig-nanoscope"></div>
-      </div>
-    </div>
-    <div class="card" id="rival-a-card">
-      <h2>Rival A Discriminating Spatial Signature (Point Resolution)</h2>
-      <p class="sub">Limited drug access (~177 µm) moves the field peak outward rather than extinguishing it: −65% at 20–100 µm, +165% at 200–400 µm.</p>
-      <div class="fig-box" id="fig-rival-a"></div>
-    </div>
-    <div id="rival-c-card"></div>
-  </section>
+    <div class="rail-ledger" id="rail-ledger"></div>
 
-  <!-- TAB 3: CELLGEMMA -->
-  <section id="tab-cellgemma" class="tab">
-    <div class="kpis" id="cg-kpis"></div>
-    <div class="card">
-      <h2>Phase 0 Diagnostic G5: Top-1,000 <code>Source:</code> Channel-Dropout Cliff</h2>
-      <p class="sub">Expression rank of all 47 curated bioelectric/marker genes in Human Protein Atlas keratinocytes (log1p nCPM). Only genes to the left of the red dashed Rank-1,000 cutoff enter CellGemma's input <code>Source:</code> sentence.</p>
-      <div class="controls" id="g5-buttons"></div>
-      <svg id="svg-g5" class="chart" viewBox="0 0 1200 350"></svg>
-    </div>
-    <div class="grid-2">
-      <div class="card">
-        <h2>Replicate Stability (Top-50 Pairwise Jaccard)</h2>
-        <p class="sub">Matched-assay epithelial Tahoe pharmacology (0.50–0.60) vs. matched K562 CRISPR vs. out-of-distribution HPA keratinocytes (0.18–0.22).</p>
-        <svg id="svg-jaccard" class="chart" viewBox="0 0 640 290"></svg>
+    <div class="rail-foot">
+      <div class="rail-actions">
+        <button class="btn-flat" id="btn-theme">Bench Dark</button>
+        <button class="btn-flat" id="btn-print">Print / PDF</button>
       </div>
-      <div class="card">
-        <h2><code>episolver</code> Forearm-Skin Bridge: 5 Biophysical Levers</h2>
-        <p class="sub">Observable shifts when translating CellGemma priors into forearm skin physics (Tahoe matched strong tier vs. HPA nominal 0.67× tier).</p>
-        <svg id="svg-bridge" class="chart" viewBox="0 0 640 290"></svg>
-      </div>
+      <div class="rail-meta" id="gen-meta"></div>
     </div>
-    <div class="card">
-      <h2>Full 32-Pair HPA Keratinocyte Wound Screen (Stage 1 Rank-Only)</h2>
-      <p class="sub">Reproducible (2/2) hits on <code>episolver</code>-mapped transport/junction genes across Basal &amp; Suprabasal keratinocytes × 16 perturbations. Hover any cell for details.</p>
-      <div class="heatmap-wrap" id="cg-heatmap"></div>
-    </div>
-  </section>
+  </aside>
 
-  <!-- TAB 4: CORNEA -->
-  <section id="tab-cornea" class="tab">
-    <div id="cornea-content"></div>
-  </section>
+  <main class="canvas">
+    <section id="tab-ledger" class="view active"></section>
+    <section id="tab-cornea" class="view"></section>
+    <section id="tab-skin" class="view"></section>
+    <section id="tab-phase3" class="view"></section>
+    <section id="tab-rehearsal" class="view"></section>
+    <section id="tab-cellgemma" class="view"></section>
+  </main>
+</div>
 
-  <!-- TAB 5: PHASE 3 BIOENERGETICS, EMPIRICAL REPLAY & PLANNER -->
-  <section id="tab-phase3" class="tab">
-    <div id="phase3-content"></div>
-  </section>
-
-  <!-- TAB 6: ADAMALA x LEVIN x PASCA REHEARSAL & LIVE 3-VALUED DEBUGGER -->
-  <section id="tab-rehearsal" class="tab">
-    <div id="rehearsal-content"></div>
-  </section>
-</main>
 <div class="tooltip" id="tip"></div>
 
 <script>
 const DATA = __DATA_JSON__;
 
-document.getElementById("gen-meta").textContent = "Generated " + DATA.generated_utc + " · local offline bundle";
+// Theme & print controls
+const btnTheme = document.getElementById("btn-theme");
+btnTheme.addEventListener("click", () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  if (isDark) {
+    document.documentElement.removeAttribute("data-theme");
+    btnTheme.textContent = "Bench Dark";
+  } else {
+    document.documentElement.setAttribute("data-theme", "dark");
+    btnTheme.textContent = "Archival Paper";
+  }
+});
+document.getElementById("btn-print").addEventListener("click", () => window.print());
 
-// Tabs
+// Section routing with URL hash support
+function activateTab(tabId) {
+  const target = document.getElementById("tab-" + tabId);
+  if (!target) return;
+  document.querySelectorAll("#nav-tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "tab-" + tabId));
+}
 document.querySelectorAll("#nav-tabs button").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll("#nav-tabs button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    activateTab(btn.dataset.tab);
+    history.replaceState(null, "", "#" + btn.dataset.tab);
+    window.scrollTo({ top: 0, behavior: "instant" });
   });
 });
+if (location.hash) {
+  const h = location.hash.replace(/^#/, "");
+  if (document.getElementById("tab-" + h)) activateTab(h);
+}
 
-// Tooltip helpers
+// Metadata & rail evidence summary
+const genDate = (DATA.generated_utc || "").replace("T", " ").replace("+00:00", " UTC");
+document.getElementById("gen-meta").innerHTML = `Built ${genDate}<br>Zero CDN · Frozen JSON records`;
+
+(function renderRailLedger() {
+  const sc = DATA.scoreboard || [];
+  const cnt = cat => {
+    const arr = sc.filter(x => x.category === cat);
+    return `${arr.filter(x => x.passed).length} / ${arr.length}`;
+  };
+  const chenPairs = DATA.phase3?.chen2024?.pairs ?? 0;
+  document.getElementById("rail-ledger").innerHTML = `
+    <div class="rl-title">Evidence Denominators</div>
+    <div class="rl-row"><span>Software &amp; Physics</span><span class="rl-val">${cnt("software_audit")}</span></div>
+    <div class="rl-row"><span>Retrospective Lab</span><span class="rl-val">${cnt("retrospective_benchmark")}</span></div>
+    <div class="rl-row"><span>In-Silico Rehearsals</span><span class="rl-val">${cnt("in_silico_rehearsal")}</span></div>
+    <div class="rl-row rl-zero"><span>Prospective Blinded</span><span class="rl-val">0</span></div>
+    <div class="rl-row"><span>Chen 2024 Replay</span><span class="rl-val">${chenPairs} pairs</span></div>
+  `;
+})();
+
+// Shared SVG & formatting helpers
 const tip = document.getElementById("tip");
-function showTip(evt, html) {
-  tip.innerHTML = html; tip.style.display = "block";
-  tip.style.left = Math.min(window.innerWidth - 340, evt.clientX + 14) + "px";
-  tip.style.top = Math.min(window.innerHeight - 120, evt.clientY + 14) + "px";
+function showTip(e, html) {
+  tip.innerHTML = html;
+  tip.style.display = "block";
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + 310 > window.innerWidth) x = e.clientX - 310;
+  if (y + 120 > window.innerHeight) y = e.clientY - 110;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
 }
 function hideTip() { tip.style.display = "none"; }
 
@@ -469,168 +682,598 @@ function svgEl(tag, attrs, text) {
   return el;
 }
 
-// ---------------- TAB 1: OVERVIEW ----------------
-(function renderOverview() {
-  const sc = DATA.scoreboard;
+function mk(passed, labelPass = "PASS", labelFail = "FAIL") {
+  return `<span class="mk ${passed ? "mk-pass" : "mk-fail"}">${passed ? labelPass : labelFail}</span>`;
+}
+function mkStatus(status) {
+  const cls = status === "PASS" ? "mk-pass" : (status === "FAIL" ? "mk-fail" : "mk-warn");
+  return `<span class="mk ${cls}">${status}</span>`;
+}
+function fmtPct(v, d = 1) { return `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`; }
+
+// =========================================================================
+// 01. LEDGER & SCALING
+// =========================================================================
+(function renderLedger() {
+  const el = document.getElementById("tab-ledger");
+  const sc = DATA.scoreboard || [];
   const byCat = cat => sc.filter(x => x.category === cat);
-  const sw = byCat("software_audit");
-  const ret = byCat("retrospective_benchmark");
-  const reh = byCat("in_silico_rehearsal");
+  const sw = byCat("software_audit"), ret = byCat("retrospective_benchmark"), reh = byCat("in_silico_rehearsal");
   const cnt = arr => `${arr.filter(x => x.passed).length}/${arr.length}`;
   const corneaH2 = DATA.cornea ? Object.values(DATA.cornea.checks || {}) : [];
   const corneaH2b = DATA.cornea_h2b ? Object.values(DATA.cornea_h2b.checks || {}) : [];
+  const sc1 = DATA.scaling?.checks?.SC1_epithelium_10k?.value;
+  const sc2 = DATA.scaling?.checks?.SC2_skin_polyhedral_reference?.value;
 
-  const kpis = [
-    { lbl: "Software & Physics Audits", val: cnt(sw), note: "Conservation, GHK, anatomy, G1–G4" },
-    { lbl: "Retrospective Wet-Lab Checks", val: cnt(ret), note: `H2 ${cnt(corneaH2)} · H2b ${cnt(corneaH2b)} · Skin H1/R1` },
-    { lbl: "In-Silico Rehearsals & OED", val: cnt(reh), note: "D1–D5, C3/C4, AS1–AS6, MEM/CL" },
-    { lbl: "Prospective Blinded Runs", val: "0", note: "Gated on independent wet-lab data" },
-    { lbl: "Empirical Replay (Chen 2024)", val: "158 pairs", note: "Byte-for-byte public xlsx match" }
-  ];
-  document.getElementById("overview-kpis").innerHTML = kpis.map(k =>
-    `<div class="kpi"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="note">${k.note}</div></div>`
-  ).join("");
+  el.innerHTML = `
+    <div class="masthead">
+      <div class="kicker">Section 01 · Program Overview &amp; Frozen Audit Ledger</div>
+      <h2>Conservative Bioelectric Solvers, Held-Out Benchmarks &amp; Falsification Record</h2>
+      <p class="lede">Every check below had its tolerance written before running and is separated by evidence class. Failed predictions remain permanently recorded alongside passes; prospective blinded wet-lab validation remains strictly gated at zero until an independent dataset is scored.</p>
+    </div>
 
-  const renderBox = document.getElementById("overview-renders");
-  const figs = [
-    ["skin_3d", "3D Forearm Skin Wound (Blender)", "740 polyhedral cells, Kelvin granular layer, SG2 tight junctions & incision"],
-    ["memory_3d", "3D Kir2.1 + Nav1.3 Bioelectric Memory (Blender)", "Persistent +61.8 mV domain wall 4 s AFTER synthetic sender shutoff (in-silico rehearsal)"]
-  ];
-  renderBox.innerHTML = figs.filter(([k]) => DATA.figures[k]).map(([k, title, cap]) =>
-    `<div class="card"><h3>${title}</h3><div class="fig-box"><img src="${DATA.figures[k]}" alt="${title}" /><div class="fig-cap">${cap}</div></div></div>`
-  ).join("");
+    <div class="stat-strip">
+      <div class="stat"><div class="s-lbl">Software Audits</div><div class="s-val">${cnt(sw)}</div><div class="s-note">KCL ≤ 10⁻¹¹, GHK, scaling</div></div>
+      <div class="stat"><div class="s-lbl">Retrospective Lab</div><div class="s-val">${cnt(ret)}</div><div class="s-note">H2 ${cnt(corneaH2)} · H2b ${cnt(corneaH2b)} · Skin</div></div>
+      <div class="stat"><div class="s-lbl">In-Silico Rehearsals</div><div class="s-val">${cnt(reh)}</div><div class="s-note">D1–D5, C3/C4, AS1–AS6, MEM</div></div>
+      <div class="stat"><div class="s-lbl">Prospective Blinded</div><div class="s-val" style="color:var(--c-warn)">0</div><div class="s-note">Cornea protocol ready</div></div>
+      <div class="stat"><div class="s-lbl">10k-Cell Step Time</div><div class="s-val">${sc1 ? sc1.largest_median_step_ms.toFixed(0) + " ms" : "—"}</div><div class="s-note">${sc1 ? `β = ${sc1.scaling_exponent_beta.toFixed(2)} · ${sc1.max_peak_rss_mb.toFixed(0)} MiB RSS` : ""}</div></div>
+    </div>
 
-  if (DATA.scaling && DATA.scaling.checks && DATA.scaling.checks.SC1_epithelium_10k) {
-    const sc1 = DATA.scaling.checks.SC1_epithelium_10k.value;
-    const sc2 = DATA.scaling.checks.SC2_skin_polyhedral_reference?.value || { models: [] };
-    const env = DATA.scaling.environment || {};
-    const rowsEpi = (sc1.sizes || []).map(r => `<tr>
-      <td><code>${r.n_cells.toLocaleString()}</code> (${r.cols}×${r.rows})</td>
-      <td><code>${r.matrix_size.toLocaleString()}</code></td>
-      <td><code>${r.build_s.toFixed(3)} s</code></td>
-      <td><b><code>${r.median_step_ms.toFixed(1)} ms</code></b></td>
-      <td><code>${r.projected_2s_run_s.toFixed(1)} s</code></td>
-      <td><code>${r.peak_rss_mb.toFixed(0)} MiB</code></td>
-      <td><code>${r.max_kcl_residual.toExponential(1)}</code></td>
-    </tr>`).join("");
-    const rowsSkin = (sc2.models || []).map(m => `<tr>
-      <td><code>${m.config}</code> (${m.n_cells.toLocaleString()} polyhedra)</td>
-      <td><code>${m.matrix_size.toLocaleString()}</code></td>
-      <td><code>${m.build_s.toFixed(2)} s</code></td>
-      <td><b><code>${m.median_step_ms.toFixed(1)} ms</code></b> (${m.mean_cg_iterations.toFixed(1)} CG/AMG)</td>
-      <td><code>${m.projected_2s_run_s.toFixed(1)} s</code></td>
-      <td><code>${m.peak_rss_mb.toFixed(0)} MiB</code></td>
-      <td><code>${m.max_kcl_residual.toExponential(1)}</code></td>
-    </tr>`).join("");
-    document.getElementById("overview-scaling").innerHTML = `<div class="card">
-      <h2>3D Scaling Benchmark: 100 → 10,000 Cells (<code>SC1</code>–<code>SC2</code> · ${env.platform || "local"})</h2>
-      <p class="sub">Isolated-process measurements of wall-clock step time, peak RSS, and exact conservation. 3D <code>Epithelium</code> scales at empirical power law <b>β = ${sc1.scaling_exponent_beta.toFixed(2)}</b> (R² = ${sc1.scaling_loglog_r2.toFixed(3)}), reaching <b>10,000 cells in ${sc1.largest_median_step_ms.toFixed(1)} ms/step</b> (${sc1.max_peak_rss_mb.toFixed(0)} MiB RSS; projected 2 s run: <b>${sc1.largest_projected_2s_run_s.toFixed(1)} s</b> on one CPU core).</p>
-      <div style="overflow-x:auto"><table>
-        <thead><tr><th>Model / Size</th><th>Matrix DOFs</th><th>Build</th><th>Median Step</th><th>Proj. 2 s (200 steps)</th><th>Peak RSS</th><th>Max KCL</th></tr></thead>
-        <tbody>${rowsEpi}${rowsSkin}</tbody>
-      </table></div>
-    </div>`;
+    <div class="block">
+      <div class="block-head">
+        <h3>3D Solver Geometry Plates</h3>
+        <span class="tag-ref">Blender 5.2 EEVEE · Validated .tbundle exports</span>
+      </div>
+      <div class="two-col">
+        ${DATA.figures.skin_3d ? `<figure class="darkroom"><div class="frame"><img src="${DATA.figures.skin_3d}" alt="3D forearm skin wound" /></div><figcaption><strong>Plate 1A — Stratified Forearm Skin Wound.</strong> 740 Voronoi polyhedra including 14-sided Kelvin granular cells, SG2 tight-junction barrier, dermal papillae, and V-shaped incision.</figcaption></figure>` : ""}
+        ${DATA.figures.memory_3d ? `<figure class="darkroom"><div class="frame"><img src="${DATA.figures.memory_3d}" alt="3D Kir2.1 bioelectric memory" /></div><figcaption><strong>Plate 1B — Persistent 3D Bioelectric Pattern Memory (In-Silico Rehearsal).</strong> Verbatim BETSE <code>Kir2p1 + Nav1p3</code> sustains a +61.8 mV domain wall 4.0 s after sender shutoff.</figcaption></figure>` : ""}
+      </div>
+    </div>
+
+    ${sc1 ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>100 → 10,000-Cell 3D Scaling Benchmark</h3>
+        <span class="tag-ref">runs/scaling-benchmark/result.json · ${DATA.scaling.environment?.platform || "local"}</span>
+      </div>
+      <p class="prose">Isolated spawned processes measure true per-size peak RSS, mesh build latency, and backward-Euler sparse Kirchhoff step time. 3D <code>Epithelium</code> scales at empirical power law <b>β = ${sc1.scaling_exponent_beta.toFixed(2)}</b> (R² = ${sc1.scaling_loglog_r2.toFixed(3)}), projecting <b>${sc1.largest_projected_2s_run_s.toFixed(1)} s</b> for a full 2 s (200-step) simulation at 10,000 cells on one laptop CPU core. 3D polyhedral <code>SkinModel</code> exhibits mesh-independent CG/AMG convergence (20.4 vs. 19.8 iterations from 36.9k to 161.1k DOFs).</p>
+      <div class="asym-col">
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 1.1 · Log-Log Wall-Clock Scaling</span><span class="tag-ref">median ms/step</span></div>
+          <svg id="svg-scaling" class="chart" viewBox="0 0 600 300"></svg>
+          <figcaption><strong>Empirical scaling across two orders of magnitude.</strong> Blue circles: 3D hexagonal <code>Epithelium</code> (100–10,000 cells, direct sparse LU). Amber diamonds: 3D polyhedral <code>SkinModel</code> (Ruge–Stüben AMG-preconditioned CG).</figcaption>
+        </figure>
+        <div class="tbl-wrap">
+          <table class="booktabs compact">
+            <thead><tr><th>Model / Cells</th><th class="num">DOFs</th><th class="num">Step (ms)</th><th class="num">2 s Proj.</th><th class="num">RSS</th><th class="num">KCL</th></tr></thead>
+            <tbody>
+              ${(sc1.sizes || []).map(r => `<tr>
+                <td style="white-space:nowrap"><code>${r.n_cells.toLocaleString()}</code> <span style="color:var(--ink-3)">${r.cols}×${r.rows}</span></td>
+                <td class="num">${r.matrix_size.toLocaleString()}</td>
+                <td class="num"><b>${r.median_step_ms.toFixed(1)}</b></td>
+                <td class="num">${r.projected_2s_run_s.toFixed(1)} s</td>
+                <td class="num">${r.peak_rss_mb.toFixed(0)} MiB</td>
+                <td class="num">${r.max_kcl_residual.toExponential(1)}</td>
+              </tr>`).join("")}
+              ${(sc2?.models || []).map(m => `<tr>
+                <td style="white-space:nowrap"><code>${m.config.replace("skin-", "").replace(".yaml", "")}</code> <span style="color:var(--ink-3)">(${m.n_cells.toLocaleString()})</span></td>
+                <td class="num">${m.matrix_size.toLocaleString()}</td>
+                <td class="num"><b>${m.median_step_ms.toFixed(1)}</b></td>
+                <td class="num">${m.projected_2s_run_s.toFixed(1)} s</td>
+                <td class="num">${m.peak_rss_mb.toFixed(0)} MiB</td>
+                <td class="num">${m.max_kcl_residual.toExponential(1)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>` : ""}
+
+    <div class="block">
+      <div class="block-head">
+        <h3>Complete Pre-Registered Check Ledger</h3>
+        <span class="tag-ref" id="ledger-count"></span>
+      </div>
+      <div class="toolbar">
+        <div class="seg" id="cat-filters"></div>
+        <select class="ctrl" id="suite-select" aria-label="Filter by suite"></select>
+        <input class="ctrl" id="ledger-search" type="search" placeholder="Search ID, tolerance, detail…" style="min-width:210px" />
+        <label class="ctrl-lbl"><input type="checkbox" id="chk-fail-only" /> Failed only</label>
+      </div>
+      <div class="tbl-wrap">
+        <table class="booktabs" id="audit-table">
+          <thead><tr><th>Class</th><th>Suite</th><th>Check ID</th><th>Verdict</th><th>Tolerance</th><th>Detail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  // Draw scaling SVG
+  if (sc1) {
+    const svg = document.getElementById("svg-scaling");
+    const W = 600, H = 300, m = { l: 58, r: 22, t: 28, b: 44 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const minLN = Math.log10(75), maxLN = Math.log10(15000);
+    const minLT = Math.log10(2), maxLT = Math.log10(1500);
+    const sx = n => m.l + (Math.log10(n) - minLN) / (maxLN - minLN) * pw;
+    const sy = t => m.t + ph - (Math.log10(t) - minLT) / (maxLT - minLT) * ph;
+
+    [100, 1000, 10000].forEach(n => {
+      svg.appendChild(svgEl("line", { x1: sx(n), x2: sx(n), y1: m.t, y2: H - m.b, stroke: "var(--rule-soft)" }));
+      svg.appendChild(svgEl("text", { x: sx(n), y: H - 22, fill: "var(--ink-3)", "font-size": 10.5, "text-anchor": "middle", "font-family": "var(--mono)" }, n.toLocaleString()));
+    });
+    [5, 10, 50, 100, 500, 1000].forEach(t => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(t), y2: sy(t), stroke: "var(--rule-soft)" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(t) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, t + " ms"));
+    });
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("text", { x: m.l + pw / 2, y: H - 5, fill: "var(--ink-2)", "font-size": 10.5, "text-anchor": "middle" }, "3D cell count (N, log scale)"));
+
+    const pts = sc1.sizes.map(r => `${sx(r.n_cells)},${sy(r.median_step_ms)}`).join(" ");
+    svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: "var(--c-primary)", "stroke-width": 2.2 }));
+    sc1.sizes.forEach(r => {
+      const cx = sx(r.n_cells), cy = sy(r.median_step_ms);
+      const dot = svgEl("circle", { cx, cy, r: 4.5, fill: "var(--c-primary)", stroke: "var(--surface)", "stroke-width": 1.5 });
+      dot.addEventListener("mousemove", e => showTip(e, `<b>${r.n_cells.toLocaleString()} cells</b> (${r.matrix_size.toLocaleString()} DOFs)<br>Median step: <b>${r.median_step_ms.toFixed(1)} ms</b><br>Peak RSS: ${r.peak_rss_mb.toFixed(0)} MiB · KCL ${r.max_kcl_residual.toExponential(1)}`));
+      dot.addEventListener("mouseleave", hideTip);
+      svg.appendChild(dot);
+      svg.appendChild(svgEl("text", { x: cx, y: cy - 9, fill: "var(--c-primary)", "font-size": 9.5, "font-weight": 600, "text-anchor": "middle", "font-family": "var(--mono)" }, r.median_step_ms.toFixed(1)));
+    });
+    (sc2?.models || []).forEach(md => {
+      const mx = sx(md.n_cells), my = sy(md.median_step_ms);
+      const d = svgEl("polygon", { points: `${mx},${my - 6} ${mx + 6},${my} ${mx},${my + 6} ${mx - 6},${my}`, fill: "var(--c-warn)", stroke: "var(--surface)", "stroke-width": 1.2 });
+      d.addEventListener("mousemove", e => showTip(e, `<b>${md.config}</b> (${md.n_cells.toLocaleString()} polyhedra, ${md.matrix_size.toLocaleString()} DOFs)<br>Median step: <b>${md.median_step_ms.toFixed(1)} ms</b> (${md.mean_cg_iterations.toFixed(1)} CG/AMG iters)<br>Peak RSS: ${md.peak_rss_mb.toFixed(0)} MiB`));
+      d.addEventListener("mouseleave", hideTip);
+      svg.appendChild(d);
+      const short = md.config.replace("skin-", "").replace(".yaml", "");
+      const putLeft = md.n_cells > 1500;
+      svg.appendChild(svgEl("text", {
+        x: putLeft ? mx - 9 : mx + 9, y: my + 3.5, fill: "var(--c-warn)",
+        "font-size": 9.5, "text-anchor": putLeft ? "end" : "start", "font-family": "var(--mono)"
+      }, `skin-${short} (${md.median_step_ms.toFixed(0)} ms)`));
+    });
+    svg.appendChild(svgEl("text", { x: m.l + 10, y: m.t + 14, fill: "var(--c-primary)", "font-size": 10.5, "font-weight": 600, "font-family": "var(--mono)" }, `Epithelium slope β = ${sc1.scaling_exponent_beta.toFixed(2)} (R² = ${sc1.scaling_loglog_r2.toFixed(3)})`));
   }
 
-  const catLabels = {
-    all: "All Categories",
-    software_audit: "Software Audits",
-    retrospective_benchmark: "Retrospective Benchmarks",
-    in_silico_rehearsal: "In-Silico Rehearsals"
-  };
-  const catFilters = document.getElementById("cat-filters");
-  const suiteFilters = document.getElementById("suite-filters");
-  let activeCat = "all";
-  let activeSuite = "All";
+  // Scoreboard filters
+  const catLabels = { all: "All", software_audit: "Software", retrospective_benchmark: "Retrospective", in_silico_rehearsal: "Rehearsals" };
+  const catShort = { software_audit: "Software", retrospective_benchmark: "Retrospective", in_silico_rehearsal: "Rehearsal" };
+  let activeCat = "all", activeSuite = "All", searchQ = "", failOnly = false;
+
+  const catWrap = document.getElementById("cat-filters");
+  Object.entries(catLabels).forEach(([k, lbl]) => {
+    const b = document.createElement("button");
+    b.textContent = lbl;
+    if (k === "all") b.classList.add("sel");
+    b.onclick = () => {
+      activeCat = k;
+      catWrap.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel");
+      drawTable();
+    };
+    catWrap.appendChild(b);
+  });
+
+  const suiteSel = document.getElementById("suite-select");
+  ["All", ...new Set(sc.map(r => r.suite))].forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s; opt.textContent = s === "All" ? "All suites" : s;
+    suiteSel.appendChild(opt);
+  });
+  suiteSel.addEventListener("change", () => { activeSuite = suiteSel.value; drawTable(); });
+  document.getElementById("ledger-search").addEventListener("input", e => { searchQ = e.target.value.trim().toLowerCase(); drawTable(); });
+  document.getElementById("chk-fail-only").addEventListener("change", e => { failOnly = e.target.checked; drawTable(); });
 
   function drawTable() {
-    const tbody = document.querySelector("#audit-table tbody");
     const rows = sc.filter(r =>
       (activeCat === "all" || r.category === activeCat) &&
-      (activeSuite === "All" || r.suite === activeSuite)
+      (activeSuite === "All" || r.suite === activeSuite) &&
+      (!failOnly || !r.passed) &&
+      (!searchQ || `${r.id} ${r.suite} ${r.tolerance} ${r.detail}`.toLowerCase().includes(searchQ))
     );
-    tbody.innerHTML = rows.map(r => `<tr>
-      <td><span class="pill info">${catLabels[r.category] || r.category}</span></td>
+    document.getElementById("ledger-count").textContent = `Showing ${rows.length} of ${sc.length} checks (${rows.filter(r => r.passed).length} pass, ${rows.filter(r => !r.passed).length} fail)`;
+    document.querySelector("#audit-table tbody").innerHTML = rows.map(r => `<tr>
+      <td><span class="mk-cat">${catShort[r.category] || r.category}</span></td>
       <td>${r.suite}</td>
       <td><code>${r.id}</code></td>
-      <td><span class="pill ${r.passed ? "pass" : "fail"}">${r.passed ? "PASS" : "FAIL"}</span></td>
+      <td>${mk(r.passed)}</td>
       <td><code>${r.tolerance}</code></td>
       <td>${r.detail}</td>
     </tr>`).join("");
   }
-  Object.entries(catLabels).forEach(([k, lbl]) => {
-    const b = document.createElement("button");
-    b.textContent = lbl; if (k === "all") b.classList.add("sel");
-    b.onclick = () => {
-      activeCat = k;
-      catFilters.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
-      b.classList.add("sel"); drawTable();
-    };
-    catFilters.appendChild(b);
-  });
-  ["All", ...new Set(sc.map(r => r.suite))].forEach(s => {
-    const b = document.createElement("button");
-    b.textContent = s; if (s === "All") b.classList.add("sel");
-    b.onclick = () => {
-      activeSuite = s;
-      suiteFilters.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
-      b.classList.add("sel"); drawTable();
-    };
-    suiteFilters.appendChild(b);
-  });
   drawTable();
 })();
 
-// ---------------- TAB 2: SKIN ----------------
+// =========================================================================
+// 02. RAT CORNEA (H2, H2b, 0D TEP COMPARATOR, C1/C3/C4)
+// =========================================================================
+(function renderCornea() {
+  const el = document.getElementById("tab-cornea");
+  const c = DATA.cornea;
+  if (!c) { el.innerHTML = `<p class="prose">No corneal run record found.</p>`; return; }
+
+  const checks = Object.entries(c.checks || {});
+  const passed = checks.filter(([, v]) => v.passed).length;
+  const preds = c.reported?.predictions?.value || [];
+  const sens = c.reported?.controls_and_sensitivity?.value;
+  const h2b = DATA.cornea_h2b;
+  const c34 = DATA.phase3?.cornea_c3c4?.reported?.rivals_c1_c3_c4?.value;
+
+  const h2bChecks = h2b ? Object.entries(h2b.checks || {}) : [];
+  const h2bPass = h2bChecks.filter(([, v]) => v.passed).length;
+  const diag = h2b?.reported?.diagnostics?.value || {};
+  const share = diag.normal_ion_current_share || {};
+  const clIn = h2b?.checks?.H2b_cl_influx?.value || {};
+  const hiK = h2b?.checks?.H2b_high_k_reversal?.value || {};
+
+  el.innerHTML = `
+    <div class="masthead">
+      <div class="kicker">Section 02 · Retrospective Corneal Validation &amp; 3-Way Rival Discrimination</div>
+      <h2>Rat Corneal Wound Currents: 3D GHK Solver vs. 0D Proportional-TEP Comparator</h2>
+      <p class="lede">Calibrated exclusively to intact normal rat cornea (TEP = 30.0 mV, [Cl⁻]<sub>i</sub> = 35.0 mM, 50/50 Na⁺/Cl⁻; zero fitting to wounds or drugs). On Ohmic H2, a trivial 0D intact-TEP rule clears 4/6 published criteria while the full 3D wound model clears 5/6—with <b>aminophylline (+56.2% vs. +7.6% 0D)</b> and two untouched Vieira 2011 ion-specific fluxes isolating what 3D transport adds. Passive failure on Cl⁻-free (−10.7% vs. +137%) narrows the active mechanism to rivals C3 and C4.</p>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat"><div class="s-lbl">Ohmic H2</div><div class="s-val">${passed} / ${checks.length}</div><div class="s-note">5/6 held-out drugs pass</div></div>
+      <div class="stat"><div class="s-lbl">GHK Shunt H2b</div><div class="s-val">${h2bPass} / ${h2bChecks.length}</div><div class="s-note">2/2 Vieira 2011 fluxes pass</div></div>
+      <div class="stat"><div class="s-lbl">0D TEP Comparator</div><div class="s-val">4 / 6</div><div class="s-note">Misses aminophylline (+7.6%)</div></div>
+      <div class="stat"><div class="s-lbl">3-Way Top Assay</div><div class="s-val">${c34 ? c34.ranked_discriminators[0].info_bits.toFixed(3) + " b" : "—"}</div><div class="s-note">I4 ATP/O₂ (max 1.585 bits)</div></div>
+      <div class="stat"><div class="s-lbl">Max KCL Error</div><div class="s-val">${(c.reported?.conservation?.value?.max_kcl ?? 0).toExponential(1)}</div><div class="s-note">Across 31 3D cornea runs</div></div>
+    </div>
+
+    <div class="block">
+      <div class="asym-col">
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 2.1 · Held-Out Multi-Drug Wound Current</span><span class="tag-ref">Reid 2005 · Vieira 2011</span></div>
+          <svg id="svg-cornea" class="chart" viewBox="0 0 640 340"></svg>
+          <figcaption><strong>3D wound model vs. 0D intact-TEP comparator and published vibrating-probe shifts.</strong> Notice aminophylline (+56.2% 3D vs. +7.6% 0D vs. +48% measured) and the Cl⁻-free passive failure (−9.1% vs. +137%).</figcaption>
+        </figure>
+        ${DATA.figures.cornea_3d ? `<figure class="darkroom"><div class="frame"><img src="${DATA.figures.cornea_3d}" alt="3D corneal epithelium wound" /></div><figcaption><strong>Plate 2A — 3D Rat Corneal Epithelium.</strong> 30 × 30 hexagonal prisms (50 µm thick) with 200 µm circular wound and outward radial electric field vectors.</figcaption></figure>` : ""}
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <h3>Held-Out Intervention Ledger vs. 0D Intact-TEP Baseline</h3>
+        <span class="tag-ref">runs/cornea/result.json · docs/project-critique.md</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="booktabs">
+          <thead><tr><th>ID</th><th>Intervention</th><th class="num">0D Intact TEP Δ%</th><th class="num">3D Wound Δ%</th><th class="num">Published Δ%</th><th>Verdict</th><th>Primary Source</th></tr></thead>
+          <tbody>
+            ${preds.map(p => {
+              const chk = c.checks?.[p.id];
+              const measTxt = p.measured_sem > 0 ? `${fmtPct(p.measured_pct)} ± ${p.measured_sem.toFixed(1)}%` : fmtPct(p.measured_pct);
+              return `<tr>
+                <td><code>${p.id}</code></td>
+                <td>${p.label}</td>
+                <td class="num">${fmtPct(p.intact_tep_change_pct ?? 0)} <span style="color:var(--ink-3)">(${(p.intact_tep_mV ?? 0).toFixed(1)} mV)</span></td>
+                <td class="num"><b>${fmtPct(p.predicted_pct)}</b></td>
+                <td class="num">${measTxt}</td>
+                <td>${mk(chk?.passed)}</td>
+                <td style="color:var(--ink-2)">${p.source}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    ${h2b ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>Follow-Up H2b: Ion-Resolved GHK Electrodiffusion &amp; Passive Cl⁻-Free Ceiling</h3>
+        <span class="tag-ref">runs/cornea-electrodiffusive/result.json · 0 free parameters</span>
+      </div>
+      <p class="prose">Upgrading tight junctions and wound shunts from Ohmic resistors to ion-resolved GHK electrodiffusion preserves symmetric-bath Ohmic invariance to <code>&lt; 1.4e-12%</code>, passes both untouched Vieira 2011 ion-specific wound-flux checks, and bounds every passive explanation of Cl⁻-free between <b>−27.1%</b> and <b>+5.9%</b>—proving active low-[Cl⁻] transport regulation is required.</p>
+      <div class="two-col">
+        <div class="tbl-wrap">
+          <table class="booktabs">
+            <thead><tr><th>H2b Check</th><th>Frozen Result</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td><code>H2b_cl_influx</code></td><td>Inward Cl⁻ <code>${(clIn.cl_outward_flux_nmol_cm2_s ?? 0).toFixed(2)} nmol/cm²/s</code> carrying <b>${((share.cl ?? 0) * 100).toFixed(1)}%</b> of wound current (Na⁺ ${((share.na ?? 0) * 100).toFixed(1)}%)</td><td>${mk(h2b.checks?.H2b_cl_influx?.passed)}</td></tr>
+              <tr><td><code>H2b_high_k_reversal</code></td><td>K⁺ reverses from <code>+${(hiK.normal_5mM_k_outward_nmol_cm2_s ?? 0).toFixed(3)}</code> to <code>${(hiK.high_k_20mM_k_outward_nmol_cm2_s ?? 0).toFixed(2)} nmol/cm²/s</code> in 20 mM K⁺</td><td>${mk(h2b.checks?.H2b_high_k_reversal?.passed)}</td></tr>
+              <tr><td><code>H2b_na_free</code></td><td><code>${fmtPct(h2b.checks?.H2b_na_free?.value?.predicted_pct ?? 0)}</code> vs. Reid 2005 <code>−60.5%</code></td><td>${mk(h2b.checks?.H2b_na_free?.passed)}</td></tr>
+              <tr><td><code>H2b_cl_free</code></td><td><code>${fmtPct(h2b.checks?.H2b_cl_free?.value?.predicted_pct ?? 0)}</code> (TEP ${(h2b.checks?.H2b_cl_free?.value?.intact_tep_mV ?? 0).toFixed(1)} mV) vs. <code>+137%</code></td><td>${mk(h2b.checks?.H2b_cl_free?.passed)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Passive Cl⁻-Free Variant</th><th class="num">TEP (mV)</th><th class="num">[Cl⁻]<sub>i</sub> (mM)</th><th class="num">Wound Δ%</th></tr></thead>
+            <tbody>
+              <tr><td>H2 Ohmic shunt</td><td class="num">34.3</td><td class="num">24.2</td><td class="num">−9.1%</td></tr>
+              <tr><td>H2b GHK free-solution</td><td class="num">${(diag.free_solution?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)}</td><td class="num">${(diag.free_solution?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)}</td><td class="num">${fmtPct(diag.free_solution?.H2_cl_free?.predicted_pct ?? 0)}</td></tr>
+              <tr><td>H2b + 10:1 anion-selective TJ</td><td class="num">${(diag.tj_anion_10x?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)}</td><td class="num">${(diag.tj_anion_10x?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)}</td><td class="num">${fmtPct(diag.tj_anion_10x?.H2_cl_free?.predicted_pct ?? 0)}</td></tr>
+              <tr><td>H2b + 10:1 cation-selective TJ</td><td class="num">${(diag.tj_cation_10x?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)}</td><td class="num">${(diag.tj_cation_10x?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)}</td><td class="num">${fmtPct(diag.tj_cation_10x?.H2_cl_free?.predicted_pct ?? 0)}</td></tr>
+              <tr><td>H2b + acute 0 s bath switch</td><td class="num">${(diag.acute_0s_switch?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)}</td><td class="num">${(diag.acute_0s_switch?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)}</td><td class="num">${fmtPct(diag.acute_0s_switch?.H2_cl_free?.predicted_pct ?? 0)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>` : ""}
+
+    ${c34 ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>3-Way Rival Discrimination: Passive C1 vs. Cl⁻/NKCC1 (C3) vs. ENaC Disinhibition (C4)</h3>
+        <span class="tag-ref">runs/phase3-cornea-c3c4/result.json · docs/cornea-prospective-protocol.md</span>
+      </div>
+      <p class="prose">Both external-[Cl⁻]<sub>ap</sub>-gated <b>C3</b> (<code>${c34.c3_calibration?.selected_f_max?.toFixed(2)}×</code> → +133.6%) and Collier &amp; Snyder 2009 ENaC disinhibition <b>C4</b> (<code>${c34.c4_calibration?.selected_f_max?.toFixed(2)}×</code> → +133.9%) clear all <b>6/6</b> H2 interventions with <b>0.0%</b> normal-ATS collateral shift. Intact-sheet O₂/ATP respirometry (<code>I4</code>) separates all three in a single assay (<b>1.576 / 1.585 bits</b>), backed by &gt;150% opposite-sign vibrating-probe splits.</p>
+      <div class="asym-col">
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 2.2 · Untouched Discriminator Signatures</span><span class="tag-ref">C1 vs. C3 vs. C4</span></div>
+          <svg id="svg-c34" class="chart" viewBox="0 0 600 300"></svg>
+          <figcaption><strong>Opposite-sign splits in Cl⁻-free ATS.</strong> DIDS/furosemide collapse C3 (−60%) while leaving C4 at +93% to +100%; amiloride reverses the split (+109% vs. −43%).</figcaption>
+        </figure>
+        <div class="tbl-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Assay (Cl⁻-free)</th><th class="num">C1</th><th class="num">C3</th><th class="num">C4</th><th class="num">Bits</th></tr></thead>
+            <tbody>
+              ${(c34.ranked_discriminators || []).map(r => `<tr>
+                <td><code>${r.id.replace("I", "I")}</code><br><span style="font-size:11px;color:var(--ink-3)">${r.label}</span></td>
+                <td class="num">${r.predictions[0].toFixed(1)} ${r.unit}</td>
+                <td class="num"><b>${r.predictions[1].toFixed(1)}</b></td>
+                <td class="num"><b>${r.predictions[2].toFixed(1)}</b></td>
+                <td class="num"><b>${r.info_bits.toFixed(3)}</b></td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>` : ""}
+
+    ${sens ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>Sensitivity Across Tear Depth &amp; Tight-Junction Resistance</h3>
+        <span class="tag-ref">Reported, not judged · Internal controls: basal ouabain ${(sens.controls?.ouabain_basal?.predicted_pct ?? 0).toFixed(1)}%</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="booktabs">
+          <thead><tr><th>Intervention</th><th class="num">Primary (2k Ω·cm²)</th><th class="num">1,000 µm Tear</th><th class="num">R<sub>t</sub> = 1,000</th><th class="num">R<sub>t</sub> = 4,000</th></tr></thead>
+          <tbody>
+            ${preds.map(p => {
+              const sVals = [
+                p.predicted_pct,
+                sens.deep_tear_bath_1000um?.deltas_pct?.[p.id],
+                sens.rt_1000_ohm_cm2?.deltas_pct?.[p.id],
+                sens.rt_4000_ohm_cm2?.deltas_pct?.[p.id],
+              ];
+              return `<tr><td><code>${p.id}</code></td>${sVals.map(v => `<td class="num">${v != null ? fmtPct(v) : "—"}</td>`).join("")}</tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>` : ""}
+  `;
+
+  // Fig 2.1: 3-bar Cornea chart (Published vs 0D TEP vs 3D Wound)
+  if (preds.length) {
+    const svg = document.getElementById("svg-cornea");
+    const W = 640, H = 340, m = { l: 56, r: 18, t: 38, b: 50 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const minY = -80, maxY = 155;
+    const sy = y => m.t + ph - ((y - minY) / (maxY - minY)) * ph;
+    const y0 = sy(0);
+
+    // Legend top
+    [["Published (Reid/Vieira)", "var(--ink)"], ["0D Intact-TEP Rule", "var(--c-slate)"], ["3D Wound Solver (C1)", "var(--c-primary)"]].forEach(([lbl, col], i) => {
+      const lx = m.l + i * 190;
+      svg.appendChild(svgEl("rect", { x: lx, y: 10, width: 10, height: 10, fill: col, rx: 1 }));
+      svg.appendChild(svgEl("text", { x: lx + 15, y: 19, fill: "var(--ink-2)", "font-size": 10.5 }, lbl));
+    });
+
+    [-80, -40, 0, 40, 80, 120].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "var(--rule-strong)" : "var(--rule-soft)", "stroke-width": y === 0 ? 1.2 : 1 }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, (y > 0 ? "+" : "") + y + "%"));
+    });
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+
+    const gw = pw / preds.length;
+    preds.forEach((p, i) => {
+      const gx = m.l + i * gw;
+      if (p.id === "H2_aminophylline" || p.id === "H2_cl_free") {
+        svg.appendChild(svgEl("rect", {
+          x: gx + 3, y: m.t, width: gw - 6, height: ph,
+          fill: p.id === "H2_aminophylline" ? "var(--c-band-ok)" : "var(--c-band-fail)"
+        }));
+      }
+      const bw = (gw - 22) / 3;
+      const startX = gx + 8;
+      const series = [
+        [p.measured_pct, "var(--ink)", "Published"],
+        [p.intact_tep_change_pct ?? 0, "var(--c-slate)", "0D Intact TEP"],
+        [p.predicted_pct, "var(--c-primary)", "3D Wound Model"]
+      ];
+      series.forEach(([val, col, nm], j) => {
+        const yv = sy(Math.max(minY, Math.min(maxY, val)));
+        const r = svgEl("rect", {
+          x: startX + j * (bw + 3), y: Math.min(yv, y0), width: bw,
+          height: Math.max(2, Math.abs(yv - y0)), fill: col, rx: 1
+        });
+        r.addEventListener("mousemove", e => showTip(e, `<b>${p.label}</b><br>${nm}: <b>${fmtPct(val)}</b><br>Published: ${fmtPct(p.measured_pct)}`));
+        r.addEventListener("mouseleave", hideTip);
+        svg.appendChild(r);
+      });
+      svg.appendChild(svgEl("text", { x: gx + gw / 2, y: H - 24, fill: "var(--ink-2)", "font-size": 10, "text-anchor": "middle" }, p.short_label || p.id));
+    });
+  }
+
+  // Fig 2.2: 3-way rival bar chart (I4 ATP, I1 DIDS, I2 Furo, I3 Amil)
+  if (c34) {
+    const svg = document.getElementById("svg-c34");
+    const byId = Object.fromEntries((c34.ranked_discriminators || []).map(r => [r.id, r]));
+    const keys = [
+      ["I4_cl_free_atp_power", "I4 ATP/O₂"],
+      ["I1_cl_free_plus_dids", "I1 +DIDS"],
+      ["I2_cl_free_plus_furosemide", "I2 +Furo"],
+      ["I3_cl_free_plus_amiloride", "I3 +Amil"]
+    ].filter(([k]) => byId[k]);
+    const W = 600, H = 300, m = { l: 54, r: 16, t: 36, b: 44 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const minY = -80, maxY = 125;
+    const sy = y => m.t + ph - ((y - minY) / (maxY - minY)) * ph;
+    const y0 = sy(0);
+
+    [["C1 Passive", "var(--c-slate)"], ["C3 Cl⁻/NKCC1 (3.25×)", "var(--c-ok)"], ["C4 ENaC Disinhib. (7.08×)", "var(--c-warn)"]].forEach(([lbl, col], i) => {
+      const lx = m.l + i * 175;
+      svg.appendChild(svgEl("rect", { x: lx, y: 10, width: 10, height: 10, fill: col, rx: 1 }));
+      svg.appendChild(svgEl("text", { x: lx + 14, y: 19, fill: "var(--ink-2)", "font-size": 10 }, lbl));
+    });
+    [-80, -40, 0, 40, 80, 120].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "var(--rule-strong)" : "var(--rule-soft)", "stroke-width": y === 0 ? 1.2 : 1 }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, (y > 0 ? "+" : "") + y + "%"));
+    });
+    const gw = pw / keys.length;
+    const cols = ["var(--c-slate)", "var(--c-ok)", "var(--c-warn)"];
+    const rNames = ["C1 Passive", "C3 Cl⁻/NKCC1", "C4 ENaC"];
+    keys.forEach(([k, lbl], i) => {
+      const item = byId[k];
+      const gx = m.l + i * gw + 14, bw = (gw - 34) / 3;
+      item.predictions.forEach((val, j) => {
+        const yv = sy(val);
+        const r = svgEl("rect", { x: gx + j * (bw + 3), y: Math.min(yv, y0), width: bw, height: Math.max(2, Math.abs(yv - y0)), fill: cols[j], rx: 1 });
+        r.addEventListener("mousemove", e => showTip(e, `<b>${item.label}</b><br>${rNames[j]}: <b>${fmtPct(val)}</b><br>3-way info: ${item.info_bits.toFixed(3)} bits`));
+        r.addEventListener("mouseleave", hideTip);
+        svg.appendChild(r);
+      });
+      svg.appendChild(svgEl("text", { x: gx + 1.5 * bw + 3, y: H - 20, fill: "var(--ink-2)", "font-size": 10.5, "text-anchor": "middle" }, lbl));
+    });
+  }
+})();
+
+// =========================================================================
+// 03. SKIN WOUND (H1, WIDTH-CONDITIONED BFI, RIVAL A vs C, 3D VIEWS)
+// =========================================================================
 (function renderSkin() {
-  const bfiKeys = Object.keys(DATA.bfi_series);
+  const el = document.getElementById("tab-skin");
+  const rc = DATA.rivals_c;
+  const r1c = rc?.checks?.R1c?.value;
+  const r2c = rc?.reported?.R2c?.value;
+  const bfiC = rc?.reported?.["R2c-bfi-forward-model"]?.value;
+  const r3c = rc?.checks?.R3c?.value;
+
+  el.innerHTML = `
+    <div class="masthead">
+      <div class="kicker">Section 03 · Mouse &amp; Forearm Skin Electrophysiology (H1, R1–R3c)</div>
+      <h2>The Amiloride Failure, Probe Forward Modeling &amp; Rival A vs. Rival C</h2>
+      <p class="lede">Full ENaC block predicts a 97.15% mouse wound-field reduction (and 96.94–97.14% across five wound widths under the 320 × 700 µm Kelvin probe) against Nuccitelli 2008's 64 ± 7%. Wound-edge Cl⁻ currents (Rival B/B2) fail to fit 64%, leaving limited penetration (<b>Rival A</b>, d* ≈ 177 µm) vs. a <b>7.42%</b> amiloride-insensitive apical cation battery (<b>Rival C</b>)—which separate with opposite sign even on Nuccitelli's existing BFI instrument.</p>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat"><div class="s-lbl">H1 Prediction</div><div class="s-val" style="color:var(--c-fail)">97.2%</div><div class="s-note">vs. 64 ± 7% measured (FAIL)</div></div>
+      <div class="stat"><div class="s-lbl">Rival A Access</div><div class="s-val">${r1c ? r1c.A_d_star_um.toFixed(0) + " µm" : "177 µm"}</div><div class="s-note">Predicts +164.8% far-band rise</div></div>
+      <div class="stat"><div class="s-lbl">Rival C Share</div><div class="s-val">${r1c ? (r1c.C_alpha_insens * 100).toFixed(2) + "%" : "—"}</div><div class="s-note">Holds 36% field via GHK sat.</div></div>
+      <div class="stat"><div class="s-lbl">A vs. C Separation</div><div class="s-val">${r3c ? r3c.best_primary_separation_sd.toFixed(2) + " SD" : "—"}</div><div class="s-note">${r3c ? r3c.best_primary_mutual_info_bits.toFixed(3) + " bits on I3 far band" : ""}</div></div>
+      <div class="stat"><div class="s-lbl">Skin ATP Power</div><div class="s-val">${r1c ? r1c.baseline_sheet_atp_uW_cm2.A.toFixed(2) + " µW/cm²" : "—"}</div><div class="s-note">Layer 0 (1,802 live cells)</div></div>
+    </div>
+
+    <div class="block">
+      <div class="two-col">
+        <figure class="plate">
+          <div class="plate-top">
+            <span class="plate-id">Fig. 3.1 · 320 × 700 µm Kelvin BFI Forward Model</span>
+            <div class="seg" id="width-buttons"></div>
+          </div>
+          <svg id="svg-bfi" class="chart" viewBox="0 0 600 295"></svg>
+          <figcaption><strong>Width-conditioned surface-averaged wound field.</strong> <span id="bfi-stats"></span> Dashed amber rule: Nuccitelli 2008 measured 177 mV/mm.</figcaption>
+        </figure>
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 3.2 · H1 Amiloride Block Variants</span><span class="tag-ref">runs/skin-amiloride/</span></div>
+          <svg id="svg-h1" class="chart" viewBox="0 0 600 295"></svg>
+          <figcaption><strong>Uniform fractional block vs. spatially limited penetration.</strong> Shaded band: measured 64 ± 7%. Full uniform block hits 97% regardless of wound width (40–800 µm).</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    ${r1c ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>Rival A (Limited Penetration) vs. Rival C (Amiloride-Insensitive Apical Battery)</h3>
+        <span class="tag-ref">runs/skin-rivals-c/result.json · R3c PASS · R1c FAIL (preserved honestly)</span>
+      </div>
+      <p class="prose">Nonlinear GHK apical saturation means just <b>${(r1c.C_alpha_insens * 100).toFixed(2)}%</b> amiloride-insensitive apical Na⁺ conductance (<code>2.21×10⁻¹⁷ m²/s</code>) reproduces 63.99% near-wound reduction and exact 21.28 mV intact mouse battery (<code>R1c</code> records FAIL strictly because the imported frozen R1 Rival A value 65.16% sits 0.16 pp above ±1 pp). Both point scans (<b>+164.8% vs. −59.6%</b>, 9.66 SD) and Nuccitelli's existing BFI probe (<b>+87.2% vs. −60.8%</b>) separate the two rivals with opposite sign.</p>
+      <div class="asym-col">
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 3.3 · Signed Change Under 1 mM Amiloride</span><span class="tag-ref">Rival A vs. Rival C</span></div>
+          <svg id="svg-rival-c" class="chart" viewBox="0 0 600 295"></svg>
+          <figcaption><strong>Opposite-sign experimental discriminator.</strong> Whole-skin ATP respirometry (<code>I6</code>) has weak SNR (0.44 SD) because basal/spinous cells dominate epidermal ATP load; far-band field (<code>I3</code>) and unwounded intact battery (<code>I5</code>) are decisive.</figcaption>
+        </figure>
+        <div class="tbl-wrap">
+          <table class="booktabs compact">
+            <thead><tr><th>Observable (1 mM Amil.)</th><th class="num">Rival A</th><th class="num">Rival C</th><th class="num">Sep. (SD)</th><th>Design</th></tr></thead>
+            <tbody>
+              <tr><td>Near 20–100 µm (cal.)</td><td class="num">${fmtPct(-100 * r1c.amiloride_reduction_20_100.A)}</td><td class="num">${fmtPct(-100 * r1c.amiloride_reduction_20_100.C)}</td><td class="num">—</td><td>Matched</td></tr>
+              <tr><td><b>I3</b> Far 200–400 µm (pt)</td><td class="num"><b>${fmtPct(-100 * r2c.I3_amiloride_far_band.A)}</b></td><td class="num"><b>${fmtPct(-100 * r2c.I3_amiloride_far_band.C)}</b></td><td class="num"><b>${r3c.per_intervention.I3_amiloride_far_band.separation_in_sd.toFixed(2)}</b></td><td>n ≥ 6</td></tr>
+              <tr><td><b>I3</b> Far (320×700 BFI)</td><td class="num"><b>${fmtPct(-100 * bfiC.I3_amiloride_far_band.A)}</b></td><td class="num"><b>${fmtPct(-100 * bfiC.I3_amiloride_far_band.C)}</b></td><td class="num">148 pp</td><td>Existing BFI</td></tr>
+              <tr><td><b>I5</b> Intact (&gt;300 µm)</td><td class="num">${fmtPct(-100 * r2c.I5_intact_battery_under_amiloride.A)}</td><td class="num"><b>${fmtPct(-100 * r2c.I5_intact_battery_under_amiloride.C)}</b></td><td class="num"><b>${r3c.per_intervention.I5_intact_battery_under_amiloride.separation_in_sd.toFixed(2)}</b></td><td>No wound</td></tr>
+              <tr><td><b>I6</b> Skin ATP power</td><td class="num">${fmtPct(100 * r2c.I6_skin_atp_power.A, 2)}</td><td class="num">${fmtPct(100 * r2c.I6_skin_atp_power.C, 2)}</td><td class="num">${r3c.per_intervention.I6_skin_atp_power.separation_in_sd.toFixed(2)}</td><td>Low SNR</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>` : ""}
+
+    <div class="block">
+      <div class="block-head">
+        <h3>3D Anatomy, Molecular Nanoscope &amp; Rival A Spatial Profile</h3>
+        <span class="tag-ref">docs/skin.md · docs/nanoscope.md</span>
+      </div>
+      <div class="two-col">
+        ${DATA.figures.nanoscope ? `<figure class="darkroom"><div class="frame"><img src="${DATA.figures.nanoscope}" alt="Molecular nanoscope" /></div><figcaption><strong>Plate 3A — Apical Granular Membrane Nanoscope.</strong> PDB ion channels &amp; pumps (ENaC 6BQN, TWIK-1 3UKM, Na/K-ATPase 7E20) instanced at counts derived from per-face conductances.</figcaption></figure>` : ""}
+        ${DATA.figures.rival_a_profile ? `<figure class="plate"><img src="${DATA.figures.rival_a_profile}" style="width:100%;height:auto;display:block" alt="Rival A spatial profile" /><figcaption><strong>Plate 3B — Rival A Sub-Corneal Spatial Field Profile.</strong> Limited access (~177 µm) shifts the electric field peak outward from the wound edge to the drug boundary.</figcaption></figure>` : ""}
+      </div>
+    </div>
+  `;
+
+  // Interactive BFI chart
+  const bfiKeys = Object.keys(DATA.bfi_series || {});
   let activeKey = bfiKeys.includes("w120") ? "w120" : bfiKeys[0];
   const btnWrap = document.getElementById("width-buttons");
-
   function drawBfi() {
     const svg = document.getElementById("svg-bfi"); svg.innerHTML = "";
     if (!activeKey) return;
     const s = DATA.bfi_series[activeKey];
-    const W = 640, H = 310, m = { l: 58, r: 22, t: 24, b: 44 };
+    const W = 600, H = 295, m = { l: 54, r: 18, t: 32, b: 40 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const maxX = Math.max(...s.dist_um, 400), maxY = 195;
     const sx = x => m.l + (x / maxX) * pw;
     const sy = y => m.t + ph - (y / maxY) * ph;
 
-    // Grid
-    [0, 50, 100, 150, 177].forEach(y => {
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 177 ? "#ffb84d" : "#223044", "stroke-dasharray": y === 177 ? "5,4" : "" }));
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: y === 177 ? "#ffb84d" : "#93a6be", "font-size": 11, "text-anchor": "end", "font-family": "monospace" }, y));
-    });
-    svg.appendChild(svgEl("text", { x: W - m.r - 4, y: sy(177) - 5, fill: "#ffb84d", "font-size": 10, "text-anchor": "end", "font-family": "monospace" }, "Nuccitelli 2008: 177 mV/mm"));
-    [0, 100, 200, 300, 400].forEach(x => {
-      svg.appendChild(svgEl("text", { x: sx(x), y: H - 18, fill: "#93a6be", "font-size": 11, "text-anchor": "middle", "font-family": "monospace" }, x + " µm"));
-    });
-    svg.appendChild(svgEl("text", { x: 16, y: H / 2, fill: "#93a6be", "font-size": 11, transform: `rotate(-90 16 ${H / 2})`, "text-anchor": "middle" }, "|BFI Field| (mV/mm)"));
+    // Legend top
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l + 18, y1: 14, y2: 14, stroke: "var(--c-primary)", "stroke-width": 2.4 }));
+    svg.appendChild(svgEl("text", { x: m.l + 23, y: 18, fill: "var(--ink-2)", "font-size": 10.5 }, `Unblocked (${s.width_um} µm)`));
+    svg.appendChild(svgEl("line", { x1: m.l + 180, x2: m.l + 198, y1: 14, y2: 14, stroke: "var(--c-fail)", "stroke-width": 2.2, "stroke-dasharray": "5,3" }));
+    svg.appendChild(svgEl("text", { x: m.l + 203, y: 18, fill: "var(--ink-2)", "font-size": 10.5 }, "1 mM Amiloride"));
 
-    // All widths faint background
+    [0, 50, 100, 150, 177].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 177 ? "var(--c-warn)" : "var(--rule-soft)", "stroke-dasharray": y === 177 ? "5,4" : "" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: y === 177 ? "var(--c-warn)" : "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, y));
+    });
+    svg.appendChild(svgEl("text", { x: W - m.r - 4, y: sy(177) - 5, fill: "var(--c-warn)", "font-size": 9.5, "text-anchor": "end", "font-family": "var(--mono)" }, "Nuccitelli 2008: 177 mV/mm"));
+    [0, 100, 200, 300, 400].forEach(x => {
+      svg.appendChild(svgEl("text", { x: sx(x), y: H - 16, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "middle", "font-family": "var(--mono)" }, x + " µm"));
+    });
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+
     bfiKeys.forEach(k => {
       const it = DATA.bfi_series[k];
       const pts = it.dist_um.map((x, i) => `${sx(x)},${sy(it.unblocked_field[i])}`).join(" ");
-      svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: k === activeKey ? "#4ea8ff" : "#2d4361", "stroke-width": k === activeKey ? 3 : 1.2 }));
+      svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: k === activeKey ? "var(--c-primary)" : "var(--rule)", "stroke-width": k === activeKey ? 2.5 : 1.1 }));
     });
     const ptsBlk = s.dist_um.map((x, i) => `${sx(x)},${sy(s.amiloride_field[i])}`).join(" ");
-    svg.appendChild(svgEl("polyline", { points: ptsBlk, fill: "none", stroke: "#ff6b6b", "stroke-width": 2.4, "stroke-dasharray": "6,3" }));
-
-    // Legend
-    svg.appendChild(svgEl("line", { x1: m.l + 10, x2: m.l + 32, y1: m.t + 10, y2: m.t + 10, stroke: "#4ea8ff", "stroke-width": 3 }));
-    svg.appendChild(svgEl("text", { x: m.l + 38, y: m.t + 14, fill: "#e6edf6", "font-size": 11 }, `Unblocked (width ${s.width_um} µm)`));
-    svg.appendChild(svgEl("line", { x1: m.l + 225, x2: m.l + 247, y1: m.t + 10, y2: m.t + 10, stroke: "#ff6b6b", "stroke-width": 2.4, "stroke-dasharray": "6,3" }));
-    svg.appendChild(svgEl("text", { x: m.l + 253, y: m.t + 14, fill: "#e6edf6", "font-size": 11 }, "1 mM Amiloride"));
-
+    svg.appendChild(svgEl("polyline", { points: ptsBlk, fill: "none", stroke: "var(--c-fail)", "stroke-width": 2.2, "stroke-dasharray": "5,3" }));
     document.getElementById("bfi-stats").textContent =
-      `Width ${s.width_um} µm | BFI 0–100 µm: ${s.unblocked_0_100.toFixed(2)} → ${s.amiloride_0_100.toFixed(2)} mV/mm ` +
-      `(${s.reduction_pct.toFixed(2)}% drop) | Point field 0–100 µm: ${s.point_0_100.toFixed(1)} mV/mm`;
+      `BFI 0–100 µm: ${s.unblocked_0_100.toFixed(1)} → ${s.amiloride_0_100.toFixed(1)} mV/mm (${s.reduction_pct.toFixed(2)}% drop; point field ${s.point_0_100.toFixed(1)} mV/mm).`;
   }
-
   bfiKeys.forEach(k => {
     const b = document.createElement("button");
-    b.textContent = DATA.bfi_series[k].width_um + " µm";
+    b.textContent = DATA.bfi_series[k].width_um + "µm";
     if (k === activeKey) b.classList.add("sel");
     b.onclick = () => {
       activeKey = k;
@@ -641,425 +1284,90 @@ function svgEl(tag, attrs, text) {
   });
   drawBfi();
 
-  // H1 bar chart
-  const h1 = DATA.h1_variants;
+  // H1 variants bar chart
+  const h1 = DATA.h1_variants || {};
   const svgH1 = document.getElementById("svg-h1");
-  const items = [
-    ["uniform_25", "25% unif"], ["uniform_50", "50% unif"], ["uniform_75", "75% unif"],
-    ["uniform_90", "90% unif"], ["primary", "100% full"], ["within_50", "≤50 µm"],
-    ["within_100", "≤100 µm"], ["within_200", "≤200 µm"]
+  const hItems = [
+    ["uniform_25", "25%"], ["uniform_50", "50%"], ["uniform_75", "75%"],
+    ["uniform_90", "90%"], ["primary", "100%"], ["within_50", "≤50µm"],
+    ["within_100", "≤100µm"], ["within_200", "≤200µm"]
   ].filter(([k]) => h1[k] !== undefined);
-  const W = 640, H = 310, m = { l: 54, r: 20, t: 24, b: 54 };
-  const pw = W - m.l - m.r, ph = H - m.t - m.b;
-  const sy = y => m.t + ph - (y / 105) * ph;
-  // Measured band 64 +- 7%
-  svgH1.appendChild(svgEl("rect", { x: m.l, y: sy(71), width: pw, height: sy(57) - sy(71), fill: "rgba(61,220,151,.18)" }));
-  svgH1.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(64), y2: sy(64), stroke: "#3ddc97", "stroke-dasharray": "5,4" }));
-  svgH1.appendChild(svgEl("text", { x: m.l + 6, y: sy(64) - 5, fill: "#3ddc97", "font-size": 10, "font-family": "monospace" }, "Measured 64 ± 7% (Nuccitelli 2008)"));
-  [0, 25, 50, 75, 100].forEach(y => {
-    svgH1.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 11, "text-anchor": "end", "font-family": "monospace" }, y + "%"));
-  });
-  const bw = pw / items.length;
-  items.forEach(([k, lbl], i) => {
-    const val = h1[k] * 100;
-    const x = m.l + i * bw + 8, w = bw - 16;
-    const isHit = Math.abs(val - 64) <= 14;
-    const color = k === "primary" ? "#ff6b6b" : (isHit ? "#3ddc97" : "#4ea8ff");
-    const rect = svgEl("rect", { x, y: sy(val), width: w, height: sy(0) - sy(val), fill: color, rx: 4 });
-    rect.addEventListener("mousemove", e => showTip(e, `${lbl}: <b>${val.toFixed(1)}%</b> reduction`));
-    rect.addEventListener("mouseleave", hideTip);
-    svgH1.appendChild(rect);
-    svgH1.appendChild(svgEl("text", { x: x + w / 2, y: sy(val) - 5, fill: "#e6edf6", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, val.toFixed(0) + "%"));
-    svgH1.appendChild(svgEl("text", { x: x + w / 2, y: H - 24, fill: "#93a6be", "font-size": 10, "text-anchor": "middle" }, lbl));
-  });
-
-  // Embedded images
-  [["skin_3d", "fig-skin-3d", "Rendered from forearm skin bundle (frame 40, post-incision)"],
-   ["nanoscope", "fig-nanoscope", "Rendered apical granular patch with PDB ion channels & pumps"],
-   ["rival_a_profile", "fig-rival-a", "Rival A spatial profile beneath stratum corneum (docs/figures/rival-a-amiloride-profile.png)"]
-  ].forEach(([key, elId, cap]) => {
-    const el = document.getElementById(elId);
-    if (DATA.figures[key]) el.innerHTML = `<img src="${DATA.figures[key]}" /><div class="fig-cap">${cap}</div>`;
-    else el.innerHTML = `<div class="sub">Figure not rendered yet.</div>`;
-  });
-
-  if (DATA.rivals_c && DATA.rivals_c.checks && DATA.rivals_c.checks.R1c) {
-    const r1c = DATA.rivals_c.checks.R1c.value;
-    const r2c = DATA.rivals_c.reported?.R2c?.value || {};
-    const bfi = DATA.rivals_c.reported?.["R2c-bfi-forward-model"]?.value || {};
-    const r3c = DATA.rivals_c.checks.R3c?.value || {};
-    const per = r3c.per_intervention || {};
-    const fmtSigned = v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
-    const rows = [
-      ["Near wound 20–100 µm (point, cal.)", -100 * r1c.amiloride_reduction_20_100.A, -100 * r1c.amiloride_reduction_20_100.C, "Calibrated to −64%", "—"],
-      ["I3 Far band 200–400 µm (point)", -100 * r2c.I3_amiloride_far_band.A, -100 * r2c.I3_amiloride_far_band.C, `${per.I3_amiloride_far_band.separation_in_sd.toFixed(2)} SD · ${per.I3_amiloride_far_band.mutual_info_bits.toFixed(3)} bits`, "n ≥ 6 wounds/arm"],
-      ["I3 Far band 200–400 µm (320×700 µm BFI)", -100 * bfi.I3_amiloride_far_band.A, -100 * bfi.I3_amiloride_far_band.C, "148 pp opposite sign on existing BFI!", "n ≥ 6 wounds/arm"],
-      ["I5 Intact battery (>300 µm, unwounded)", -100 * r2c.I5_intact_battery_under_amiloride.A, -100 * r2c.I5_intact_battery_under_amiloride.C, `${per.I5_intact_battery_under_amiloride.separation_in_sd.toFixed(2)} SD · ${per.I5_intact_battery_under_amiloride.mutual_info_bits.toFixed(3)} bits`, "n ≥ 6 sites (no wound)"],
-      ["I6 Whole-skin ATP power (Layer 0)", 100 * r2c.I6_skin_atp_power.A, 100 * r2c.I6_skin_atp_power.C, `${per.I6_skin_atp_power.separation_in_sd.toFixed(2)} SD (5% CV · weak)`, "Not recommended"]
-    ];
-    document.getElementById("rival-c-card").innerHTML = `<div class="card">
-      <h2>Skin Rival A vs. Rival C (Amiloride-Insensitive Apical Battery) &amp; Layer 0 Energetics</h2>
-      <p class="sub">Frozen record <code>runs/skin-rivals-c/result.json</code> (<code>R3c PASS</code>: <b>${(r3c.best_primary_separation_sd ?? 0).toFixed(2)} SD</b>, <b>${(r3c.best_primary_mutual_info_bits ?? 0).toFixed(3)} bits</b>; <code>R1c FAIL</code> preserved honestly because the frozen R1 Rival A reference <code>65.16%</code> sits 0.16 pp above ±1 pp, while Rival C hits <code>63.99%</code>). Only <b>${(r1c.C_alpha_insens * 100).toFixed(2)}%</b> amiloride-insensitive apical Na⁺ share holds 36% of the wound field via GHK saturation. Baseline skin ATP power: <code>${r1c.baseline_sheet_atp_uW_cm2.A.toFixed(2)} µW/cm²</code>.</p>
-      <table>
-        <thead><tr><th>Observable under 1 mM Amiloride</th><th>Rival A (d* = ${r1c.A_d_star_um.toFixed(0)} µm)</th><th>Rival C (${(r1c.C_alpha_insens * 100).toFixed(2)}% insens.)</th><th>Separation &amp; Info</th><th>Practical Design</th></tr></thead>
-        <tbody>${rows.map(([lbl, va, vc, sep, n]) => `<tr>
-          <td>${lbl}</td>
-          <td><code>${fmtSigned(va)}</code></td>
-          <td><b><code>${fmtSigned(vc)}</code></b></td>
-          <td>${sep}</td>
-          <td>${n}</td>
-        </tr>`).join("")}</tbody>
-      </table>
-    </div>`;
-  }
-})();
-
-// ---------------- TAB 3: CELLGEMMA ----------------
-(function renderCellGemma() {
-  const g5Keys = Object.keys(DATA.g5_profiles);
-  const kpis = [
-    { lbl: "Panel Token Coverage", val: "47/47 (100%)", note: "Whole-gene tokens + KG sentences" },
-    { lbl: "Top-1,000 Source: (G5)", val: "10–12 / 47", note: "Channels below rank 1,000 in HPA KCs" },
-    { lbl: "Tahoe Matched Jaccard", val: "0.50 – 0.60", note: "Bridge delta: < 1.1 mV, < 0.5% field" },
-    { lbl: "OOD HPA KC Jaccard", val: "0.18 – 0.22", note: "2.5–3× lower; zero-shift 'down' bias" }
-  ];
-  document.getElementById("cg-kpis").innerHTML = kpis.map(k =>
-    `<div class="kpi"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="note">${k.note}</div></div>`
-  ).join("");
-
-  // G5 waterfall
-  let activeG5 = g5Keys[1] || g5Keys[0];
-  const g5Btns = document.getElementById("g5-buttons");
-  function drawG5() {
-    const svg = document.getElementById("svg-g5"); svg.innerHTML = "";
-    if (!activeG5) return;
-    const rows = DATA.g5_profiles[activeG5];
-    const W = 1200, H = 350, m = { l: 58, r: 24, t: 26, b: 86 };
+  if (hItems.length) {
+    const W = 600, H = 295, m = { l: 48, r: 16, t: 28, b: 40 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const maxLog = Math.log10(20000);
-    // Plot log10(rank) inverted so rank 1 is tallest!
-    const sy = r => {
-      if (!r) return m.t + ph;
-      const frac = 1 - Math.log10(Math.max(1, r)) / maxLog;
-      return m.t + ph - frac * ph;
-    };
-    const yCut = sy(1000);
-    svg.appendChild(svgEl("rect", { x: m.l, y: m.t, width: pw, height: yCut - m.t, fill: "rgba(61,220,151,.07)" }));
-    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: yCut, y2: yCut, stroke: "#ff6b6b", "stroke-width": 2, "stroke-dasharray": "6,4" }));
-    svg.appendChild(svgEl("text", { x: W - m.r - 6, y: yCut - 6, fill: "#ff6b6b", "font-size": 11, "text-anchor": "end", "font-family": "monospace" }, "Rank 1,000 cutoff (CellGemma Source: limit)"));
-    [1, 10, 100, 1000, 10000].forEach(r => {
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(r) + 4, fill: "#93a6be", "font-size": 10, "text-anchor": "end", "font-family": "monospace" }, "#" + r));
+    const sy = y => m.t + ph - (y / 106) * ph;
+    svgH1.appendChild(svgEl("rect", { x: m.l, y: sy(71), width: pw, height: sy(57) - sy(71), fill: "var(--c-band-ok)" }));
+    svgH1.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(64), y2: sy(64), stroke: "var(--c-ok)", "stroke-dasharray": "5,4" }));
+    svgH1.appendChild(svgEl("text", { x: m.l + 6, y: sy(71) - 5, fill: "var(--c-ok)", "font-size": 9.5, "text-anchor": "start", "font-family": "var(--mono)" }, "Measured 64 ± 7% (Nuccitelli 2008)"));
+    [0, 25, 50, 75, 100].forEach(y => {
+      svgH1.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "var(--rule-soft)" }));
+      svgH1.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, y + "%"));
     });
-    const bw = pw / rows.length;
-    const catCol = {
-      na_channel: "#4ea8ff", nonselective_cation: "#64dfdf", k_channel: "#b388ff",
-      cl_channel: "#ffb84d", pump: "#3ddc97", gap_junction: "#f78fb3",
-      tight_junction: "#f5cd79", cotransporter_exchanger: "#778ca3",
-      stratum_marker: "#a5b1c2", migration_marker: "#d1d8e0"
-    };
-    rows.forEach((r, i) => {
-      const x = m.l + i * bw + 2, w = Math.max(4, bw - 4);
-      const y = sy(r.rank);
-      const rect = svgEl("rect", {
-        x, y, width: w, height: Math.max(2, sy(20000) - y),
-        fill: r.visible ? (catCol[r.category] || "#3ddc97") : "rgba(147,166,190,.38)",
-        stroke: r.visible ? "#3ddc97" : "none", "stroke-width": 1, rx: 2
-      });
-      rect.addEventListener("mousemove", e => showTip(e,
-        `<b>${r.symbol}</b> (${r.category})<br>Rank: <b>${r.rank ? "#" + r.rank : "zero"}</b> · log1p(nCPM): ${r.expr}<br>` +
-        `Evidence: ${r.evidence}<br>In top-1000 Source: <b>${r.visible ? "YES" : "NO"}</b>`
-      ));
+    svgH1.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    svgH1.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    const bw = pw / hItems.length;
+    hItems.forEach(([k, lbl], i) => {
+      const val = h1[k] * 100;
+      const x = m.l + i * bw + 8, w = bw - 16;
+      const col = k === "primary" ? "var(--c-fail)" : (Math.abs(val - 64) <= 14 ? "var(--c-ok)" : "var(--c-primary)");
+      const rect = svgEl("rect", { x, y: sy(val), width: w, height: sy(0) - sy(val), fill: col, rx: 1 });
+      rect.addEventListener("mousemove", e => showTip(e, `${lbl}: <b>${val.toFixed(1)}%</b> wound-field drop`));
       rect.addEventListener("mouseleave", hideTip);
-      svg.appendChild(rect);
-      svg.appendChild(svgEl("text", {
-        x: x + w / 2, y: H - m.b + 8, fill: r.visible ? "#e6edf6" : "#7e93ad",
-        "font-size": 9.5, "font-family": "monospace",
-        transform: `rotate(62 ${x + w / 2} ${H - m.b + 8})`
-      }, r.symbol));
+      svgH1.appendChild(rect);
+      svgH1.appendChild(svgEl("text", { x: x + w / 2, y: sy(val) - 5, fill: "var(--ink)", "font-size": 9.5, "text-anchor": "middle", "font-family": "var(--mono)" }, val.toFixed(0)));
+      svgH1.appendChild(svgEl("text", { x: x + w / 2, y: H - 18, fill: "var(--ink-2)", "font-size": 9.5, "text-anchor": "middle" }, lbl));
     });
   }
-  g5Keys.forEach(k => {
-    const b = document.createElement("button"); b.textContent = k;
-    if (k === activeG5) b.classList.add("sel");
-    b.onclick = () => {
-      activeG5 = k;
-      g5Btns.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
-      b.classList.add("sel"); drawG5();
-    };
-    g5Btns.appendChild(b);
-  });
-  drawG5();
 
-  // Jaccard stability bar chart
-  (function drawJaccard() {
-    const svg = document.getElementById("svg-jaccard");
-    const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
-    const kc = DATA.screens.keratinocyte;
-    const groups = [
-      ["Tahoe (matched)", avg(DATA.screens.tahoe.map(r => r.jaccard).filter(v => v != null)), "#3ddc97"],
-      ["K562 CRISPR", avg(DATA.screens.k562.map(r => r.jaccard).filter(v => v != null)), "#4ea8ff"],
-      ["HPA Cytokines", avg(kc.filter(r => r.perturbation.startsWith("cytokine")).map(r => r.jaccard)), "#ffb84d"],
-      ["HPA CRISPR KO", avg(kc.filter(r => r.perturbation.startsWith("ko")).map(r => r.jaccard)), "#ff6b6b"],
-      ["HPA Drugs", avg(kc.filter(r => r.perturbation.startsWith("drug")).map(r => r.jaccard)), "#ff6b6b"]
-    ];
-    const W = 640, H = 290, m = { l: 54, r: 20, t: 24, b: 56 };
+  // Fig 3.3: Rival A vs Rival C chart
+  if (r1c) {
+    const svg = document.getElementById("svg-rival-c");
+    const W = 600, H = 295, m = { l: 54, r: 16, t: 36, b: 44 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const sy = y => m.t + ph - (y / 0.7) * ph;
-    [0, 0.2, 0.4, 0.6].forEach(y => {
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "#223044" }));
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 11, "text-anchor": "end", "font-family": "monospace" }, y.toFixed(1)));
-    });
-    const bw = pw / groups.length;
-    groups.forEach(([lbl, val, col], i) => {
-      const x = m.l + i * bw + 14, w = bw - 28;
-      svg.appendChild(svgEl("rect", { x, y: sy(val), width: w, height: sy(0) - sy(val), fill: col, rx: 5 }));
-      svg.appendChild(svgEl("text", { x: x + w / 2, y: sy(val) - 6, fill: "#e6edf6", "font-size": 11, "text-anchor": "middle", "font-family": "monospace" }, val.toFixed(3)));
-      svg.appendChild(svgEl("text", { x: x + w / 2, y: H - 24, fill: "#93a6be", "font-size": 10.5, "text-anchor": "middle" }, lbl));
-    });
-  })();
-
-  // Bridge comparison bar chart
-  (function drawBridge() {
-    const svg = document.getElementById("svg-bridge");
-    const kb = DATA.bridges.keratinocyte;
-    const tb = DATA.bridges.tahoe;
-    if (!kb) return;
-    const b0 = kb.static_baseline;
-    const rows = [
-      ["Tahoe Ani9\n(strong)", tb ? (tb.comparisons[3]?.delta_vs_static_baseline.battery_intact_mV / b0.battery_intact_mV * 100) : 0, tb ? (-tb.comparisons[3]?.delta_vs_static_baseline.field_beneath_corneum_20_60um_mV_per_mm / b0.field_beneath_corneum_20_60um_mV_per_mm * 100) : 0],
-      ...kb.comparisons.filter(c =>
-        c.scenario.includes("basal-keratinocytes-cytokine-ifng") ||
-        c.scenario.includes("basal-keratinocytes-drug-pge2") ||
-        c.scenario.includes("suprabasal-keratinocytes-drug-amiloride") ||
-        c.scenario.includes("suprabasal-keratinocytes-drug-pge2") ||
-        c.scenario.includes("suprabasal-keratinocytes-ko-trpv3")
-      ).map(c => {
-        const tag = c.applied_genes.map(g => g.symbol).join("+");
-        const db = c.delta_vs_static_baseline.battery_intact_mV / b0.battery_intact_mV * 100;
-        const df = -c.delta_vs_static_baseline.field_beneath_corneum_20_60um_mV_per_mm / b0.field_beneath_corneum_20_60um_mV_per_mm * 100;
-        return [tag, db, df];
-      })
-    ];
-    const W = 640, H = 290, m = { l: 54, r: 20, t: 28, b: 64 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const sy = y => m.t + (Math.abs(y) / 34) * ph;
-    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: m.t, y2: m.t, stroke: "#93a6be" }));
-    [0, -10, -20, -30].forEach(y => {
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "#223044" }));
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, y + "%"));
-    });
-    const gw = pw / rows.length;
-    rows.forEach(([lbl, db, df], i) => {
-      const gx = m.l + i * gw + 10, bw = (gw - 24) / 2;
-      const r1 = svgEl("rect", { x: gx, y: m.t, width: bw, height: Math.max(2, sy(db) - m.t), fill: "#4ea8ff", rx: 3 });
-      const r2 = svgEl("rect", { x: gx + bw + 4, y: m.t, width: bw, height: Math.max(2, sy(df) - m.t), fill: "#ffb84d", rx: 3 });
-      r1.addEventListener("mousemove", e => showTip(e, `${lbl}<br>Battery Δ: <b>${db.toFixed(1)}%</b>`));
-      r2.addEventListener("mousemove", e => showTip(e, `${lbl}<br>Wound field Δ: <b>${df.toFixed(1)}%</b>`));
-      r1.addEventListener("mouseleave", hideTip); r2.addEventListener("mouseleave", hideTip);
-      svg.appendChild(r1); svg.appendChild(r2);
-      svg.appendChild(svgEl("text", { x: gx + bw + 2, y: H - 30, fill: "#93a6be", "font-size": 9.5, "text-anchor": "middle", "font-family": "monospace" }, lbl.replace("\n", " ")));
-    });
-    svg.appendChild(svgEl("rect", { x: m.l + 10, y: H - 14, width: 10, height: 10, fill: "#4ea8ff" }));
-    svg.appendChild(svgEl("text", { x: m.l + 24, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, "Intact battery Δ%"));
-    svg.appendChild(svgEl("rect", { x: m.l + 150, y: H - 14, width: 10, height: 10, fill: "#ffb84d" }));
-    svg.appendChild(svgEl("text", { x: m.l + 164, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, "Near-wound field Δ%"));
-  })();
-
-  // Keratinocyte heatmap
-  (function drawHeatmap() {
-    const kc = DATA.screens.keratinocyte;
-    if (!kc.length) return;
-    const perts = [...new Set(kc.map(r => r.perturbation))];
-    const genes = ["ATP1B3", "CLDN1", "CLDN4", "OCLN", "TJP1", "GJA1", "GJB2", "SCNN1A", "TRPV3", "KCNK1", "SCN9A"];
-    const bases = [...new Set(kc.map(r => r.baseline))];
-    let html = "<table><thead><tr><th>Baseline × Perturbation</th><th>Jaccard</th>" + genes.map(g => `<th><code>${g}</code></th>`).join("") + "</tr></thead><tbody>";
-    bases.forEach(b => {
-      perts.forEach(p => {
-        const row = kc.find(r => r.baseline === b && r.perturbation === p);
-        if (!row) return;
-        const hitMap = Object.fromEntries(row.hits.map(h => [h.symbol, h]));
-        const bShort = b.includes("suprabasal") ? "Suprabasal" : "Basal";
-        html += `<tr><td><b>${bShort}</b> · <code>${p}</code></td><td><code>${(row.jaccard ?? 0).toFixed(2)}</code></td>`;
-        genes.forEach(g => {
-          const h = hitMap[g];
-          if (!h) { html += `<td style="color:#36465d;text-align:center">·</td>`; return; }
-          const bg = h.dir === "up"
-            ? `rgba(61,220,151,${0.18 + 0.5 * h.rate})`
-            : `rgba(255,107,107,${0.18 + 0.5 * h.rate})`;
-          const sign = h.dir === "up" ? "+" : "−";
-          const warn = h.warnings.length ? "!" : "";
-          html += `<td><div class="hm-cell" style="background:${bg}">${sign}${Math.round(h.rate * 100)}%${warn}</div></td>`;
-        });
-        html += "</tr>";
-      });
-    });
-    html += "</tbody></table>";
-    document.getElementById("cg-heatmap").innerHTML = html;
-  })();
-})();
-
-// ---------------- TAB 4: RAT CORNEA ----------------
-(function renderCornea() {
-  const wrap = document.getElementById("cornea-content");
-  const c = DATA.cornea;
-  if (!c) {
-    wrap.innerHTML = `<div class="card"><h2>Rat Cornea Held-Out Multi-Drug Study (Next)</h2>
-      <p class="sub">No <code>packages/epithelium-solver/runs/cornea/result.json</code> record yet. Once the corneal study runs, this tab automatically plots frozen predicted vs. measured vibrating-probe wound currents across held-out pharmacological interventions (Reid 2005 / Vieira 2011).</p></div>`;
-    return;
-  }
-  const checks = Object.entries(c.checks || {});
-  const passed = checks.filter(([, v]) => v.passed).length;
-  const preds = c.reported?.predictions?.value || [];
-  let html = `<div class="kpis">
-    <div class="kpi"><div class="lbl">Cornea Checks</div><div class="val">${passed}/${checks.length}</div><div class="note">Frozen prior to comparison</div></div>
-    <div class="kpi"><div class="lbl">Intact TEP</div><div class="val">${(c.reported?.baseline?.value?.tep_mV ?? 0).toFixed(1)} mV</div><div class="note">Basal positive (corneal battery)</div></div>
-    <div class="kpi"><div class="lbl">Baseline Edge Current</div><div class="val">${(c.reported?.baseline?.value?.wound_current_uA_cm2 ?? 0).toFixed(1)} µA/cm²</div><div class="note">Vibrating-probe observable</div></div>
-    <div class="kpi"><div class="lbl">Max KCL / Charge Err</div><div class="val">${(c.reported?.conservation?.value?.max_kcl ?? 0).toExponential(1)}</div><div class="note">Exact Kirchhoff conservation</div></div>
-  </div>`;
-  html += `<div class="grid-2"><div class="card"><h2>Predicted vs. Measured Held-Out Drug Effects (Rat Cornea)</h2>
-    <p class="sub">Percentage change in outward wound current relative to untreated control (blue = frozen model prediction calibrated only to intact 30 mV / 35 mM [Cl⁻]i / 50-50 Na⁺-Cl⁻; green = published Reid 2005 / Vieira 2011 vibrating-probe change).</p>
-    <svg id="svg-cornea" class="chart" viewBox="0 0 640 330"></svg></div>`;
-  if (DATA.figures.cornea_3d) {
-    html += `<div class="card"><h2>3D Corneal Epithelium Wound (Blender)</h2>
-      <div class="fig-box"><img src="${DATA.figures.cornea_3d}" /><div class="fig-cap">30 × 30 hexagonal corneal prisms (50 µm thick) with 200 µm circular wound and radial outward electric field arrows</div></div></div>`;
-  }
-  html += `</div>`;
-  html += `<div class="card"><h2>Held-Out Intervention Ledger vs. 0D Intact-TEP Comparator</h2>
-    <p class="sub">Zero fit to wound or drug data. Following <code>docs/project-critique.md</code>, each 3D wound prediction is shown directly beside the trivial 0D proportional-TEP rule (<code>ΔTEP_intact%</code>, which clears 4/6 H2 criteria; <code>aminophylline +56.2% vs +7.6%</code> plus H2b ion-specific fluxes isolate what the full 3D wound solver adds).</p>
-    <table>
-    <thead><tr><th>ID</th><th>Intervention</th><th>0D Intact TEP Δ%</th><th>Full 3D Wound Δ%</th><th>Measured Δ%</th><th>Verdict</th><th>Source</th></tr></thead><tbody>`;
-  preds.forEach(p => {
-    const chk = c.checks?.[p.id];
-    const measTxt = p.measured_sem > 0
-      ? `${p.measured_pct >= 0 ? "+" : ""}${p.measured_pct.toFixed(1)} ± ${p.measured_sem.toFixed(1)}%`
-      : `${p.measured_pct >= 0 ? "+" : ""}${p.measured_pct.toFixed(1)}%`;
-    const tepDelta = p.intact_tep_change_pct ?? 0;
-    html += `<tr><td><code>${p.id}</code></td><td>${p.label}</td>
-      <td><code>${tepDelta >= 0 ? "+" : ""}${tepDelta.toFixed(1)}%</code> (${(p.intact_tep_mV ?? 0).toFixed(1)} mV)</td>
-      <td><b><code>${p.predicted_pct >= 0 ? "+" : ""}${p.predicted_pct.toFixed(1)}%</code></b></td>
-      <td><code>${measTxt}</code></td>
-      <td><span class="pill ${chk?.passed ? "pass" : "fail"}">${chk?.passed ? "PASS" : "FAIL"}</span></td>
-      <td>${p.source}</td></tr>`;
-  });
-  html += `</tbody></table></div>`;
-
-  const sens = c.reported?.controls_and_sensitivity?.value;
-  if (sens) {
-    const cols = [
-      ["Primary (2,000 Ω·cm², 200 µm)", Object.fromEntries(preds.map(p => [p.id, p.predicted_pct]))],
-      ["Deep tear bath (1,000 µm)", sens.deep_tear_bath_1000um?.deltas_pct || {}],
-      ["R_t = 1,000 Ω·cm²", sens.rt_1000_ohm_cm2?.deltas_pct || {}],
-      ["R_t = 4,000 Ω·cm²", sens.rt_4000_ohm_cm2?.deltas_pct || {}],
-    ];
-    html += `<div class="card"><h2>Sensitivity &amp; Internal Controls (Reported, Not Judged)</h2>
-      <p class="sub">All 5 passing interventions remain inside their preregistered bounds across bath depth (200 vs 1,000 µm) and tight-junction resistance (1,000–4,000 Ω·cm²), while <code>H2_cl_free</code> fails uniformly — isolating missing Ohmic-shunt / liquid-junction Cl⁻ electrodiffusion. Internal controls: basolateral ouabain <code>${(sens.controls?.ouabain_basal?.predicted_pct ?? 0).toFixed(1)}%</code>; aminophylline 2× <code>+${(sens.controls?.aminophylline_2x?.predicted_pct ?? 0).toFixed(1)}%</code>, 5× <code>+${(sens.controls?.aminophylline_5x?.predicted_pct ?? 0).toFixed(1)}%</code>.</p>
-      <table><thead><tr><th>Intervention</th>${cols.map(([lbl]) => `<th>${lbl}</th>`).join("")}</tr></thead><tbody>`;
-    preds.forEach(p => {
-      html += `<tr><td><code>${p.id}</code></td>` + cols.map(([, d]) => {
-        const v = d[p.id];
-        return `<td><code>${v != null ? (v >= 0 ? "+" : "") + v.toFixed(1) + "%" : "—"}</code></td>`;
-      }).join("") + `</tr>`;
-    });
-    html += `</tbody></table></div>`;
-  }
-
-  const h2b = DATA.cornea_h2b;
-  if (h2b) {
-    const diag = h2b.reported?.diagnostics?.value || {};
-    const h2bChecks = Object.entries(h2b.checks || {});
-    const h2bPass = h2bChecks.filter(([, v]) => v.passed).length;
-    const share = diag.normal_ion_current_share || {};
-    const clIn = h2b.checks?.H2b_cl_influx?.value || {};
-    const hiK = h2b.checks?.H2b_high_k_reversal?.value || {};
-    html += `<div class="card"><h2>Follow-Up H2b: Ion-Resolved GHK Electrodiffusion &amp; Vieira 2011 Flux Tests (${h2bPass}/${h2bChecks.length} PASS)</h2>
-      <p class="sub">Zero-free-parameter upgrade of tight junctions &amp; wound shunt from Ohmic resistors to ion-resolved Nernst–Planck/GHK electrodiffusion. Symmetric baths match Ohmic H2 to <code>&lt; 1.4e-12%</code>; both untouched Vieira 2011 ion-flux tests pass; and all passive mechanisms fail to reproduce Reid 2005's <code>+137%</code> Cl⁻-free surge — proving active low-[Cl⁻] channel regulation is required.</p>
-      <div class="grid-2">
-        <div>
-          <h3>Untouched Vieira 2011 Ion-Specific Wound Flux Checks</h3>
-          <table><thead><tr><th>Check</th><th>Frozen Model Result</th><th>Verdict</th></tr></thead><tbody>
-            <tr><td><code>H2b_cl_influx</code></td><td>Inward Cl⁻ <code>${(clIn.cl_outward_flux_nmol_cm2_s ?? 0).toFixed(2)} nmol/cm²/s</code> carrying <b>${((share.cl ?? 0)*100).toFixed(1)}%</b> of outward wound current (Na⁺ ${((share.na ?? 0)*100).toFixed(1)}%, K⁺ ${((share.k ?? 0)*100).toFixed(1)}%)</td><td><span class="pill ${h2b.checks?.H2b_cl_influx?.passed ? "pass" : "fail"}">${h2b.checks?.H2b_cl_influx?.passed ? "PASS" : "FAIL"}</span></td></tr>
-            <tr><td><code>H2b_high_k_reversal</code></td><td>Wound K⁺ reverses from <code>+${(hiK.normal_5mM_k_outward_nmol_cm2_s ?? 0).toFixed(3)}</code> (5.1 mM) to <code>${(hiK.high_k_20mM_k_outward_nmol_cm2_s ?? 0).toFixed(2)} nmol/cm²/s</code> (20 mM K⁺, inward)</td><td><span class="pill ${h2b.checks?.H2b_high_k_reversal?.passed ? "pass" : "fail"}">${h2b.checks?.H2b_high_k_reversal?.passed ? "PASS" : "FAIL"}</span></td></tr>
-            <tr><td><code>H2b_na_free</code></td><td><code>${(h2b.checks?.H2b_na_free?.value?.predicted_pct ?? 0).toFixed(1)}%</code> vs. Reid 2005 <code>-60.5%</code></td><td><span class="pill ${h2b.checks?.H2b_na_free?.passed ? "pass" : "fail"}">${h2b.checks?.H2b_na_free?.passed ? "PASS" : "FAIL"}</span></td></tr>
-            <tr><td><code>H2b_cl_free</code></td><td><code>${(h2b.checks?.H2b_cl_free?.value?.predicted_pct ?? 0).toFixed(1)}%</code> (intact TEP <code>${(h2b.checks?.H2b_cl_free?.value?.intact_tep_mV ?? 0).toFixed(1)} mV</code>) vs. Reid 2005 <code>+137%</code></td><td><span class="pill ${h2b.checks?.H2b_cl_free?.passed ? "pass" : "fail"}">${h2b.checks?.H2b_cl_free?.passed ? "PASS" : "FAIL"}</span></td></tr>
-          </tbody></table>
-        </div>
-        <div>
-          <h3>Passive Ceiling on Cl⁻-Free Surge (Reported Diagnostics)</h3>
-          <table><thead><tr><th>Passive Model Variant</th><th>Intact TEP</th><th>[Cl⁻]i</th><th>Cl⁻-free Δ%</th></tr></thead><tbody>
-            <tr><td>H2 Ohmic shunt</td><td><code>34.3 mV</code></td><td><code>24.2 mM</code></td><td><code>-9.1%</code></td></tr>
-            <tr><td>H2b GHK free-solution (0 params)</td><td><code>${(diag.free_solution?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)} mV</code></td><td><code>${(diag.free_solution?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)} mM</code></td><td><code>${(diag.free_solution?.H2_cl_free?.predicted_pct ?? 0).toFixed(1)}%</code></td></tr>
-            <tr><td>H2b + 10:1 anion-selective TJs</td><td><code>${(diag.tj_anion_10x?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)} mV</code></td><td><code>${(diag.tj_anion_10x?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)} mM</code></td><td><code>+${(diag.tj_anion_10x?.H2_cl_free?.predicted_pct ?? 0).toFixed(1)}%</code></td></tr>
-            <tr><td>H2b + 10:1 cation-selective TJs</td><td><code>${(diag.tj_cation_10x?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)} mV</code></td><td><code>${(diag.tj_cation_10x?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)} mM</code></td><td><code>${(diag.tj_cation_10x?.H2_cl_free?.predicted_pct ?? 0).toFixed(1)}%</code></td></tr>
-            <tr><td>H2b + acute 0 s switch</td><td><code>${(diag.acute_0s_switch?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)} mV</code></td><td><code>${(diag.acute_0s_switch?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)} mM</code></td><td><code>+${(diag.acute_0s_switch?.H2_cl_free?.predicted_pct ?? 0).toFixed(1)}%</code></td></tr>
-          </tbody></table>
-        </div>
-      </div>
-    </div>`;
-  }
-
-  const c34 = DATA.phase3?.cornea_c3c4?.reported?.rivals_c1_c3_c4?.value;
-  if (c34) {
-    const jc = c34.joint_pass_counts || {};
-    html += `<div class="card"><h2>3-Way Rival Discrimination: C1 (Fixed) vs. C3 (External [Cl⁻]<sub>ap</sub> Cl⁻/NKCC1) vs. C4 (Collier &amp; Snyder 2009 ENaC)</h2>
-      <p class="sub">Both <b>C3</b> (<code>${c34.c3_calibration?.selected_f_max?.toFixed(2)}×</code> → <code>+133.6%</code>) and <b>C4</b> (<code>${c34.c4_calibration?.selected_f_max?.toFixed(2)}×</code> → <code>+133.9%</code>) pass <b>${jc.C3 ?? 6}/6</b> and <b>${jc.C4 ?? 6}/6</b> H2 drugs with <code>0.0%</code> normal-ATS collateral damage. <b>Sheet ATP/O₂ respirometry (<code>I4</code>) separates all three in one assay (<code>1.576 / 1.585 bits</code>)</b>, backed by &gt;150% opposite-sign DIDS/furosemide vs. amiloride splits (<code>docs/cornea-discriminating-experiment.md</code>).</p>
-      <table><thead><tr><th>Untouched Assay (in Cl⁻-free ATS)</th><th>C1 (Passive)</th><th>C3 (Cl⁻/NKCC1)</th><th>C4 (ENaC Disinhib.)</th><th>3-Way Bits (max 1.585)</th><th>Bits/eff-hr</th></tr></thead><tbody>`;
-    (c34.ranked_discriminators || []).forEach(r => {
-      html += `<tr><td><code>${r.id}</code> · ${r.label}</td>
-        <td><code>${r.predictions[0].toFixed(1)} ${r.unit}</code></td>
-        <td><code>${r.predictions[1].toFixed(1)} ${r.unit}</code></td>
-        <td><code>${r.predictions[2].toFixed(1)} ${r.unit}</code></td>
-        <td><b>${r.info_bits.toFixed(3)}</b></td>
-        <td><code>${r.bits_per_effective_hr.toFixed(2)}</code></td></tr>`;
-    });
-    html += `</tbody></table></div>`;
-  }
-  wrap.innerHTML = html;
-
-  if (preds.length) {
-    const svg = document.getElementById("svg-cornea");
-    const W = 640, H = 330, m = { l: 58, r: 22, t: 28, b: 68 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const vals = preds.flatMap(p => [p.predicted_pct, p.measured_pct + p.measured_sem, p.measured_pct - p.measured_sem]);
-    const minY = Math.min(-100, Math.floor(Math.min(...vals) / 25) * 25);
-    const maxY = Math.max(50, Math.ceil(Math.max(...vals) / 25) * 25);
+    const minY = -85, maxY = 185;
     const sy = y => m.t + ph - ((y - minY) / (maxY - minY)) * ph;
     const y0 = sy(0);
-    for (let y = minY; y <= maxY; y += 50) {
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "#93a6be" : "#223044" }));
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, (y > 0 ? "+" : "") + y + "%"));
-    }
-    const gw = pw / preds.length;
-    preds.forEach((p, i) => {
-      const gx = m.l + i * gw + 10, bw = (gw - 24) / 2;
-      const yp = sy(p.predicted_pct), ym = sy(p.measured_pct);
-      const r1 = svgEl("rect", { x: gx, y: Math.min(yp, y0), width: bw, height: Math.max(2, Math.abs(yp - y0)), fill: "#4ea8ff", rx: 3 });
-      const r2 = svgEl("rect", { x: gx + bw + 4, y: Math.min(ym, y0), width: bw, height: Math.max(2, Math.abs(ym - y0)), fill: "#3ddc97", rx: 3 });
-      r1.addEventListener("mousemove", e => showTip(e, `${p.label}<br>Frozen prediction: <b>${p.predicted_pct >= 0 ? "+" : ""}${p.predicted_pct.toFixed(1)}%</b><br>Intact TEP: ${(p.intact_tep_mV ?? 0).toFixed(1)} mV`));
-      r2.addEventListener("mousemove", e => showTip(e, `${p.label}<br>Published: <b>${p.measured_pct >= 0 ? "+" : ""}${p.measured_pct.toFixed(1)}%</b><br>${p.source}`));
-      r1.addEventListener("mouseleave", hideTip); r2.addEventListener("mouseleave", hideTip);
-      svg.appendChild(r1); svg.appendChild(r2);
-      if (p.measured_sem > 0) {
-        const ex = gx + bw + 4 + bw / 2;
-        svg.appendChild(svgEl("line", { x1: ex, x2: ex, y1: sy(p.measured_pct + p.measured_sem), y2: sy(p.measured_pct - p.measured_sem), stroke: "#e6edf6", "stroke-width": 1.6 }));
-      }
-      svg.appendChild(svgEl("text", { x: gx + bw + 2, y: H - 30, fill: "#93a6be", "font-size": 10, "text-anchor": "middle" }, p.short_label || p.id));
+
+    [["Rival A (limited 177 µm)", "var(--c-primary)"], ["Rival C (7.4% insens., uniform)", "var(--c-ok)"]].forEach(([lbl, col], i) => {
+      const lx = m.l + i * 220;
+      svg.appendChild(svgEl("rect", { x: lx, y: 10, width: 10, height: 10, fill: col, rx: 1 }));
+      svg.appendChild(svgEl("text", { x: lx + 14, y: 19, fill: "var(--ink-2)", "font-size": 10.5 }, lbl));
     });
-    svg.appendChild(svgEl("rect", { x: m.l + 10, y: H - 14, width: 10, height: 10, fill: "#4ea8ff" }));
-    svg.appendChild(svgEl("text", { x: m.l + 24, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, "Frozen model prediction"));
-    svg.appendChild(svgEl("rect", { x: m.l + 190, y: H - 14, width: 10, height: 10, fill: "#3ddc97" }));
-    svg.appendChild(svgEl("text", { x: m.l + 204, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, "Published vibrating-probe change"));
+    [-80, -40, 0, 40, 80, 120, 160].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "var(--rule-strong)" : "var(--rule-soft)", "stroke-width": y === 0 ? 1.2 : 1 }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, (y > 0 ? "+" : "") + y + "%"));
+    });
+    const groups = [
+      ["Near (cal.)", -100 * r1c.amiloride_reduction_20_100.A, -100 * r1c.amiloride_reduction_20_100.C],
+      ["I3 Far (pt)", -100 * r2c.I3_amiloride_far_band.A, -100 * r2c.I3_amiloride_far_band.C],
+      ["I3 Far (BFI)", -100 * bfiC.I3_amiloride_far_band.A, -100 * bfiC.I3_amiloride_far_band.C],
+      ["I5 Battery", -100 * r2c.I5_intact_battery_under_amiloride.A, -100 * r2c.I5_intact_battery_under_amiloride.C],
+      ["I6 ATP", 100 * r2c.I6_skin_atp_power.A, 100 * r2c.I6_skin_atp_power.C]
+    ];
+    const gw = pw / groups.length;
+    groups.forEach(([lbl, va, vc], i) => {
+      const gx = m.l + i * gw + 12, bw = (gw - 28) / 2;
+      [[va, "var(--c-primary)", "Rival A"], [vc, "var(--c-ok)", "Rival C"]].forEach(([val, col, nm], j) => {
+        const yv = sy(val);
+        const r = svgEl("rect", { x: gx + j * (bw + 4), y: Math.min(yv, y0), width: bw, height: Math.max(2, Math.abs(yv - y0)), fill: col, rx: 1 });
+        r.addEventListener("mousemove", e => showTip(e, `<b>${lbl}</b> · ${nm}<br>Signed change: <b>${fmtPct(val)}</b>`));
+        r.addEventListener("mouseleave", hideTip);
+        svg.appendChild(r);
+      });
+      svg.appendChild(svgEl("text", { x: gx + bw + 2, y: H - 18, fill: "var(--ink-2)", "font-size": 10, "text-anchor": "middle" }, lbl));
+    });
   }
 })();
 
-// ---------------- TAB 5: PHASE 3 BIOENERGETICS, REPLAY & PLANNER ----------------
+// =========================================================================
+// 04. IDENTIFIABILITY, METROLOGY & EMPIRICAL REPLAY (CHEN 2024)
+// =========================================================================
 (function renderPhase3() {
-  const wrap = document.getElementById("phase3-content");
+  const el = document.getElementById("tab-phase3");
   const p3 = DATA.phase3 || {};
   const cor = p3.cornea, d5 = p3.cornea_d5, met = p3.metrology, chen = p3.chen2024;
-  if (!cor && !met) {
-    wrap.innerHTML = `<div class="card"><h2>Phase 3 Bioenergetics &amp; Planner</h2><p class="sub">No Phase 3 records found.</p></div>`;
-    return;
-  }
+  if (!cor && !met) { el.innerHTML = `<p class="prose">No Phase 3 records found.</p>`; return; }
+
   const d5Obj = d5?.reported?.design_d5?.value;
   const sensors = met?.reported?.sensor_ranking?.value || [];
   const rivals = cor?.reported?.rivals_c1_vs_c2?.value;
@@ -1067,107 +1375,148 @@ function svgEl(tag, attrs, text) {
   const allDesigns = { ...idDesigns, ...(d5Obj ? { D5_full_plus_na_i: d5Obj } : {}) };
   const params = cor?.reported?.identifiability?.value?.param_names || [];
 
-  let html = `<div class="kpis">
-    <div class="kpi"><div class="lbl">Phase 3 Gate (D5)</div><div class="val">${d5?.checks?.P3_id_d5_recoverable?.passed ? "PASS" : "—"}</div><div class="note">Max recovery error ${((d5Obj?.synthetic_recovery?.max_relative_error ?? 0)*100).toFixed(1)}% (5/5 params)</div></div>
-    <div class="kpi"><div class="lbl">D5 FIM Condition</div><div class="val">${(d5Obj?.condition_number ?? 0).toFixed(2)}</div><div class="note">Down from 189.6 (Reid/Vieira drugs)</div></div>
-    <div class="kpi"><div class="lbl">ATP Respirometry Info</div><div class="val">${(met?.checks?.P3_metrology_degeneracy?.value?.atp_respirometry_bits ?? 0).toFixed(2)} / 1.59 b</div><div class="note">vs. 0.025 b (19 mV FLIM) on 30 mV family</div></div>
-    <div class="kpi"><div class="lbl">Top C1 vs C2 Discriminator</div><div class="val">${(rivals?.ranked_discriminators?.[0]?.info_bits ?? 0).toFixed(2)} bits</div><div class="note">${rivals?.ranked_discriminators?.[0]?.id || "—"} (n = 1/arm)</div></div>
-    <div class="kpi"><div class="lbl">Chen 2024 Fig. 4 Replay</div><div class="val">${chen?.pairs ?? 0} pairs</div><div class="note">F = 14.03 &amp; 5.648 exact; flags 35 vs 37</div></div>
-  </div>`;
+  el.innerHTML = `
+    <div class="masthead">
+      <div class="kicker">Section 04 · Inverse Identifiability, Sensor Metrology &amp; Public Empirical Replay</div>
+      <h2>Fisher CRLB Designs (D1–D5), Optical Metrology Limits &amp; Chen 2024 Replay</h2>
+      <p class="lede">Inverse-problem auditing proves that wound pharmacology and ATP respirometry alone still leave Na/K-ATPase unidentifiable (86.1% CRLB) until intracellular [Na⁺]<sub>i</sub> is measured in Design D5 (κ = 6.65, 7.8% max recovery error). Separately, our clean-checkout empirical replay reproduces Chen et al. 2024 Fig. 4 byte-for-byte while flagging an unresolved 35-vs-37 workbook count discrepancy.</p>
+    </div>
 
-  // 1. 5-Design Identifiability Matrix
-  html += `<div class="card"><h2>Phase 3 Corneal Identifiability Matrix (Denominator = 5 Stated Designs)</h2>
-    <p class="sub">Log-parameter Cramer–Rao relative SDs on the real 3D GHK corneal solver. Sheet ATP power (<code>D4</code>) solves 4/5 transport parameters (<code>7.9–17.9%</code>), while demand-driven steady-state Na/K-ATPase homeostasis hides <code>pump_alpha</code> (<code>86.1%</code>) until intracellular <code>[Na⁺]i</code> is measured in <code>D5</code> (<code>12.2%</code> CRLB, <code>7.8%</code> max noisy recovery error).</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>Design</th><th># Obs</th><th>Cond.</th>${params.map(p => `<th><code>${p}</code></th>`).join("")}<th>Status</th></tr></thead><tbody>`;
-  Object.entries(allDesigns).forEach(([name, d]) => {
-    const cr = d.crlb_relative_sd || {};
-    html += `<tr><td><code>${name}</code></td><td>${d.n_observables}</td><td><code>${d.condition_number != null ? d.condition_number.toFixed(1) : "∞"}</code></td>` +
-      params.map(p => {
-        const v = cr[p];
-        const cls = v == null ? "fail" : (v <= 0.25 ? "pass" : "warn");
-        return `<td><span class="pill ${cls}">${v != null ? (v * 100).toFixed(1) + "%" : "∞"}</span></td>`;
-      }).join("") +
-      `<td><span class="pill ${d.status === "RECOVERABLE" ? "pass" : "fail"}">${d.status}</span></td></tr>`;
-  });
-  html += `</tbody></table></div></div>`;
+    <div class="stat-strip">
+      <div class="stat"><div class="s-lbl">D5 Recovery Gate</div><div class="s-val" style="color:var(--c-ok)">${d5?.checks?.P3_id_d5_recoverable?.passed ? "PASS" : "—"}</div><div class="s-note">Max error ${((d5Obj?.synthetic_recovery?.max_relative_error ?? 0) * 100).toFixed(2)}% (5/5 params)</div></div>
+      <div class="stat"><div class="s-lbl">FIM Condition κ</div><div class="s-val">${(d5Obj?.condition_number ?? 0).toFixed(2)}</div><div class="s-note">Down from 189.6 (drugs only)</div></div>
+      <div class="stat"><div class="s-lbl">ATP vs. FLIM Info</div><div class="s-val">${(met?.checks?.P3_metrology_degeneracy?.value?.atp_respirometry_bits ?? 0).toFixed(2)} b</div><div class="s-note">vs. 0.025 b for 19 mV FLIM</div></div>
+      <div class="stat"><div class="s-lbl">Chen 2024 Replay</div><div class="s-val">${chen?.pairs ?? 0} pairs</div><div class="s-note">F = 14.03 &amp; 5.648 exact match</div></div>
+    </div>
 
-  // 2. Metrology bar chart + Rival C1 vs C2 planner
-  html += `<div class="grid-2"><div class="card"><h2>Metrology Information on 3 Degenerate 30 mV Corneas</h2>
-    <p class="sub">Exact mutual information (bits, ceiling = log₂3 = 1.585) separating R_t = 1,000 / 2,000 / 4,000 Ω·cm² baselines (all at identical intact TEP = 30.0 mV, spanning 2.25× sheet ATP power).</p>
-    <svg id="svg-metrology" class="chart" viewBox="0 0 640 290"></svg></div>`;
+    <div class="block">
+      <div class="block-head">
+        <h3>5-Design Corneal Fisher Identifiability Matrix (Log-Parameter Relative CRLB SD)</h3>
+        <span class="tag-ref">runs/phase3-cornea/ · runs/phase3-cornea-d5/</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="booktabs">
+          <thead><tr><th>Design</th><th class="num"># Obs</th><th class="num">κ (Cond.)</th>${params.map(p => `<th class="num">${p}</th>`).join("")}<th>Status</th></tr></thead>
+          <tbody>
+            ${Object.entries(allDesigns).map(([name, d]) => {
+              const cr = d.crlb_relative_sd || {};
+              return `<tr>
+                <td><code>${name}</code></td>
+                <td class="num">${d.n_observables}</td>
+                <td class="num">${d.condition_number != null ? d.condition_number.toFixed(1) : "∞"}</td>
+                ${params.map(p => {
+                  const v = cr[p];
+                  const col = v == null ? "var(--c-fail)" : (v <= 0.20 ? "var(--c-ok)" : (v <= 0.40 ? "var(--c-warn)" : "var(--c-fail)"));
+                  return `<td class="num" style="color:${col};font-weight:${v != null && v <= 0.20 ? 700 : 400}">${v != null ? (v * 100).toFixed(1) + "%" : "∞"}</td>`;
+                }).join("")}
+                <td>${mk(d.status === "RECOVERABLE", "RECOVERABLE", "UNIDENTIFIABLE")}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
 
-  if (rivals) {
-    html += `<div class="card"><h2>Phase 3 Optimal Planner: Rival C1 vs. C2 (Low-[Cl⁻]i WNK/SPAK)</h2>
-      <p class="sub">Global low-[Cl⁻]i WNK/SPAK (C2) is falsified by collateral damage on <code>Na⁺-free</code> (<code>-0.8%</code> vs <code>-60.5%</code>) and <code>furosemide</code> (<code>+16.8%</code> vs <code>-36.0%</code>). Ranked untouched discriminators:</p>
-      <table><thead><tr><th>Experiment</th><th>C1 vs C2</th><th>Bits</th><th>Bits/eff-hr</th><th>n/arm</th></tr></thead><tbody>`;
-    (rivals.ranked_discriminators || []).forEach(r => {
-      html += `<tr><td><code>${r.id}</code></td><td><code>${r.predictions[0].toFixed(1)} vs ${r.predictions[1].toFixed(1)} ${r.unit}</code></td>
-        <td><b>${r.info_bits.toFixed(3)}</b></td><td><code>${r.bits_per_effective_hr.toFixed(2)}</code></td>
-        <td><code>${r.n_per_arm_80pct != null ? Math.ceil(r.n_per_arm_80pct) : "—"}</code></td></tr>`;
-    });
-    html += `</tbody></table></div>`;
-  }
-  html += `</div>`;
+    <div class="block">
+      <div class="two-col">
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 4.1 · Sensor Information on 30 mV Degenerate Corneas</span><span class="tag-ref">max log₂3 = 1.585 bits</span></div>
+          <svg id="svg-metrology" class="chart" viewBox="0 0 600 280"></svg>
+          <figcaption><strong>Three distinct corneas (R<sub>t</sub> = 1k, 2k, 4k Ω·cm²) share exact 30.0 mV intact TEP yet span 2.25× ATP power.</strong> Single-trial 19 mV FLIM recovers 0.025 bits vs. 1.581 bits for respirometry.</figcaption>
+        </figure>
+        ${rivals ? `
+        <div class="tbl-wrap">
+          <div class="block-head" style="margin-bottom:10px">
+            <h3 style="font-size:1.1rem">Eliminated Rival C2 (Global WNK/SPAK)</h3>
+            <span class="tag-ref">Breaks Na⁺-free &amp; furosemide</span>
+          </div>
+          <p class="prose" style="font-size:12.5px">Global intracellular low-[Cl⁻]<sub>i</sub> upregulation fails collateral tests (<code>Na⁺-free −0.8%</code>, <code>furosemide +16.8%</code>). Ranked C1 vs. C2 discriminators:</p>
+          <table class="booktabs compact">
+            <thead><tr><th>Experiment</th><th class="num">C1 vs. C2</th><th class="num">Bits</th><th class="num">Bits/hr</th></tr></thead>
+            <tbody>
+              ${(rivals.ranked_discriminators || []).map(r => `<tr>
+                <td><code>${r.id.replace("cl_free_", "Cl⁻-free ").replace("aminophylline_plus_furosemide", "amino+furo").replace(/_/g, " ")}</code></td>
+                <td class="num">${r.predictions[0].toFixed(1)} vs ${r.predictions[1].toFixed(1)} ${r.unit}</td>
+                <td class="num"><b>${r.info_bits.toFixed(3)}</b></td>
+                <td class="num">${r.bits_per_effective_hr.toFixed(2)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : ""}
+      </div>
+    </div>
 
-  // 3. Chen 2024 Fig. 4 Empirical Saltation Replay
-  if (chen) {
-    const fFreq = chen.post_exposure_anova?.jumps_per_hour;
-    const fLen = chen.post_exposure_anova?.mean_jump_length_um;
-    html += `<div class="card"><h2>Pașca Lab Empirical Replay: Chen et al. 2024 Fig. 4 (SHA-256 Verified)</h2>
-      <p class="sub">Reproduces both published post-exposure ANOVAs to printed precision — Frequency <code>F(3,125) = ${(fFreq?.F ?? 0).toFixed(3)}</code> (reported 14.03) and Jump Length <code>F(3,125) = ${(fLen?.F ?? 0).toFixed(3)}</code> (reported 5.648) — while flagging the 35 vs. 37 caption count mismatch in <code>TS_scrambled</code> and separating CaV1.2 jump length from GABA jump frequency.</p>
-      <table><thead><tr><th>Group</th><th>Workbook Pairs</th><th>Caption n</th><th>Count Match</th><th>Mean Freq (jumps/h)</th><th>Mean Jump Length (µm)</th></tr></thead><tbody>`;
-    (chen.groups || []).forEach(g => {
-      html += `<tr><td><code>${g.group}</code></td><td><code>${g.source_pairs}</code></td><td><code>${g.caption_cells}</code></td>
-        <td><span class="pill ${g.count_matches_caption ? "pass" : "warn"}">${g.count_matches_caption ? "MATCH" : "35 vs 37"}</span></td>
-        <td><code>${g.mean_jumps_per_hour.toFixed(3)}</code></td><td><code>${g.mean_jump_length_um.toFixed(2)}</code></td></tr>`;
-    });
-    html += `</tbody></table></div>`;
-  }
-  wrap.innerHTML = html;
+    ${chen ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>Empirical Data Audit: Chen et al. 2024 Fig. 4 (Nature, SHA-256 Verified)</h3>
+        <span class="tag-ref">runs/empirical-chen2024/result.json · docs/reproduce-chen2024.md</span>
+      </div>
+      <p class="prose">Byte-for-byte replay from the public Springer Nature workbook reproduces both published post-exposure ANOVAs—Jump Frequency <code>F(3,125) = ${(chen.post_exposure_anova?.jumps_per_hour?.F ?? 0).toFixed(3)}</code> (published 14.03) and Jump Length <code>F(3,125) = ${(chen.post_exposure_anova?.mean_jump_length_um?.F ?? 0).toFixed(3)}</code> (published 5.648)—while flagging the unresolved <b>35 vs. 37</b> row/caption mismatch in <code>TS_scrambled</code>.</p>
+      <div class="tbl-wrap">
+        <table class="booktabs">
+          <thead><tr><th>Experimental Group</th><th class="num">Workbook Pairs</th><th class="num">Caption n</th><th>Audit</th><th class="num">Freq (jumps/h)</th><th class="num">Jump Length (µm)</th></tr></thead>
+          <tbody>
+            ${(chen.groups || []).map(g => `<tr>
+              <td><code>${g.group}</code></td>
+              <td class="num">${g.source_pairs}</td>
+              <td class="num">${g.caption_cells}</td>
+              <td>${g.count_matches_caption ? mk(true, "MATCH") : `<span class="mk mk-warn">35 vs 37</span>`}</td>
+              <td class="num">${g.mean_jumps_per_hour.toFixed(3)}</td>
+              <td class="num">${g.mean_jump_length_um.toFixed(2)}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>` : ""}
+  `;
 
-  // Draw metrology bar chart
   if (sensors.length) {
     const svg = document.getElementById("svg-metrology");
-    const W = 640, H = 290, m = { l: 54, r: 20, t: 24, b: 64 };
+    const W = 600, H = 280, m = { l: 168, r: 44, t: 22, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const maxB = 1.7;
-    const sy = y => m.t + ph - (y / maxB) * ph;
-    [0, 0.5, 1.0, 1.5, 1.585].forEach(y => {
-      const isCeil = Math.abs(y - 1.585) < 0.01;
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: isCeil ? "#ffb84d" : "#223044", "stroke-dasharray": isCeil ? "4,4" : "none" }));
-      if (!isCeil) svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, y.toFixed(1)));
-    });
-    const labels = {
-      sheet_atp_respirometry: "ATP Power",
-      patch_clamp_0p5mv: "Patch 0.5mV",
-      vibrating_probe_abs_wound: "Vib. Probe",
-      flim_within_cell_3p5mv: "FLIM 3.5mV",
-      flim_between_cell_19mv: "FLIM 19mV",
-      intact_tep_electrode: "TEP Only",
+    const maxB = 1.65;
+    const sx = b => m.l + (b / maxB) * pw;
+    const shortLbl = {
+      sheet_atp_respirometry: "ATP / O₂ respirometry (5%)",
+      patch_clamp_0p5mv: "Patch clamp V_ap (0.5 mV)",
+      vibrating_probe_abs_wound: "Vibrating probe abs (10%)",
+      flim_within_cell_3p5mv: "FLIM calibrated (3.5 mV)",
+      flim_between_cell_19mv: "FLIM single-trial (19 mV)",
+      intact_tep_electrode: "Intact TEP alone (1 mV)"
     };
-    const bw = pw / sensors.length;
+    [0, 0.5, 1.0, 1.5].forEach(b => {
+      svg.appendChild(svgEl("line", { x1: sx(b), x2: sx(b), y1: m.t, y2: H - m.b, stroke: "var(--rule-soft)" }));
+      svg.appendChild(svgEl("text", { x: sx(b), y: H - 14, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "middle", "font-family": "var(--mono)" }, b.toFixed(1)));
+    });
+    const xCeil = sx(Math.log2(3));
+    svg.appendChild(svgEl("line", { x1: xCeil, x2: xCeil, y1: m.t, y2: H - m.b, stroke: "var(--c-warn)", "stroke-dasharray": "4,3" }));
+    svg.appendChild(svgEl("text", { x: xCeil, y: m.t - 6, fill: "var(--c-warn)", "font-size": 9.5, "text-anchor": "end", "font-family": "var(--mono)" }, "ceiling 1.585 b"));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+
+    const rh = ph / sensors.length;
     sensors.forEach((s, i) => {
-      const x = m.l + i * bw + 10, w = bw - 20;
-      const col = s.info_bits > 1.3 ? "#3ddc97" : (s.info_bits > 0.3 ? "#ffb84d" : "#ff6b6b");
-      const r = svgEl("rect", { x, y: sy(s.info_bits), width: w, height: Math.max(2, sy(0) - sy(s.info_bits)), fill: col, rx: 4 });
-      r.addEventListener("mousemove", e => showTip(e, `${s.label}<br>Info: <b>${s.info_bits.toFixed(3)} bits</b><br>Rate: ${s.bits_per_effective_hr.toFixed(2)} bits/eff-hr`));
+      const y = m.t + i * rh + 6, bh = rh - 12;
+      const bw = Math.max(2, sx(s.info_bits) - m.l);
+      const col = s.info_bits > 1.3 ? "var(--c-ok)" : (s.info_bits > 0.3 ? "var(--c-warn)" : "var(--c-fail)");
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: y + bh * 0.68, fill: "var(--ink-2)", "font-size": 10.5, "text-anchor": "end" }, shortLbl[s.id] || s.id));
+      const r = svgEl("rect", { x: m.l, y, width: bw, height: bh, fill: col, rx: 1 });
+      r.addEventListener("mousemove", e => showTip(e, `<b>${s.label}</b><br>Info: <b>${s.info_bits.toFixed(3)} bits</b><br>Efficiency: ${s.bits_per_effective_hr.toFixed(2)} bits/eff-hr`));
       r.addEventListener("mouseleave", hideTip);
       svg.appendChild(r);
-      svg.appendChild(svgEl("text", { x: x + w / 2, y: sy(s.info_bits) - 5, fill: "#e6edf6", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, s.info_bits.toFixed(2)));
-      svg.appendChild(svgEl("text", { x: x + w / 2, y: H - 24, fill: "#93a6be", "font-size": 9.5, "text-anchor": "middle" }, labels[s.id] || s.id));
+      svg.appendChild(svgEl("text", { x: m.l + bw + 5, y: y + bh * 0.68, fill: "var(--ink)", "font-size": 10, "font-weight": 600, "font-family": "var(--mono)" }, s.info_bits.toFixed(3)));
     });
-    svg.appendChild(svgEl("text", { x: W - m.r - 4, y: sy(1.585) - 5, fill: "#ffb84d", "font-size": 10, "text-anchor": "end" }, "log₂(3) = 1.585 bits"));
   }
 })();
 
-// ---------------- TAB 6: ADAMALA x LEVIN x PASCA REHEARSAL & LIVE DEBUGGER ----------------
+// =========================================================================
+// 05. IN-SILICO REHEARSALS, LIVE 3-VALUED DEBUGGER & BIOELECTRIC MEMORY
+// =========================================================================
 (function renderRehearsal() {
-  const wrap = document.getElementById("rehearsal-content");
+  const el = document.getElementById("tab-rehearsal");
   const reh = DATA.rehearsal;
-  if (!reh) {
-    wrap.innerHTML = `<div class="card"><h2>Phase D Assembloid Rehearsal</h2><p class="sub">No <code>packages/bio-compiler/runs/assembloid-rehearsal/result.json</code> found.</p></div>`;
-    return;
-  }
+  if (!reh) { el.innerHTML = `<p class="prose">No rehearsal record found.</p>`; return; }
+
   const ch = reh.checks || {};
   const nPass = Object.values(ch).filter(c => c.passed).length;
   const nTot = Object.keys(ch).length;
@@ -1177,246 +1526,124 @@ function svgEl(tag, attrs, text) {
   const as2 = ch.AS2_symmetry_and_boundary?.value || {};
   const as5 = ch.AS5_saltation_vs_null?.value || {};
   const as6 = ch.AS6_cadence_attenuation?.value || {};
+  const mem = DATA.memory;
+  const mch = mem?.checks || {};
+  const m2 = mch.MEM2_establish_and_persist?.value || {};
+  const m3 = mch.MEM3_reset_erase?.value || {};
+  const cl2 = mch.CL2_closed_loop_memory_vs_passive?.value || {};
 
-  let html = `<div class="card" style="border-color:rgba(255,184,77,.45);background:rgba(255,184,77,.06)">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="pill warn">IN-SILICO REHEARSAL / DESIGN TEST</span>
-      <span class="meta">Not experimental proof in living human assembloids (docs/assembloid-rehearsal.md)</span>
+  el.innerHTML = `
+    <div class="masthead">
+      <div class="kicker">Section 05 · In-Silico Assembloid Rehearsal &amp; Persistent Bioelectric Memory</div>
+      <h2>Synthetic Senders, 3-Valued Observation Contracts &amp; Kir2.1 + Nav1.3 Latch</h2>
+      <p class="lede">Computational end-to-end rehearsals of the Adamala × Levin × Pașca emulation stack. Every contract explicitly returns <b>UNKNOWN</b> when sensor calibration offsets mask absolute voltages, and every migration contrast is paired against a bioelectric-off null comparator.</p>
     </div>
-  </div>`;
 
-  html += `<div class="kpis">
-    <div class="kpi"><div class="lbl">Rehearsal Checks</div><div class="val">${nPass}/${nTot}</div><div class="note">AS4 caught −1.69 mV flank floor</div></div>
-    <div class="kpi"><div class="lbl">KCC2 Cl⁻ Switch</div><div class="val">${(as1.immature_cl_i_mM ?? 0).toFixed(1)} → ${(as1.mature_kcc2_cl_i_mM ?? 0).toFixed(1)} mM</div><div class="note">Exact KCL ${(as1.max_kcl_residual ?? 0).toExponential(1)}</div></div>
-    <div class="kpi"><div class="lbl">Mirror Symmetry</div><div class="val">±${Math.abs(as2.forward_step_mV ?? 0).toFixed(1)} mV</div><div class="note">|Δmean| = ${(as2.abs_mean_diff_mV ?? 0).toFixed(4)} mV</div></div>
-    <div class="kpi"><div class="lbl">Reversal vs Null</div><div class="val">+${(as5.r_coupled_um ?? 0).toFixed(1)} µm</div><div class="note">Null ${(as5.r_null_um ?? 0).toFixed(1)} µm (p = ${(as5.welch_p_vs_null ?? 1).toExponential(1)})</div></div>
-    <div class="kpi"><div class="lbl">Cadence Attenuation</div><div class="val">${(as6.median_path_loss_pct ?? 0).toFixed(1)}% loss</div><div class="note">30→60 min; 0.0 µm net disp diff</div></div>
-  </div>`;
+    <div class="epistemic-banner">
+      <strong>In-Silico Rehearsal</strong> These results are dynamical design tests on simulated 3D tissue sheets—not experimental proof in living human assembloids (<code>docs/assembloid-rehearsal.md</code>, <code>docs/memory-rehearsal.md</code>).
+    </div>
 
-  // Row 1: Spatial V_mem profiles + 3D Blender Sender Boundary Render
-  html += `<div class="grid-2">
-    <div class="card">
-      <h2>3D Sheet Spatial V<sub>mem</sub>(x) Profiles (12 × 6 Hexagonal Tissue)</h2>
-      <p class="sub">8-site x-binned apical membrane potential across matched-dose synthetic sender arms: Forward (+), Mirrored (−), Uniform (0), Post-Release (<code>cue_off = 0.8 s</code>), and Fuel-Exhausted Sender.</p>
-      <svg id="svg-reh-vmem" class="chart" viewBox="0 0 640 300"></svg>
+    <div class="stat-strip">
+      <div class="stat"><div class="s-lbl">Assembloid AS1–AS6</div><div class="s-val">${nPass} / ${nTot}</div><div class="s-note">AS4 caught −1.69 mV flank</div></div>
+      <div class="stat"><div class="s-lbl">KCC2 Cl⁻ Switch</div><div class="s-val">${(as1.immature_cl_i_mM ?? 0).toFixed(1)} → ${(as1.mature_kcc2_cl_i_mM ?? 0).toFixed(1)}</div><div class="s-note">mM [Cl⁻]<sub>i</sub> · KCL ${(as1.max_kcl_residual ?? 0).toExponential(1)}</div></div>
+      <div class="stat"><div class="s-lbl">Memory Hold (4 s)</div><div class="s-val">${mem ? "+" + (m2.post_release_kir21_step_5s_mV ?? 0).toFixed(1) + " mV" : "—"}</div><div class="s-note">vs. ${(m2.post_release_passive_step_5s_mV ?? 0).toFixed(2)} mV passive</div></div>
+      <div class="stat"><div class="s-lbl">Closed-Loop R</div><div class="s-val">${mem ? "+" + (cl2.r_memory_um ?? 0).toFixed(1) + " µm" : "—"}</div><div class="s-note">Null ${(cl2.r_null_um ?? 0).toFixed(1)} µm</div></div>
+      <div class="stat"><div class="s-lbl">Cadence Loss</div><div class="s-val">${(as6.median_path_loss_pct ?? 0).toFixed(1)}%</div><div class="s-note">30→60 min stride (Weidman)</div></div>
     </div>
-    <div class="card">
-      <h2>3D Synthetic-Sender Boundary Sheet (Blender EEVEE)</h2>
-      <p class="sub">Validated <code>sender-boundary.tbundle</code> (72 coupled 3D prisms, 0 schema errors): hyperpolarized left flank (−69 mV, blue) to sender-driven right flank (−20 mV, red) with apical bath field cones.</p>
-      <div class="fig-box">${DATA.figures.sender_3d ? `<img src="${DATA.figures.sender_3d}" alt="3D sender boundary" /><div class="fig-cap">docs/figures/sender-boundary-3d.png (Frame 20, t = 2.0 s)</div>` : `<div class="sub">Render not present.</div>`}</div>
-    </div>
-  </div>`;
 
-  // Row 2: Establish vs Release vs Fuel Exhaustion + Live 3-Valued Contract Debugger
-  html += `<div class="grid-2">
-    <div class="card">
-      <h2>Establish ≠ Maintain ≠ Persist (Cue Cutoff &amp; Fuel Depletion)</h2>
-      <p class="sub">Midline boundary step (mV) vs. time for continuous drive, abrupt cue switch-off (<code>t = 0.8 s</code>), and first-order finite sender fuel exhaustion (dashed amber = remaining fuel fraction).</p>
-      <svg id="svg-reh-traces" class="chart" viewBox="0 0 640 300"></svg>
-    </div>
-    <div class="card">
-      <h2>Live 3-Valued (PASS / FAIL / UNKNOWN) Contract Debugger</h2>
-      <p class="sub">Adjust local sensor error &amp; calibration offset on the real 12 × 6 3D <code>vmem_apical</code> profile. Offset-sensitive absolute flanks flip to <code>UNKNOWN</code> while offset-invariant <code>center_step</code> stays resolvable.</p>
-      <div class="controls">
-        <label class="meta">Arm:
-          <select id="dbg-arm">
+    <div class="block">
+      <div class="block-head">
+        <h3>Interactive 3-Valued (PASS / FAIL / UNKNOWN) Contract Debugger</h3>
+        <span class="tag-ref">Evaluated live on 12 × 6 3D tissue V<sub>mem</sub>(x)</span>
+      </div>
+      <p class="prose">Adjust sensor local noise and unknown calibration offset on the real 12 × 6 synthetic-sender profile. Notice how exact/patch clamp immediately catches the −1.69 mV left-flank floor breach on Frozen AS4 as <b>FAIL</b>, while 19 mV single-trial FLIM honestly degrades it to <b>UNKNOWN</b> and offset-invariant <code>center_step</code> stays resolvable.</p>
+      <div class="toolbar">
+        <label class="ctrl-lbl">Arm:
+          <select class="ctrl" id="dbg-arm">
             <option value="forward">Forward (+)</option>
             <option value="mirrored">Mirrored (−)</option>
             <option value="uniform">Uniform (0)</option>
             <option value="release">Post-Release</option>
           </select>
         </label>
-        <label class="meta">Contract:
-          <select id="dbg-contract">
+        <label class="ctrl-lbl">Contract:
+          <select class="ctrl" id="dbg-contract">
             <option value="frozen">Frozen AS4 ([−65, −30] mV)</option>
             <option value="phys">Physiological ([−80, −30] mV)</option>
           </select>
         </label>
-        <label class="meta">Shared Offset:
-          <select id="dbg-offset">
+        <label class="ctrl-lbl">Shared Offset:
+          <select class="ctrl" id="dbg-offset">
             <option value="0">0.0 mV (Exact Solver)</option>
             <option value="0.5">0.5 mV (Patch Clamp)</option>
-            <option value="19">19.0 mV (FLIM Lazzari-Dean)</option>
+            <option value="19">19.0 mV (FLIM 19 mV)</option>
             <option value="unknown" selected>Unknown (Relative FLIM)</option>
           </select>
         </label>
-      </div>
-      <div class="controls">
-        <label class="meta">Local Error Half-Width: <b id="dbg-err-lbl">0.25 mV</b>
-          <input id="dbg-err" type="range" min="0" max="5" step="0.25" value="0.25" style="vertical-align:middle;margin-left:8px" />
+        <label class="ctrl-lbl">Local Error ±<b id="dbg-err-lbl">0.25</b> mV
+          <input id="dbg-err" type="range" min="0" max="5" step="0.25" value="0.25" />
         </label>
         <span id="dbg-overall" style="margin-left:auto"></span>
       </div>
-      <div id="dbg-table-wrap"></div>
+      <div class="tbl-wrap" id="dbg-table-wrap"></div>
     </div>
-  </div>`;
 
-  // Row 3: Saltatory Migration Reversal vs Null + Biological Signs & Cadence
-  html += `<div class="grid-2">
-    <div class="card">
-      <h2>Pașca Saltatory Migration: Coupled vs. Prespecified Null Comparator</h2>
-      <p class="sub">12 h simulated cohort (40 tracks/arm, 30 min cadence) along fixed x-axis: Forward (m<sub>+</sub>), Mirrored (m<sub>−</sub>), Uniform (m<sub>0</sub>), and Reversal Contrast R = (m<sub>+</sub> − m<sub>−</sub>)/2. V<sub>mem</sub> steering kept strictly separate from extracellular E-field.</p>
-      <svg id="svg-reh-salt" class="chart" viewBox="0 0 640 290"></svg>
+    <div class="block">
+      <div class="two-col">
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 5.1 · Spatial V<sub>mem</sub>(x) Across 8 Sites</span><span class="tag-ref">Mirror symmetry ±${Math.abs(as2.forward_step_mV ?? 0).toFixed(1)} mV</span></div>
+          <svg id="svg-reh-vmem" class="chart" viewBox="0 0 600 295"></svg>
+          <figcaption><strong>Matched-dose sender arms on 12 × 6 hexagonal sheet.</strong> Forward (+) and Mirrored (−) invert cleanly; post-release and fuel-exhausted profiles collapse.</figcaption>
+        </figure>
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 5.2 · Establish ≠ Maintain ≠ Persist</span><span class="tag-ref">cue_off 0.8 s · finite fuel</span></div>
+          <svg id="svg-reh-traces" class="chart" viewBox="0 0 600 295"></svg>
+          <figcaption><strong>Passive tissue requires continuous sender drive.</strong> Midline voltage step collapses below 2 mV upon abrupt cue shutoff or sender fuel exhaustion (dashed amber).</figcaption>
+        </figure>
+      </div>
     </div>
-    <div class="card">
-      <h2>Separated Biological Observables &amp; Cadence Audit</h2>
-      <p class="sub">Strict separation of CaV1.2 jump length (Chen 2024 sign), KCC2/GABA jump frequency (Bortone &amp; Polleux 2009 sign), and 30→60 min microscopy stride attenuation (Weidman 2026).</p>
-      <table>
-        <thead><tr><th>Axis</th><th>Baseline / Immature</th><th>Perturbed / Mature</th><th>Direction</th></tr></thead>
-        <tbody>
-          <tr><td><b>KCC2 [Cl⁻]<sub>i</sub></b></td><td><code>${(salt.kcc2_switch?.immature?.mean_cl_in_mm ?? 0).toFixed(2)} mM</code> (E<sub>Cl</sub> ${(salt.kcc2_switch?.immature?.mean_e_cl_mv ?? 0).toFixed(1)} mV)</td><td><code>${(salt.kcc2_switch?.mature_kcc2?.mean_cl_in_mm ?? 0).toFixed(2)} mM</code> (E<sub>Cl</sub> ${(salt.kcc2_switch?.mature_kcc2?.mean_e_cl_mv ?? 0).toFixed(1)} mV)</td><td><span class="pill pass">Extruded</span></td></tr>
-          <tr><td><b>KCC2 Jump Freq</b></td><td><code>${(salt.kcc2_switch?.immature?.mean_jump_freq_per_h ?? 0).toFixed(3)} /h</code></td><td><code>${(salt.kcc2_switch?.mature_kcc2?.mean_jump_freq_per_h ?? 0).toFixed(3)} /h</code></td><td><span class="pill pass">Bortone 2009 ↓</span></td></tr>
-          <tr><td><b>CaV1.2 TS Jump Len</b></td><td><code>${(salt.cav12_timothy?.control?.mean_jump_length_um ?? 0).toFixed(2)} µm</code></td><td><code>${(salt.cav12_timothy?.timothy_syndrome?.mean_jump_length_um ?? 0).toFixed(2)} µm</code></td><td><span class="pill pass">Chen 2024 ↓</span></td></tr>
-          <tr><td><b>30→60 min Cadence</b></td><td>Net disp diff: <code>${(as6.max_displacement_diff_um ?? 0).toExponential(1)} µm</code></td><td>Median path loss: <code>${(as6.median_path_loss_pct ?? 0).toFixed(2)}%</code> (mean ${(as6.mean_path_loss_pct ?? 0).toFixed(1)}%)</td><td><span class="pill pass">Weidman 2026</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>`;
 
-  // Row 4: Full AS1-AS6 Ledger + AS4 honest diagnosis
-  html += `<div class="card">
-    <h2>Pre-Registered Rehearsal Check Ledger (AS1–AS6, Frozen)</h2>
-    <p class="sub"><b>Honest AS4 finding:</b> On the wider <code>12 × 6</code> sheet, electrotonic pull from the stimulated right half weakens at the far-left flank (<code>sites 1–3</code> mean <code>−66.69 mV</code> vs. pre-set <code>−65.0 mV</code> lower bound). Exact solver and patch clamp (<code>±0.5 mV</code>) immediately flag this <code>1.69 mV</code> breach as <code>FAIL</code>, while <code>19 mV</code> FLIM masks it as <code>UNKNOWN</code> (<code>[−89.2, −44.2] mV</code>) and relative FLIM still resolves <code>center_step = PASS</code> on forward vs. <code>FAIL</code> on mirrored. The frozen record is kept unmodified.</p>
-    <table><thead><tr><th>Check ID</th><th>Verdict</th><th>Tolerance</th><th>Key Measured Values</th></tr></thead><tbody>`;
-  Object.entries(ch).forEach(([cid, c]) => {
-    const summary = Object.entries(c.value || {})
-      .filter(([, v]) => typeof v === "number" || typeof v === "string")
-      .slice(0, 4)
-      .map(([k, v]) => `${k}=${typeof v === "number" ? (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(1) : Number(v.toFixed(3))) : v}`)
-      .join(" · ");
-    html += `<tr><td><code>${cid}</code></td><td><span class="pill ${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</span></td><td><code>${c.tolerance}</code></td><td><code>${summary}</code></td></tr>`;
-  });
-  html += `</tbody></table></div>`;
+    ${mem ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>Persistent 3D Bioelectric Memory (Kir2.1 + Nav1.3 + GapJunctionGate · 6/6 PASS)</h3>
+        <span class="tag-ref">runs/bioelectric-memory/result.json · 100% verbatim BETSE channels</span>
+      </div>
+      <p class="prose">Pairing verbatim BETSE <code>Kir2p1 + Nav1p3</code> produces a 74.2 mV GHK bistable latch (−84.8 vs. −10.6 mV) that holds a razor-sharp <b>+${(m2.post_release_kir21_step_5s_mV ?? 0).toFixed(1)} mV</b> domain wall 4.0 s after cue shutoff (interface GJ gate ${(m2.min_interface_gj_open ?? 0).toFixed(3)}), erases cleanly to ${(m3.erased_final_step_mV ?? 0).toFixed(3)} mV under transient <code>Nav1p3</code> block, and drives closed-loop <code>CaV1p2_WT</code> migration (<b>R = +${(cl2.r_memory_um ?? 0).toFixed(1)} µm</b> vs. null ${(cl2.r_null_um ?? 0).toFixed(1)} µm).</p>
+      <div class="two-col">
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 5.3 · Latch, Mirror, Erase &amp; Passive Collapse</span><span class="tag-ref">step mV vs. time</span></div>
+          <svg id="svg-mem-traces" class="chart" viewBox="0 0 600 285"></svg>
+          <figcaption><strong>Dynamic domain-wall memory.</strong> Cue ends at t = 1.0 s; transient Nav1.3 wash (2.25–3.25 s) resets the boundary back to uniform rest.</figcaption>
+        </figure>
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 5.4 · Pașca Saltatory Migration vs. Null</span><span class="tag-ref">12 h · 40 tracks/arm</span></div>
+          <svg id="svg-reh-salt" class="chart" viewBox="0 0 600 285"></svg>
+          <figcaption><strong>Coupled V<sub>mem</sub> steering vs. prespecified null and E-field-only comparator.</strong> Coupled reversal contrast R = +${(as5.r_coupled_um ?? 0).toFixed(1)} µm vs. null ${(as5.r_null_um ?? 0).toFixed(1)} µm.</figcaption>
+        </figure>
+      </div>
+    </div>` : ""}
 
-  // Row 5: Track 1A-1B Kir2.1 + Nav1.3 Bioelectric Pattern Memory Showcase
-  const mem = DATA.memory;
-  if (mem) {
-    const mch = mem.checks || {};
-    const mPass = Object.values(mch).filter(c => c.passed).length;
-    const mTot = Object.keys(mch).length;
-    const m2 = mch.MEM2_establish_and_persist?.value || {};
-    const m3 = mch.MEM3_reset_erase?.value || {};
-    const cl2 = mch.CL2_closed_loop_memory_vs_passive?.value || {};
-    html += `<div class="card" style="border-color:rgba(61,220,151,.4)">
-      <h2>Track 1A–1B: Persistent 3D Bioelectric Pattern Memory (Kir2.1 + Nav1.3 + GapJunctionGate · ${mPass}/${mTot} PASS)</h2>
-      <p class="sub">Using <b>100% verbatim BETSE channels</b> (<code>Kir2p1 + Nav1p3</code>), a 1.0 s sender pulse latches a razor-sharp <b>+${(m2.post_release_kir21_step_5s_mV ?? 0).toFixed(1)} mV</b> domain wall that persists 4.0 s after cue shutoff (interface GJ gate drops to <code>${(m2.min_interface_gj_open ?? 0).toFixed(3)}</code>), while passive <code>KLeak</code> collapses to <code>${(m2.post_release_passive_step_5s_mV ?? 0).toFixed(2)} mV</code>. Transient <code>Nav1p3</code> block erases back to <code>${(m3.erased_final_step_mV ?? 0).toFixed(3)} mV</code>, and closed-loop <code>CaV1p2_WT</code> migration achieves <b>R = +${(cl2.r_memory_um ?? 0).toFixed(1)} µm</b> (vs. passive <code>+${(cl2.r_passive_release_um ?? 0).toFixed(1)} µm</code>, null <code>${(cl2.r_null_um ?? 0).toFixed(1)} µm</code>).</p>
-      <div class="grid-2">
-        <div>
-          <h3>Persistent Memory vs. Passive Collapse vs. Erasure (step mV vs. time)</h3>
-          <svg id="svg-mem-traces" class="chart" viewBox="0 0 640 280"></svg>
-        </div>
-        <div>
-          <h3>3D Persistent Memory Boundary (Blender, t = 5.0 s — 4 s Post-Shutoff)</h3>
-          <div class="fig-box">${DATA.figures.memory_3d ? `<img src="${DATA.figures.memory_3d}" alt="Kir2.1 memory boundary" /><div class="fig-cap">docs/figures/memory-boundary-3d.png · Razor-sharp −84.8 mV vs. −10.6 mV domain wall</div>` : `<div class="sub">Render not present.</div>`}</div>
+    <div class="block">
+      <div class="two-col">
+        ${DATA.figures.sender_3d ? `<figure class="darkroom"><div class="frame"><img src="${DATA.figures.sender_3d}" alt="3D sender boundary" /></div><figcaption><strong>Plate 5A — 3D Synthetic-Sender Sheet.</strong> 72 coupled hexagonal prisms transitioning from hyperpolarized left flank (−69 mV) to depolarized sender flank (−20 mV).</figcaption></figure>` : ""}
+        <div class="tbl-wrap">
+          <div class="block-head" style="margin-bottom:10px"><h3 style="font-size:1.1rem">Biological Axes &amp; Cadence Audit</h3></div>
+          <table class="booktabs">
+            <thead><tr><th>Axis</th><th>Baseline / Immature</th><th>Perturbed / Mature</th><th>Sign</th></tr></thead>
+            <tbody>
+              <tr><td>KCC2 [Cl⁻]<sub>i</sub></td><td><code>${(salt.kcc2_switch?.immature?.mean_cl_in_mm ?? 0).toFixed(1)} mM</code></td><td><code>${(salt.kcc2_switch?.mature_kcc2?.mean_cl_in_mm ?? 0).toFixed(1)} mM</code></td><td>${mk(true, "EXTRUDED")}</td></tr>
+              <tr><td>KCC2 Jump Freq</td><td><code>${(salt.kcc2_switch?.immature?.mean_jump_freq_per_h ?? 0).toFixed(3)} /h</code></td><td><code>${(salt.kcc2_switch?.mature_kcc2?.mean_jump_freq_per_h ?? 0).toFixed(3)} /h</code></td><td>${mk(true, "BORTONE ↓")}</td></tr>
+              <tr><td>CaV1.2 TS Length</td><td><code>${(salt.cav12_timothy?.control?.mean_jump_length_um ?? 0).toFixed(2)} µm</code></td><td><code>${(salt.cav12_timothy?.timothy_syndrome?.mean_jump_length_um ?? 0).toFixed(2)} µm</code></td><td>${mk(true, "CHEN ↓")}</td></tr>
+              <tr><td>30→60m Cadence</td><td>Disp diff <code>${(as6.max_displacement_diff_um ?? 0).toExponential(1)}</code></td><td>Path loss <code>${(as6.median_path_loss_pct ?? 0).toFixed(2)}%</code></td><td>${mk(true, "WEIDMAN")}</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <table style="margin-top:14px"><thead><tr><th>Check ID</th><th>Verdict</th><th>Tolerance</th><th>Measured</th></tr></thead><tbody>`;
-    Object.entries(mch).forEach(([cid, c]) => {
-      const sum = Object.entries(c.value || {})
-        .filter(([, v]) => typeof v === "number" || typeof v === "boolean")
-        .slice(0, 4)
-        .map(([k, v]) => `${k}=${typeof v === "number" ? (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(1) : Number(v.toFixed(3))) : v}`)
-        .join(" · ");
-      html += `<tr><td><code>${cid}</code></td><td><span class="pill ${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</span></td><td><code>${c.tolerance}</code></td><td><code>${sum}</code></td></tr>`;
-    });
-    html += `</tbody></table></div>`;
-  }
+    </div>
+  `;
 
-  wrap.innerHTML = html;
-
-  // 1. Draw Spatial V_mem(x) profile SVG
-  (function drawSpatial() {
-    const svg = document.getElementById("svg-reh-vmem");
-    const xs = sp.x_bin_centres_um || [];
-    const profs = sp.profiles_8site_mV || {};
-    if (!xs.length) return;
-    const W = 640, H = 300, m = { l: 56, r: 20, t: 28, b: 46 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const minX = Math.min(...xs), maxX = Math.max(...xs);
-    const minY = -78, maxY = -12;
-    const sx = x => m.l + ((x - minX) / Math.max(maxX - minX, 1)) * pw;
-    const sy = y => m.t + ph - ((y - minY) / (maxY - minY)) * ph;
-
-    [-70, -60, -50, -40, -30, -20].forEach(y => {
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "#223044" }));
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, y + " mV"));
-    });
-    const xMid = 0.5 * (minX + maxX);
-    svg.appendChild(svgEl("line", { x1: sx(xMid), x2: sx(xMid), y1: m.t, y2: H - m.b, stroke: "#475d7a", "stroke-dasharray": "4,4" }));
-    xs.forEach((x, i) => {
-      svg.appendChild(svgEl("text", { x: sx(x), y: H - 20, fill: "#93a6be", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, `S${i + 1}`));
-    });
-    svg.appendChild(svgEl("text", { x: m.l + pw / 2, y: H - 5, fill: "#93a6be", "font-size": 10, "text-anchor": "middle" }, "Fixed x-axis sites (35.7 → 244.9 µm)"));
-
-    const series = [
-      ["forward", "Forward (+)", "#4ea8ff", ""],
-      ["mirrored", "Mirrored (−)", "#ff6b6b", "6,3"],
-      ["uniform", "Uniform (0)", "#b388ff", "3,3"],
-      ["release", "Post-Release", "#3ddc97", "2,3"],
-      ["fuel_exhausted", "Fuel Exhausted", "#ffb84d", "8,4"]
-    ];
-    series.forEach(([key, lbl, col, dash]) => {
-      const ys = profs[key]; if (!ys) return;
-      const pts = xs.map((x, i) => `${sx(x)},${sy(ys[i])}`).join(" ");
-      svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: col, "stroke-width": key === "forward" ? 3 : 2, "stroke-dasharray": dash }));
-      xs.forEach((x, i) => {
-        const dot = svgEl("circle", { cx: sx(x), cy: sy(ys[i]), r: 3.5, fill: col });
-        dot.addEventListener("mousemove", e => showTip(e, `<b>${lbl}</b> · Site ${i + 1} (${x} µm)<br>V<sub>mem</sub>: <b>${ys[i].toFixed(2)} mV</b>`));
-        dot.addEventListener("mouseleave", hideTip);
-        svg.appendChild(dot);
-      });
-    });
-    series.forEach(([, lbl, col, dash], idx) => {
-      const lx = m.l + 6 + idx * 112;
-      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 16, y1: 13, y2: 13, stroke: col, "stroke-width": 2.5, "stroke-dasharray": dash }));
-      svg.appendChild(svgEl("text", { x: lx + 20, y: 17, fill: "#e6edf6", "font-size": 9.8 }, lbl));
-    });
-  })();
-
-  // 2. Draw Establish vs Release vs Fuel traces SVG
-  (function drawTraces() {
-    const svg = document.getElementById("svg-reh-traces");
-    const tr = sp.sender_traces || {};
-    if (!tr.forward) return;
-    const W = 640, H = 300, m = { l: 54, r: 46, t: 28, b: 44 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const maxT = 3.5, maxStep = 44;
-    const sx = t => m.l + (t / maxT) * pw;
-    const sy = v => m.t + ph - (v / maxStep) * ph;
-    const syFuel = f => m.t + ph - f * ph;
-
-    [0, 10, 20, 30, 40].forEach(y => {
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "#223044" }));
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, y + " mV"));
-    });
-    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(2), y2: sy(2), stroke: "#3ddc97", "stroke-dasharray": "3,4" }));
-    svg.appendChild(svgEl("text", { x: W - m.r - 4, y: sy(2) - 4, fill: "#3ddc97", "font-size": 9.5, "text-anchor": "end", "font-family": "monospace" }, "2 mV collapse bound"));
-    [0, 0.5, 1.0].forEach(f => {
-      svg.appendChild(svgEl("text", { x: W - m.r + 6, y: syFuel(f) + 4, fill: "#ffb84d", "font-size": 10, "font-family": "monospace" }, Math.round(f * 100) + "%"));
-    });
-    [0, 0.8, 1.5, 2.5, 3.5].forEach(t => {
-      svg.appendChild(svgEl("text", { x: sx(t), y: H - 18, fill: "#93a6be", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, t.toFixed(1) + " s"));
-    });
-    svg.appendChild(svgEl("line", { x1: sx(0.8), x2: sx(0.8), y1: m.t, y2: H - m.b, stroke: "#ff6b6b", "stroke-dasharray": "4,4" }));
-    svg.appendChild(svgEl("text", { x: sx(0.8) + 4, y: m.t + 12, fill: "#ff6b6b", "font-size": 9.5, "font-family": "monospace" }, "cue_off 0.8s"));
-
-    const drawCurve = (arr, col, dash, keyFn) => {
-      const pts = arr.map(p => `${sx(p.time_s)},${keyFn(p)}`).join(" ");
-      svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: col, "stroke-width": 2.5, "stroke-dasharray": dash }));
-    };
-    drawCurve(tr.forward, "#4ea8ff", "", p => sy(p.step_mv));
-    drawCurve(tr.release, "#ff6b6b", "", p => sy(p.step_mv));
-    drawCurve(tr.fuel_exhausted, "#b388ff", "", p => sy(p.step_mv));
-    drawCurve(tr.fuel_exhausted, "#ffb84d", "5,3", p => syFuel(p.fuel_remaining));
-
-    [["Driven Forward", "#4ea8ff", ""], ["Cue Release", "#ff6b6b", ""], ["Finite Fuel Step", "#b388ff", ""], ["Fuel Pool %", "#ffb84d", "5,3"]].forEach(([lbl, col, dash], i) => {
-      const lx = m.l + 4 + i * 136;
-      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 16, y1: 13, y2: 13, stroke: col, "stroke-width": 2.5, "stroke-dasharray": dash }));
-      svg.appendChild(svgEl("text", { x: lx + 20, y: 17, fill: "#e6edf6", "font-size": 10 }, lbl));
-    });
-  })();
-
-  // 3. Interactive 3-Valued FeatureContract Debugger
+  // Live 3-valued debugger
   (function initDebugger() {
     const selArm = document.getElementById("dbg-arm");
     const selCon = document.getElementById("dbg-contract");
@@ -1440,19 +1667,12 @@ function svgEl(tag, attrs, text) {
       if (lo <= 0 && hi >= 0) return [0, Math.max(Math.abs(lo), Math.abs(hi))];
       return [Math.min(Math.abs(lo), Math.abs(hi)), Math.max(Math.abs(lo), Math.abs(hi))];
     }
-    function pill(v) {
-      const cls = v === "PASS" ? "pass" : (v === "FAIL" ? "fail" : "warn");
-      return `<span class="pill ${cls}">${v}</span>`;
-    }
-
     function update() {
-      const arm = selArm.value;
-      const vals = profs[arm] || [];
+      const vals = profs[selArm.value] || [];
       if (vals.length < 8) return;
       const err = parseFloat(rngErr.value);
-      errLbl.textContent = err.toFixed(2) + " mV";
-      const offRaw = selOff.value;
-      const off = offRaw === "unknown" ? null : parseFloat(offRaw);
+      errLbl.textContent = err.toFixed(2);
+      const off = selOff.value === "unknown" ? null : parseFloat(selOff.value);
       const leftMin = selCon.value === "frozen" ? -65.0 : -80.0;
 
       const meanLeft = (vals[0] + vals[1] + vals[2]) / 3;
@@ -1470,97 +1690,377 @@ function svgEl(tag, attrs, text) {
       ];
       rows.forEach(r => { r.verdict = classify(r.iv, r.b[0], r.b[1]); });
       const overall = rows.some(r => r.verdict === "FAIL") ? "FAIL" : (rows.some(r => r.verdict === "UNKNOWN") ? "UNKNOWN" : "PASS");
-      ovBox.innerHTML = `<span class="meta">Overall:</span> ${pill(overall)}`;
-      tblWrap.innerHTML = `<table><thead><tr><th>Clause</th><th>Operation</th><th>Interval (mV)</th><th>Bounds</th><th>Verdict</th></tr></thead><tbody>` +
+      ovBox.innerHTML = `<span style="font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-right:6px">OVERALL</span>${mkStatus(overall)}`;
+      tblWrap.innerHTML = `<table class="booktabs"><thead><tr><th>Clause</th><th>Operation</th><th class="num">Interval (mV)</th><th class="num">Bounds (mV)</th><th>Verdict</th></tr></thead><tbody>` +
         rows.map(r => `<tr>
           <td><code>${r.name}</code></td>
           <td><code>${r.op}</code></td>
-          <td><code>${r.iv ? `[${r.iv[0].toFixed(2)}, ${r.iv[1].toFixed(2)}]` : "unbounded (unknown offset)"}</code></td>
-          <td><code>[${r.b[0] === null ? "−∞" : r.b[0]}, ${r.b[1] === null ? "+∞" : r.b[1]}]</code></td>
-          <td>${pill(r.verdict)}</td>
+          <td class="num">${r.iv ? `[${r.iv[0].toFixed(2)}, ${r.iv[1].toFixed(2)}]` : "unbounded (unknown offset)"}</td>
+          <td class="num">[${r.b[0] === null ? "−∞" : r.b[0]}, ${r.b[1] === null ? "+∞" : r.b[1]}]</td>
+          <td>${mkStatus(r.verdict)}</td>
         </tr>`).join("") + `</tbody></table>`;
     }
-    [selArm, selCon, selOff, rngErr].forEach(el => el.addEventListener("input", update));
+    [selArm, selCon, selOff, rngErr].forEach(x => x.addEventListener("input", update));
     update();
   })();
 
-  // 4. Draw Saltatory Migration bar chart (Coupled vs Null vs E-Field)
+  // Fig 5.1 Spatial V_mem
+  (function drawSpatial() {
+    const svg = document.getElementById("svg-reh-vmem");
+    const xs = sp.x_bin_centres_um || [], profs = sp.profiles_8site_mV || {};
+    if (!xs.length) return;
+    const W = 600, H = 295, m = { l: 54, r: 16, t: 36, b: 40 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = -78, maxY = -12;
+    const sx = x => m.l + ((x - minX) / Math.max(maxX - minX, 1)) * pw;
+    const sy = y => m.t + ph - ((y - minY) / (maxY - minY)) * ph;
+
+    [-70, -60, -50, -40, -30, -20].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "var(--rule-soft)" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, y + " mV"));
+    });
+    svg.appendChild(svgEl("line", { x1: sx(0.5 * (minX + maxX)), x2: sx(0.5 * (minX + maxX)), y1: m.t, y2: H - m.b, stroke: "var(--rule)", "stroke-dasharray": "4,3" }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    xs.forEach((x, i) => svg.appendChild(svgEl("text", { x: sx(x), y: H - 16, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "middle", "font-family": "var(--mono)" }, `S${i + 1}`)));
+
+    const series = [
+      ["forward", "Forward", "var(--c-primary)", ""],
+      ["mirrored", "Mirrored", "var(--c-fail)", "5,3"],
+      ["uniform", "Uniform", "var(--c-violet)", "3,3"],
+      ["release", "Release", "var(--c-ok)", "2,3"],
+      ["fuel_exhausted", "Exhausted", "var(--c-warn)", "7,3"]
+    ];
+    series.forEach(([key, lbl, col, dash], idx) => {
+      const lx = m.l + idx * 105;
+      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 14, y1: 14, y2: 14, stroke: col, "stroke-width": 2.2, "stroke-dasharray": dash }));
+      svg.appendChild(svgEl("text", { x: lx + 18, y: 18, fill: "var(--ink-2)", "font-size": 9.8 }, lbl));
+      const ys = profs[key]; if (!ys) return;
+      svg.appendChild(svgEl("polyline", { points: xs.map((x, i) => `${sx(x)},${sy(ys[i])}`).join(" "), fill: "none", stroke: col, "stroke-width": key === "forward" ? 2.5 : 1.8, "stroke-dasharray": dash }));
+      xs.forEach((x, i) => {
+        const dot = svgEl("circle", { cx: sx(x), cy: sy(ys[i]), r: 3, fill: col });
+        dot.addEventListener("mousemove", e => showTip(e, `<b>${lbl}</b> · S${i + 1} (${x} µm)<br>V<sub>mem</sub>: <b>${ys[i].toFixed(2)} mV</b>`));
+        dot.addEventListener("mouseleave", hideTip);
+        svg.appendChild(dot);
+      });
+    });
+  })();
+
+  // Fig 5.2 Sender traces
+  (function drawTraces() {
+    const svg = document.getElementById("svg-reh-traces");
+    const tr = sp.sender_traces || {};
+    if (!tr.forward) return;
+    const W = 600, H = 295, m = { l: 50, r: 42, t: 36, b: 40 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const sx = t => m.l + (t / 3.5) * pw;
+    const sy = v => m.t + ph - (v / 44) * ph;
+    const syF = f => m.t + ph - f * ph;
+
+    [0, 10, 20, 30, 40].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "var(--rule-soft)" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, y + " mV"));
+    });
+    [0, 0.5, 1.0].forEach(f => svg.appendChild(svgEl("text", { x: W - m.r + 6, y: syF(f) + 3.5, fill: "var(--c-warn)", "font-size": 9.5, "font-family": "var(--mono)" }, Math.round(f * 100) + "%")));
+    [0, 0.8, 1.5, 2.5, 3.5].forEach(t => svg.appendChild(svgEl("text", { x: sx(t), y: H - 16, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "middle", "font-family": "var(--mono)" }, t.toFixed(1) + " s")));
+    svg.appendChild(svgEl("line", { x1: sx(0.8), x2: sx(0.8), y1: m.t, y2: H - m.b, stroke: "var(--c-fail)", "stroke-dasharray": "4,3" }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+
+    const drawC = (arr, col, dash, fn) => svg.appendChild(svgEl("polyline", { points: arr.map(p => `${sx(p.time_s)},${fn(p)}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.2, "stroke-dasharray": dash }));
+    drawC(tr.forward, "var(--c-primary)", "", p => sy(p.step_mv));
+    drawC(tr.release, "var(--c-fail)", "", p => sy(p.step_mv));
+    drawC(tr.fuel_exhausted, "var(--c-violet)", "", p => sy(p.step_mv));
+    drawC(tr.fuel_exhausted, "var(--c-warn)", "5,3", p => syF(p.fuel_remaining));
+
+    [["Driven", "var(--c-primary)", ""], ["Cue Off", "var(--c-fail)", ""], ["Finite Fuel", "var(--c-violet)", ""], ["Fuel Pool %", "var(--c-warn)", "5,3"]].forEach(([lbl, col, dash], i) => {
+      const lx = m.l + i * 126;
+      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 14, y1: 14, y2: 14, stroke: col, "stroke-width": 2.2, "stroke-dasharray": dash }));
+      svg.appendChild(svgEl("text", { x: lx + 18, y: 18, fill: "var(--ink-2)", "font-size": 10 }, lbl));
+    });
+  })();
+
+  // Fig 5.3 Kir2.1 Memory traces
+  (function drawMemTraces() {
+    const svg = document.getElementById("svg-mem-traces");
+    const tr = DATA.memory?.reported?.memory_profiles?.value?.traces;
+    if (!svg || !tr) return;
+    const W = 600, H = 285, m = { l: 50, r: 16, t: 36, b: 38 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const sx = t => m.l + (t / 5.0) * pw;
+    const sy = v => m.t + ph - ((v + 125) / 250) * ph;
+
+    [-100, -50, 0, 50, 100].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "var(--rule-strong)" : "var(--rule-soft)", "stroke-width": y === 0 ? 1.1 : 1 }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, (y > 0 ? "+" : "") + y));
+    });
+    [0, 1, 2, 3, 4, 5].forEach(t => svg.appendChild(svgEl("text", { x: sx(t), y: H - 15, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "middle", "font-family": "var(--mono)" }, t + " s")));
+    svg.appendChild(svgEl("rect", { x: sx(2.25), y: m.t, width: sx(3.25) - sx(2.25), height: ph, fill: "var(--c-band-fail)" }));
+    svg.appendChild(svgEl("text", { x: sx(2.75), y: m.t + 12, fill: "var(--c-fail)", "font-size": 9, "text-anchor": "middle", "font-family": "var(--mono)" }, "Nav1.3 block"));
+    svg.appendChild(svgEl("line", { x1: sx(1.0), x2: sx(1.0), y1: m.t, y2: H - m.b, stroke: "var(--c-warn)", "stroke-dasharray": "4,3" }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+
+    [["kir21_forward", "Kir2.1 (+)", "var(--c-ok)", ""], ["kir21_mirrored", "Kir2.1 (−)", "var(--c-primary)", "5,3"], ["kir21_erased", "Erased", "var(--c-fail)", ""], ["passive_release", "Passive", "var(--c-slate)", "3,3"]].forEach(([k, lbl, col, dash], i) => {
+      const lx = m.l + i * 130;
+      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 14, y1: 14, y2: 14, stroke: col, "stroke-width": 2.2, "stroke-dasharray": dash }));
+      svg.appendChild(svgEl("text", { x: lx + 18, y: 18, fill: "var(--ink-2)", "font-size": 10 }, lbl));
+      const arr = tr[k]; if (!arr) return;
+      svg.appendChild(svgEl("polyline", { points: arr.map(p => `${sx(p.time_s)},${sy(p.step_mv)}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.2, "stroke-dasharray": dash }));
+    });
+  })();
+
+  // Fig 5.4 Saltation migration bar chart
   (function drawSalt() {
     const svg = document.getElementById("svg-reh-salt");
-    if (!salt.coupled) return;
-    const W = 640, H = 290, m = { l: 56, r: 20, t: 28, b: 56 };
+    if (!svg || !salt.coupled) return;
+    const W = 600, H = 285, m = { l: 54, r: 16, t: 36, b: 40 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const sy = y => m.t + ph - ((y + 80) / 160) * ph;
+    const y0 = sy(0);
+
+    const cols = ["var(--c-primary)", "var(--c-slate)", "var(--c-warn)"];
+    const names = ["Coupled V_mem", "Null Comparator", "E-Field Only"];
+    names.forEach((nm, j) => {
+      const lx = m.l + j * 165;
+      svg.appendChild(svgEl("rect", { x: lx, y: 10, width: 10, height: 10, fill: cols[j], rx: 1 }));
+      svg.appendChild(svgEl("text", { x: lx + 14, y: 19, fill: "var(--ink-2)", "font-size": 10 }, nm));
+    });
+    [-75, -50, -25, 0, 25, 50, 75].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "var(--rule-strong)" : "var(--rule-soft)", "stroke-width": y === 0 ? 1.2 : 1 }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, (y > 0 ? "+" : "") + y + " µm"));
+    });
     const groups = [
       ["Forward (m+)", salt.coupled.reversal.m_plus_um, salt.null_comparator.reversal.m_plus_um, salt.efield_only.reversal.m_plus_um],
       ["Mirrored (m−)", salt.coupled.reversal.m_minus_um, salt.null_comparator.reversal.m_minus_um, salt.efield_only.reversal.m_minus_um],
       ["Uniform (m0)", salt.coupled.reversal.m_zero_um, salt.null_comparator.reversal.m_zero_um, salt.efield_only.reversal.m_zero_um],
       ["Reversal (R)", salt.coupled.reversal.reversal_contrast_r_um, salt.null_comparator.reversal.reversal_contrast_r_um, salt.efield_only.reversal.reversal_contrast_r_um]
     ];
-    const minY = -80, maxY = 80;
-    const sy = y => m.t + ph - ((y - minY) / (maxY - minY)) * ph;
-    const y0 = sy(0);
-    [-75, -50, -25, 0, 25, 50, 75].forEach(y => {
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "#93a6be" : "#223044" }));
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10.5, "text-anchor": "end", "font-family": "monospace" }, (y > 0 ? "+" : "") + y + " µm"));
-    });
     const gw = pw / groups.length;
-    const cols = ["#4ea8ff", "#93a6be", "#ffb84d"];
-    const names = ["Coupled V_mem", "Null Comparator", "E-Field Only"];
     groups.forEach(([lbl, v0, v1, v2], i) => {
-      const gx = m.l + i * gw + 16, bw = (gw - 38) / 3;
+      const gx = m.l + i * gw + 14, bw = (gw - 34) / 3;
       [v0, v1, v2].forEach((val, j) => {
         const yv = sy(val);
-        const r = svgEl("rect", { x: gx + j * (bw + 3), y: Math.min(yv, y0), width: bw, height: Math.max(2, Math.abs(yv - y0)), fill: cols[j], rx: 3 });
+        const r = svgEl("rect", { x: gx + j * (bw + 3), y: Math.min(yv, y0), width: bw, height: Math.max(2, Math.abs(yv - y0)), fill: cols[j], rx: 1 });
         r.addEventListener("mousemove", e => showTip(e, `<b>${lbl}</b> · ${names[j]}<br>Signed Δx: <b>${val >= 0 ? "+" : ""}${val.toFixed(2)} µm</b>`));
         r.addEventListener("mouseleave", hideTip);
         svg.appendChild(r);
       });
-      svg.appendChild(svgEl("text", { x: gx + 1.5 * bw + 3, y: H - 28, fill: "#e6edf6", "font-size": 10.5, "text-anchor": "middle" }, lbl));
+      svg.appendChild(svgEl("text", { x: gx + 1.5 * bw + 3, y: H - 16, fill: "var(--ink-2)", "font-size": 10, "text-anchor": "middle" }, lbl));
     });
-    names.forEach((nm, j) => {
-      const lx = m.l + 10 + j * 150;
-      svg.appendChild(svgEl("rect", { x: lx, y: H - 14, width: 10, height: 10, fill: cols[j] }));
-      svg.appendChild(svgEl("text", { x: lx + 14, y: H - 5, fill: "#e6edf6", "font-size": 10.5 }, nm));
+  })();
+})();
+
+// =========================================================================
+// 06. CELLGEMMA (OPTIONAL UPSTREAM TRANSCRIPTIONAL AUDIT)
+// =========================================================================
+(function renderCellGemma() {
+  const el = document.getElementById("tab-cellgemma");
+  const g5Keys = Object.keys(DATA.g5_profiles || {});
+
+  el.innerHTML = `
+    <div class="masthead">
+      <div class="kicker">Section 06 · Optional Upstream Transcriptional Priors (CellGemma-e4b)</div>
+      <h2>Top-1,000 Channel Dropout Cliff, Stability Audit &amp; Skin Bridge Sensitivity</h2>
+      <p class="lede">Strictly decoupled upstream of <code>episolver</code> and tagged <code>cellgemma_prior_unverified</code>. While tokenizer and KG coverage reach 100% (47/47 bioelectric genes), only 10–12 genes enter the top-1,000 <code>Source:</code> input window in HPA keratinocytes, and matched epithelial drug LFCs move forearm skin wound fields by &lt; 0.5%.</p>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat"><div class="s-lbl">Token / KG Coverage</div><div class="s-val">47 / 47</div><div class="s-note">100% single-gene tokens (G1–G4)</div></div>
+      <div class="stat"><div class="s-lbl">Top-1,000 Visible (G5)</div><div class="s-val">10–12 / 47</div><div class="s-note">Low-copy channels drop out</div></div>
+      <div class="stat"><div class="s-lbl">Matched Tahoe Jaccard</div><div class="s-val">0.50–0.60</div><div class="s-note">Bridge Δ &lt; 1.1 mV, &lt; 0.5% field</div></div>
+      <div class="stat"><div class="s-lbl">OOD HPA KC Jaccard</div><div class="s-val" style="color:var(--c-fail)">0.18–0.22</div><div class="s-note">2.5–3× lower replicate stability</div></div>
+    </div>
+
+    <div class="block">
+      <figure class="plate">
+        <div class="plate-top">
+          <span class="plate-id">Fig. 6.1 · Diagnostic G5 — Expression Rank of 47 Bioelectric Panel Genes</span>
+          <div class="seg" id="g5-buttons"></div>
+        </div>
+        <svg id="svg-g5" class="chart" viewBox="0 0 1060 320"></svg>
+        <figcaption><strong>Channel-dropout cliff in HPA keratinocytes.</strong> Genes above the dashed crimson Rank-1,000 cutoff enter CellGemma's input <code>Source:</code> sentence; low-copy ion channels (<code>SCNN1A</code>, <code>ANO1</code>, <code>TRPV3</code>, <code>KCNK1</code>) fall below cutoff.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <div class="two-col">
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 6.2 · Replicate Stability (Top-50 Jaccard)</span><span class="tag-ref">Matched vs. OOD</span></div>
+          <svg id="svg-jaccard" class="chart" viewBox="0 0 560 270"></svg>
+          <figcaption><strong>In-distribution Tahoe epithelial pharmacology vs. OOD HPA keratinocytes.</strong></figcaption>
+        </figure>
+        <figure class="plate">
+          <div class="plate-top"><span class="plate-id">Fig. 6.3 · Forearm-Skin Physics Bridge</span><span class="tag-ref">5 biophysical levers</span></div>
+          <svg id="svg-bridge" class="chart" viewBox="0 0 560 270"></svg>
+          <figcaption><strong>Observable shifts when translating CellGemma priors into 3D skin physics.</strong></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <h3>32-Pair HPA Keratinocyte Wound Screen (Stage 1 Rank-Only)</h3>
+        <span class="tag-ref">Reproducible (2/2) panel hits across Basal &amp; Suprabasal × 16 perturbations</span>
+      </div>
+      <div class="tbl-wrap" id="cg-heatmap"></div>
+    </div>
+  `;
+
+  // G5 waterfall
+  let activeG5 = g5Keys[1] || g5Keys[0];
+  const g5Btns = document.getElementById("g5-buttons");
+  function drawG5() {
+    const svg = document.getElementById("svg-g5"); svg.innerHTML = "";
+    if (!activeG5) return;
+    const rows = DATA.g5_profiles[activeG5];
+    const W = 1060, H = 320, m = { l: 54, r: 18, t: 24, b: 82 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const maxLog = Math.log10(20000);
+    const sy = r => {
+      if (!r) return m.t + ph;
+      return m.t + ph - (1 - Math.log10(Math.max(1, r)) / maxLog) * ph;
+    };
+    const yCut = sy(1000);
+    svg.appendChild(svgEl("rect", { x: m.l, y: m.t, width: pw, height: yCut - m.t, fill: "var(--c-band-ok)" }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: yCut, y2: yCut, stroke: "var(--c-fail)", "stroke-width": 1.6, "stroke-dasharray": "5,4" }));
+    svg.appendChild(svgEl("text", { x: W - m.r - 4, y: yCut - 6, fill: "var(--c-fail)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, "Rank 1,000 cutoff (Source: limit)"));
+    [1, 10, 100, 1000, 10000].forEach(r => {
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(r) + 3.5, fill: "var(--ink-3)", "font-size": 9.5, "text-anchor": "end", "font-family": "var(--mono)" }, "#" + r));
+    });
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    const bw = pw / rows.length;
+    rows.forEach((r, i) => {
+      const x = m.l + i * bw + 2, w = Math.max(4, bw - 4), y = sy(r.rank);
+      const rect = svgEl("rect", {
+        x, y, width: w, height: Math.max(2, sy(20000) - y),
+        fill: r.visible ? "var(--c-ok)" : "var(--rule)", rx: 1
+      });
+      rect.addEventListener("mousemove", e => showTip(e, `<b>${r.symbol}</b> (${r.category})<br>Rank: <b>${r.rank ? "#" + r.rank : "zero"}</b> · expr ${r.expr}<br>Visible in Source: <b>${r.visible ? "YES" : "NO"}</b>`));
+      rect.addEventListener("mouseleave", hideTip);
+      svg.appendChild(rect);
+      svg.appendChild(svgEl("text", {
+        x: x + w / 2, y: H - m.b + 8, fill: r.visible ? "var(--ink)" : "var(--ink-3)",
+        "font-size": 9, "font-family": "var(--mono)", "font-weight": r.visible ? 600 : 400,
+        transform: `rotate(62 ${x + w / 2} ${H - m.b + 8})`
+      }, r.symbol));
+    });
+  }
+  g5Keys.forEach(k => {
+    const b = document.createElement("button");
+    b.textContent = k.replace("hpa:", "");
+    if (k === activeG5) b.classList.add("sel");
+    b.onclick = () => {
+      activeG5 = k;
+      g5Btns.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel"); drawG5();
+    };
+    g5Btns.appendChild(b);
+  });
+  drawG5();
+
+  // Jaccard chart
+  (function drawJaccard() {
+    const svg = document.getElementById("svg-jaccard");
+    const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+    const kc = DATA.screens.keratinocyte || [];
+    const groups = [
+      ["Tahoe", avg((DATA.screens.tahoe || []).map(r => r.jaccard).filter(v => v != null)), "var(--c-ok)"],
+      ["K562 KO", avg((DATA.screens.k562 || []).map(r => r.jaccard).filter(v => v != null)), "var(--c-primary)"],
+      ["HPA Cyt.", avg(kc.filter(r => r.perturbation.startsWith("cytokine")).map(r => r.jaccard)), "var(--c-warn)"],
+      ["HPA KO", avg(kc.filter(r => r.perturbation.startsWith("ko")).map(r => r.jaccard)), "var(--c-fail)"],
+      ["HPA Drug", avg(kc.filter(r => r.perturbation.startsWith("drug")).map(r => r.jaccard)), "var(--c-fail)"]
+    ];
+    const W = 560, H = 270, m = { l: 46, r: 16, t: 22, b: 42 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const sy = y => m.t + ph - (y / 0.7) * ph;
+    [0, 0.2, 0.4, 0.6].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: "var(--rule-soft)" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, y.toFixed(1)));
+    });
+    svg.appendChild(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--rule-strong)", "stroke-width": 1.1 }));
+    const bw = pw / groups.length;
+    groups.forEach(([lbl, val, col], i) => {
+      const x = m.l + i * bw + 14, w = bw - 28;
+      svg.appendChild(svgEl("rect", { x, y: sy(val), width: w, height: sy(0) - sy(val), fill: col, rx: 1 }));
+      svg.appendChild(svgEl("text", { x: x + w / 2, y: sy(val) - 5, fill: "var(--ink)", "font-size": 10, "font-weight": 600, "text-anchor": "middle", "font-family": "var(--mono)" }, val.toFixed(3)));
+      svg.appendChild(svgEl("text", { x: x + w / 2, y: H - 18, fill: "var(--ink-2)", "font-size": 10, "text-anchor": "middle" }, lbl));
     });
   })();
 
-  // 5. Draw Kir2.1 Persistent Memory Traces SVG
-  (function drawMemTraces() {
-    const svg = document.getElementById("svg-mem-traces");
-    const tr = DATA.memory?.reported?.memory_profiles?.value?.traces;
-    if (!svg || !tr) return;
-    const W = 640, H = 280, m = { l: 56, r: 18, t: 28, b: 42 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const maxT = 5.0, minY = -125, maxY = 125;
-    const sx = t => m.l + (t / maxT) * pw;
-    const sy = v => m.t + ph - ((v - minY) / (maxY - minY)) * ph;
-
-    [-100, -50, 0, 50, 100].forEach(y => {
-      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "#93a6be" : "#223044" }));
-      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 4, fill: "#93a6be", "font-size": 10, "text-anchor": "end", "font-family": "monospace" }, (y > 0 ? "+" : "") + y));
-    });
-    [0, 1, 2, 3, 4, 5].forEach(t => {
-      svg.appendChild(svgEl("text", { x: sx(t), y: H - 16, fill: "#93a6be", "font-size": 10, "text-anchor": "middle", "font-family": "monospace" }, t + " s"));
-    });
-    svg.appendChild(svgEl("line", { x1: sx(1.0), x2: sx(1.0), y1: m.t, y2: H - m.b, stroke: "#ffb84d", "stroke-dasharray": "4,4" }));
-    svg.appendChild(svgEl("text", { x: sx(1.0) + 4, y: m.t + 12, fill: "#ffb84d", "font-size": 9.5, "font-family": "monospace" }, "cue_off 1.0s"));
-    svg.appendChild(svgEl("rect", { x: sx(2.25), y: m.t, width: sx(3.25) - sx(2.25), height: ph, fill: "rgba(255,107,107,.08)" }));
-    svg.appendChild(svgEl("text", { x: sx(2.75), y: m.t + 12, fill: "#ff6b6b", "font-size": 9, "text-anchor": "middle", "font-family": "monospace" }, "erase wash"));
-
-    const curves = [
-      ["kir21_forward", "Kir2.1 Persist (+)", "#3ddc97", ""],
-      ["kir21_mirrored", "Kir2.1 Mirror (−)", "#4ea8ff", "5,3"],
-      ["kir21_erased", "Nav1.3 Erase", "#ff6b6b", ""],
-      ["passive_release", "Passive Collapse", "#93a6be", "3,3"]
+  // Bridge chart
+  (function drawBridge() {
+    const svg = document.getElementById("svg-bridge");
+    const kb = DATA.bridges.keratinocyte, tb = DATA.bridges.tahoe;
+    if (!kb) return;
+    const b0 = kb.static_baseline;
+    const rows = [
+      ["Tahoe Ani9", tb ? (tb.comparisons[3]?.delta_vs_static_baseline.battery_intact_mV / b0.battery_intact_mV * 100) : 0, tb ? (-tb.comparisons[3]?.delta_vs_static_baseline.field_beneath_corneum_20_60um_mV_per_mm / b0.field_beneath_corneum_20_60um_mV_per_mm * 100) : 0],
+      ...kb.comparisons.filter(c =>
+        c.scenario.includes("basal-keratinocytes-cytokine-ifng") ||
+        c.scenario.includes("basal-keratinocytes-drug-pge2") ||
+        c.scenario.includes("suprabasal-keratinocytes-drug-amiloride") ||
+        c.scenario.includes("suprabasal-keratinocytes-drug-pge2") ||
+        c.scenario.includes("suprabasal-keratinocytes-ko-trpv3")
+      ).map(c => [
+        c.applied_genes.map(g => g.symbol).join("+"),
+        c.delta_vs_static_baseline.battery_intact_mV / b0.battery_intact_mV * 100,
+        -c.delta_vs_static_baseline.field_beneath_corneum_20_60um_mV_per_mm / b0.field_beneath_corneum_20_60um_mV_per_mm * 100
+      ])
     ];
-    curves.forEach(([key, lbl, col, dash], i) => {
-      const arr = tr[key]; if (!arr) return;
-      const pts = arr.map(p => `${sx(p.time_s)},${sy(p.step_mv)}`).join(" ");
-      svg.appendChild(svgEl("polyline", { points: pts, fill: "none", stroke: col, "stroke-width": 2.4, "stroke-dasharray": dash }));
-      const lx = m.l + 4 + i * 140;
-      svg.appendChild(svgEl("line", { x1: lx, x2: lx + 16, y1: 13, y2: 13, stroke: col, "stroke-width": 2.4, "stroke-dasharray": dash }));
-      svg.appendChild(svgEl("text", { x: lx + 20, y: 17, fill: "#e6edf6", "font-size": 9.8 }, lbl));
+    const W = 560, H = 270, m = { l: 48, r: 16, t: 34, b: 48 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const sy = y => m.t + (Math.abs(y) / 34) * ph;
+    svg.appendChild(svgEl("rect", { x: m.l, y: 10, width: 10, height: 10, fill: "var(--c-primary)", rx: 1 }));
+    svg.appendChild(svgEl("text", { x: m.l + 14, y: 19, fill: "var(--ink-2)", "font-size": 10 }, "Intact battery Δ%"));
+    svg.appendChild(svgEl("rect", { x: m.l + 145, y: 10, width: 10, height: 10, fill: "var(--c-warn)", rx: 1 }));
+    svg.appendChild(svgEl("text", { x: m.l + 159, y: 19, fill: "var(--ink-2)", "font-size": 10 }, "Near-wound field Δ%"));
+    [0, -10, -20, -30].forEach(y => {
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: y === 0 ? "var(--rule-strong)" : "var(--rule-soft)" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: sy(y) + 3.5, fill: "var(--ink-3)", "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)" }, y + "%"));
     });
+    const gw = pw / rows.length;
+    rows.forEach(([lbl, db, df], i) => {
+      const gx = m.l + i * gw + 8, bw = (gw - 20) / 2;
+      const r1 = svgEl("rect", { x: gx, y: m.t, width: bw, height: Math.max(2, sy(db) - m.t), fill: "var(--c-primary)", rx: 1 });
+      const r2 = svgEl("rect", { x: gx + bw + 4, y: m.t, width: bw, height: Math.max(2, sy(df) - m.t), fill: "var(--c-warn)", rx: 1 });
+      r1.addEventListener("mousemove", e => showTip(e, `<b>${lbl}</b><br>Battery Δ: <b>${db.toFixed(1)}%</b>`));
+      r2.addEventListener("mousemove", e => showTip(e, `<b>${lbl}</b><br>Wound field Δ: <b>${df.toFixed(1)}%</b>`));
+      r1.addEventListener("mouseleave", hideTip); r2.addEventListener("mouseleave", hideTip);
+      svg.appendChild(r1); svg.appendChild(r2);
+      svg.appendChild(svgEl("text", { x: gx + bw + 2, y: H - 22, fill: "var(--ink-2)", "font-size": 8.5, "text-anchor": "middle", "font-family": "var(--mono)" }, lbl.length > 12 ? lbl.slice(0, 11) + "…" : lbl));
+    });
+  })();
+
+  // Heatmap table
+  (function drawHeatmap() {
+    const kc = DATA.screens.keratinocyte || [];
+    if (!kc.length) return;
+    const perts = [...new Set(kc.map(r => r.perturbation))];
+    const genes = ["ATP1B3", "CLDN1", "CLDN4", "OCLN", "TJP1", "GJA1", "GJB2", "SCNN1A", "TRPV3", "KCNK1", "SCN9A"];
+    const bases = [...new Set(kc.map(r => r.baseline))];
+    let html = `<table class="booktabs"><thead><tr><th>Baseline × Perturbation</th><th class="num">Jacc.</th>${genes.map(g => `<th style="text-align:center">${g}</th>`).join("")}</tr></thead><tbody>`;
+    bases.forEach(b => {
+      perts.forEach(p => {
+        const row = kc.find(r => r.baseline === b && r.perturbation === p);
+        if (!row) return;
+        const hitMap = Object.fromEntries(row.hits.map(h => [h.symbol, h]));
+        const bShort = b.includes("suprabasal") ? "Suprabasal" : "Basal";
+        html += `<tr><td><b>${bShort}</b> · <code>${p}</code></td><td class="num">${(row.jaccard ?? 0).toFixed(2)}</td>`;
+        genes.forEach(g => {
+          const h = hitMap[g];
+          if (!h) { html += `<td style="color:var(--rule);text-align:center">·</td>`; return; }
+          const bg = h.dir === "up" ? `rgba(15,118,110,${0.12 + 0.25 * h.rate})` : `rgba(185,28,28,${0.10 + 0.22 * h.rate})`;
+          const col = h.dir === "up" ? "var(--c-ok)" : "var(--c-fail)";
+          const sign = h.dir === "up" ? "+" : "−";
+          html += `<td><div class="hm-cell" style="background:${bg};color:${col}">${sign}${Math.round(h.rate * 100)}%${h.warnings.length ? "!" : ""}</div></td>`;
+        });
+        html += `</tr>`;
+      });
+    });
+    html += `</tbody></table>`;
+    document.getElementById("cg-heatmap").innerHTML = html;
   })();
 })();
 </script>
