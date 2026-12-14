@@ -1,0 +1,26 @@
+# Example partner baseline specification for blinded prospective corneal validation
+# Usage:
+#   uv run --project packages/bio-compiler biocompiler prospective-freeze \
+#     packages/bio-compiler/examples/cornea_prospective_baseline.yaml \
+#     --out runs/prospective-cornea-demo/prediction_manifest.json
+study_id: cornea-partner-rat-template
+species: rat
+observable: vibrating_probe_pct
+baseline_intact_tep_mv: 30.0
+baseline_rt_ohm_cm2: 2000.0
+baseline_cl_i_mm: 35.0
+baseline_na_fraction: 0.50
+wound_radius_um: 200.0
+apical_bath_um: 200.0
+probe_standoff_um: 50.0
+probe_height_um: 50.0
+probe_excursion_um: 30.0
+arms:
+  - cl_free_dids
+  - cl_free_furo
+  - cl_free_amil
+  - aminophylline
+model_uncertainty_pct: 8.0
+cols: 30
+rows: 30
+sim_s: 2.0

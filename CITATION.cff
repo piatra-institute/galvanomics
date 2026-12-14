@@ -1,0 +1,77 @@
+cff-version: 1.2.0
+message: "If you use galvanomics, its solvers, run bundles, or empirical replay audits in research, please cite it using the metadata below."
+title: "galvanomics: Conservative 3D Bioelectric Tissue Solvers, Instrument Forward Models, and Falsifiable Experimental-Design Audits"
+type: software
+authors:
+  - name: "Piatra Institute"
+version: "0.1.0"
+date-released: "2026-12-08"
+license: MIT
+keywords:
+  - bioelectricity
+  - corneal wound current
+  - skin battery
+  - electrodiffusion
+  - Goldman-Hodgkin-Katz
+  - experimental design
+  - identifiability
+  - Blender
+references:
+  - type: article
+    title: "BETSE: BioElectric Tissue Simulation Engine"
+    authors:
+      - family-names: Pietak
+        given-names: Alexis
+      - family-names: Levin
+        given-names: Michael
+    journal: "Frontiers in Bioengineering and Biotechnology"
+    volume: 4
+    year: 2016
+  - type: article
+    title: "Wound healing in rat cornea: the role of electric currents"
+    authors:
+      - family-names: Reid
+        given-names: Brian
+      - family-names: Song
+        given-names: Bing
+      - family-names: McCaig
+        given-names: Colin D.
+      - family-names: Zhao
+        given-names: Min
+    journal: "FASEB Journal"
+    volume: 19
+    year: 2005
+  - type: article
+    title: "A role for electric fields in the regulation of mammalian corneal epithelial wound healing"
+    authors:
+      - family-names: Vieira
+        given-names: Ana C.
+      - family-names: Reid
+        given-names: Brian
+      - family-names: Cao
+        given-names: Lin
+      - family-names: Mannis
+        given-names: Mark J.
+      - family-names: Schwab
+        given-names: Ivan R.
+      - family-names: Zhao
+        given-names: Min
+    journal: "PLOS ONE"
+    volume: 6
+    year: 2011
+  - type: article
+    title: "A role for endogenous electric fields in wound healing"
+    authors:
+      - family-names: Nuccitelli
+        given-names: Richard
+      - family-names: Nuccitelli
+        given-names: Pamela
+      - family-names: Ramlatchan
+        given-names: Sam
+      - family-names: Sanger
+        given-names: Richard
+      - family-names: Smith
+        given-names: Peter J. S.
+    journal: "Wound Repair and Regeneration"
+    volume: 16
+    year: 2008

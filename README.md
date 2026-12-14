@@ -92,9 +92,11 @@ Everything in the first row stands alone and is worth having if the second never
 | `docs/wound-width.md` | Scale-bar estimate for the Figure 6C amiloride example, with pixel calculation, uncertainty and limits |
 | `docs/cornea.md` | Rat corneal epithelium multi-drug validation (H2, H2b), Phase 3 identifiability (D1–D5), and Rival C1–C4 analyses |
 | `docs/cornea-discriminating-experiment.md` | Corneal Cl⁻-free (+137%) partner memo: 3-way rival discrimination (ATP respirometry & double-drug vibrating-probe protocols) |
-| `docs/cornea-prospective-protocol.md` | Blinded prospective corneal validation contract (3D GHK vs. 0D proportional-TEP comparator, SHA-256 pre-deposit, scoring & kill criteria) |
-| `docs/manuscript-cornea-outline.md` | Draft corneal paper outline keyed directly to frozen records and vector figures (`docs/figures/paper/fig1`–`fig5`) |
+| `docs/cornea-prospective-protocol.md` | Blinded prospective corneal validation contract (3D GHK vs. 0D proportional-TEP comparator, `biocompiler prospective-freeze/score` CLI) |
+| `docs/manuscript-cornea.md` | Submission-ready corneal preprint manuscript keyed directly to frozen SHA-256 records and vector figures (`fig1`–`fig6`) |
 | `docs/partner-protocols.md` | Three standalone 1-page wet-lab partner handoff briefs (cornea, skin Rival A vs. C, assembloid/synthetic-sender metrology) |
+| `docs/outreach-notes.md` | Ready-to-send outreach notes for an outside Chen 2024 replay and corneal/skin wet-lab collaborators |
+| `CITATION.cff` | Machine-readable software & primary-literature citation metadata |
 | `scripts/build_paper_figures.py` | Reproducible pure-Python vector SVG figure generator (`docs/figures/paper/` + SHA-256 `manifest.json`) |
 | `docs/assembloid-rehearsal.md` | Phase D Adamala–Levin–Pașca in-silico assembloid rehearsal (`AS1`–`AS6`) and honest `AS4` diagnosis |
 | `docs/memory-rehearsal.md` | Track 1A–1B `Kir2p1 + Nav1p3` persistent bioelectric pattern memory (`MEM1`–`MEM4`) and closed-loop `CaV1p2` (`CL1`–`CL2`) |

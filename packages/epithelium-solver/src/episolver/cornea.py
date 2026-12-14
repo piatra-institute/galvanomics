@@ -1388,3 +1388,294 @@ def run_cornea_electrodiffusive_study(
         "bath switch, and ion-resolved wound fluxes; reported, not judged",
     )
     return rec.save()
+
+
+PROBE_NOTE = (
+    "VP1-VP3 tolerances were fixed in docs/plan.md (Corneal vibrating-probe 3D forward model) "
+    "before implementing or running. Prior H2/H2b/C3-C4 records untouched."
+)
+PROBE_GEOMETRIES: tuple[tuple[str, float, float], ...] = (
+    ("s25_h50", 25.0, 50.0),
+    ("s50_h50", 50.0, 50.0),
+    ("s100_h50", 100.0, 50.0),
+    ("s50_h25", 50.0, 25.0),
+    ("s50_h100", 50.0, 100.0),
+)
+
+
+def _run_probe_case_worker(case: tuple[str, str]) -> tuple[str, dict[str, Any]]:
+    from episolver.instrument import (
+        VibratingProbeSpec,
+        cornea_vibrating_probe,
+        lift_bath_potential_3d,
+    )
+
+    key, payload = case
+    cfg = RunConfig.model_validate_json(payload)
+    tissue = build_tissue(cfg)
+    model = Epithelium(cfg, tissue)
+    frames, _ = model.run()
+    obs = measure_cornea_observables(model, frames)
+    phi_ap = frames[-1].data["phi_bath_apical"]
+    probes: dict[str, Any] = {}
+    for gname, standoff, height in PROBE_GEOMETRIES:
+        probes[gname] = cornea_vibrating_probe(
+            model,
+            phi_ap,
+            VibratingProbeSpec(standoff_um=standoff, height_um=height, excursion_um=30.0),
+        )
+    obs["vibrating_probe"] = probes
+
+    # Exact depth-average consistency audit via 32-point Gauss-Legendre quadrature over (0, H].
+    if key == "normal":
+        depth = float(cfg.baths.apical_thickness_um)
+        nodes, weights = np.polynomial.legendre.leggauss(32)
+        zs = 0.5 * depth * (nodes + 1.0)
+        ws = 0.5 * weights
+        accum = np.zeros_like(phi_ap)
+        for z_val, w_val in zip(zs, ws, strict=True):
+            phi_z, _ = lift_bath_potential_3d(
+                phi_ap, float(model.grid.spacing_um), depth, float(z_val)
+            )
+            accum += float(w_val) * phi_z
+        denom = max(float(np.max(np.abs(phi_ap))), 1e-30)
+        obs["laplace_depth_avg_rel_err"] = float(np.max(np.abs(accum - phi_ap)) / denom)
+    return key, obs
+
+
+def run_cornea_probe_study(
+    runs_dir: Path,
+    workers: int = 6,
+    c3_fmax: float = 3.2538,
+    c4_fmax: float = 7.0778,
+) -> Path:
+    """Preregistered corneal 3D vibrating-probe forward-model study (VP1-VP3)."""
+    rec = Record("cornea-probe-forward", runs_dir)
+    rec.data["note"] = PROBE_NOTE
+
+    baseline = calibrate_intact_baseline(rt_ohm_cm2=CORNEA_RT_OHM_CM2)
+    normal_spec = InterventionSpec(id="normal", label="Normal ATS control", short_label="Control")
+    cases: dict[str, RunConfig] = {}
+
+    def _add(
+        key: str,
+        spec: InterventionSpec,
+        *,
+        ext_cl_fmax: float = 1.0,
+        ext_na_fmax: float = 1.0,
+    ) -> None:
+        st = equilibrate_intact_column(
+            baseline,
+            spec,
+            electrodiffusive=True,
+            ext_cl_fmax=ext_cl_fmax,
+            ext_na_fmax=ext_na_fmax,
+        )
+        cases[key] = build_cornea_config(
+            f"cornea-vp-{key}",
+            baseline,
+            st,
+            spec,
+            electrodiffusive=True,
+            ext_cl_fmax=ext_cl_fmax,
+            ext_na_fmax=ext_na_fmax,
+        )
+
+    _add("normal", normal_spec)
+    for spec in PRIMARY_INTERVENTIONS:
+        _add(spec.id, spec)
+
+    combo_specs = (
+        InterventionSpec(
+            id="cl_free",
+            label="Cl--free ATS",
+            short_label="Cl--free",
+            apical_bath="cl_free",
+        ),
+        InterventionSpec(
+            id="cl_free_dids",
+            label="Cl--free ATS + 200 uM DIDS",
+            short_label="Cl--free+DIDS",
+            apical_bath="cl_free",
+            d_cl_scale=0.0,
+        ),
+        InterventionSpec(
+            id="cl_free_furo",
+            label="Cl--free ATS + 20 uM furosemide",
+            short_label="Cl--free+Furo",
+            apical_bath="cl_free",
+            nkcc_scale=0.0,
+        ),
+        InterventionSpec(
+            id="cl_free_amil",
+            label="Cl--free ATS + apical ENaC block",
+            short_label="Cl--free+Amil",
+            apical_bath="cl_free",
+            d_na_scale=0.0,
+        ),
+    )
+    for spec in combo_specs:
+        _add(f"C3_{spec.id}", spec, ext_cl_fmax=c3_fmax)
+        _add(f"C4_{spec.id}", spec, ext_na_fmax=c4_fmax)
+
+    rec.data["frozen_config_sha256"] = {k: _sha256_cfg(c) for k, c in cases.items()}
+    rec.save()
+
+    payload = [(k, cfg.model_dump_json()) for k, cfg in cases.items()]
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    with ProcessPoolExecutor(max_workers=min(workers, len(payload))) as pool:
+        results = dict(pool.map(_run_probe_case_worker, payload))
+
+    max_kcl = max(r["max_kcl_residual"] for r in results.values())
+    max_chg = max(r["max_charge_error"] for r in results.values())
+    depth_err = float(results["normal"]["laplace_depth_avg_rel_err"])
+    ok_vp1 = depth_err <= 1e-12 and max_kcl <= 1e-9 and max_chg <= 1e-6
+    rec.check(
+        "VP1_laplace_invariance",
+        ok_vp1,
+        {
+            "laplace_depth_avg_rel_err": depth_err,
+            "max_kcl_residual": max_kcl,
+            "max_charge_error": max_chg,
+            "runs": len(results),
+            "normal_s50_h50_j_3d_uA_cm2": round(
+                results["normal"]["vibrating_probe"]["s50_h50"]["j_radial_3d_uA_cm2"], 3
+            ),
+            "normal_s50_h50_j_2d_uA_cm2": round(
+                results["normal"]["vibrating_probe"]["s50_h50"]["j_radial_2d_uA_cm2"], 3
+            ),
+            "normal_shunt_uA_cm2": round(results["normal"]["wound_current_uA_cm2"], 3),
+        },
+        "depth-avg Laplace error <= 1e-12, KCL <= 1e-9, charge <= 1e-6",
+        "Exact 3D finite-depth Laplace lifting consistency and solver conservation",
+    )
+
+    def _pct_probe(key: str, gname: str = "s50_h50", mode: str = "j_radial_3d_uA_cm2") -> float:
+        base = float(results["normal"]["vibrating_probe"][gname][mode])
+        val = float(results[key]["vibrating_probe"][gname][mode])
+        return (val / base - 1.0) * 100.0
+
+    def _pct_shunt(key: str) -> float:
+        base = float(results["normal"]["wound_current_uA_cm2"])
+        return (float(results[key]["wound_current_uA_cm2"]) / base - 1.0) * 100.0
+
+    h2b_rows = []
+    passing_5_ok = True
+    for spec in PRIMARY_INTERVENTIONS:
+        p3d = _pct_probe(spec.id, "s50_h50", "j_radial_3d_uA_cm2")
+        p2d = _pct_probe(spec.id, "s50_h50", "j_radial_2d_uA_cm2")
+        shunt = _pct_shunt(spec.id)
+        tep = (
+            results[spec.id]["intact_tep_mV"] / results["normal"]["intact_tep_mV"] - 1.0
+        ) * 100.0
+        in_bounds = _check_interval(p3d, spec.pass_lo, spec.pass_hi)
+        if spec.id != "H2_cl_free" and not in_bounds:
+            passing_5_ok = False
+        h2b_rows.append(
+            {
+                "id": spec.id,
+                "label": spec.label,
+                "measured_pct": spec.measured_pct,
+                "tep_0d_pct": round(tep, 2),
+                "shunt_pct": round(shunt, 2),
+                "probe_2d_s50_pct": round(p2d, 2),
+                "probe_3d_s50_h50_pct": round(p3d, 2),
+                "probe_3d_s25_h50_pct": round(_pct_probe(spec.id, "s25_h50"), 2),
+                "probe_3d_s100_h50_pct": round(_pct_probe(spec.id, "s100_h50"), 2),
+                "probe_3d_s50_h25_pct": round(_pct_probe(spec.id, "s50_h25"), 2),
+                "probe_3d_s50_h100_pct": round(_pct_probe(spec.id, "s50_h100"), 2),
+                "in_h2_bounds": in_bounds,
+                "sigma_ap_ratio": round(
+                    results[spec.id]["vibrating_probe"]["s50_h50"]["sigma_ap_S_per_m"]
+                    / results["normal"]["vibrating_probe"]["s50_h50"]["sigma_ap_S_per_m"],
+                    4,
+                ),
+            }
+        )
+    cl_free_probe_pct = _pct_probe("H2_cl_free", "s50_h50")
+    ok_vp2 = passing_5_ok and cl_free_probe_pct < 40.0
+    rec.check(
+        "VP2_h2b_probe_robustness",
+        ok_vp2,
+        {
+            "passing_5_all_inside_bounds": passing_5_ok,
+            "cl_free_probe_3d_s50_h50_pct": round(cl_free_probe_pct, 2),
+            "cl_free_shunt_pct": round(_pct_shunt("H2_cl_free"), 2),
+            "aminophylline_probe_3d_s50_h50_pct": round(
+                _pct_probe("H2_aminophylline", "s50_h50"), 2
+            ),
+            "aminophylline_0d_tep_pct": round(
+                (
+                    results["H2_aminophylline"]["intact_tep_mV"]
+                    / results["normal"]["intact_tep_mV"]
+                    - 1.0
+                )
+                * 100.0,
+                2,
+            ),
+        },
+        "all 5 passing H2 drugs stay in bounds under 3D probe; passive Cl--free < +40%",
+        "Verifies H2b verdicts are robust to 3D fluid probe standoff and height",
+    )
+
+    c3c4_probe: dict[str, Any] = {}
+    ok_vp3 = True
+    for assay in ("cl_free_dids", "cl_free_furo", "cl_free_amil"):
+        per_standoff = {}
+        for gname in ("s25_h50", "s50_h50", "s100_h50"):
+            v_c3 = _pct_probe(f"C3_{assay}", gname)
+            v_c4 = _pct_probe(f"C4_{assay}", gname)
+            sep = abs(v_c3 - v_c4)
+            opp_sign = (v_c3 * v_c4) < 0.0
+            if not (opp_sign and sep >= 100.0):
+                ok_vp3 = False
+            per_standoff[gname] = {
+                "C3_pct": round(v_c3, 2),
+                "C4_pct": round(v_c4, 2),
+                "separation_pp": round(sep, 2),
+                "opposite_sign": opp_sign,
+            }
+        c3c4_probe[assay] = per_standoff
+    rec.check(
+        "VP3_c3c4_probe_separation",
+        ok_vp3,
+        {
+            "c3_fmax": c3_fmax,
+            "c4_fmax": c4_fmax,
+            "C3_cl_free_probe_s50_h50_pct": round(_pct_probe("C3_cl_free", "s50_h50"), 2),
+            "C4_cl_free_probe_s50_h50_pct": round(_pct_probe("C4_cl_free", "s50_h50"), 2),
+            "assays": c3c4_probe,
+        },
+        "opposite sign and >= 100 pp C3 vs C4 separation on DIDS/furo/amil at 25-100 um",
+        "Confirms 3D vibrating-probe readout preserves decisive C3 vs C4 discrimination",
+    )
+
+    rec.report(
+        "h2b_probe_comparison",
+        h2b_rows,
+        "H2b comparison across 0D intact TEP, whole-wound shunt, 2D probe, and 3D lifted probe",
+    )
+    rec.report(
+        "standoff_profile_normal",
+        {
+            gname: {
+                "standoff_um": s,
+                "height_um": h,
+                "j_radial_3d_uA_cm2": round(
+                    results["normal"]["vibrating_probe"][gname]["j_radial_3d_uA_cm2"], 3
+                ),
+                "j_radial_2d_uA_cm2": round(
+                    results["normal"]["vibrating_probe"][gname]["j_radial_2d_uA_cm2"], 3
+                ),
+                "j_vertical_3d_uA_cm2": round(
+                    results["normal"]["vibrating_probe"][gname]["j_vertical_3d_uA_cm2"], 3
+                ),
+                "e_radial_3d_mV_per_mm": round(
+                    results["normal"]["vibrating_probe"][gname]["e_radial_3d_mV_per_mm"], 3
+                ),
+            }
+            for gname, s, h in PROBE_GEOMETRIES
+        },
+        "Normal ATS vibrating-probe apparent current across radial standoffs & bath heights",
+    )
+    return rec.save()

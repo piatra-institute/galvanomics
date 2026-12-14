@@ -909,6 +909,183 @@ def build_fig5_skin_rivals_a_vs_c() -> tuple[Path, list[tuple[str, str]]] | None
     return out_path, [("packages/epithelium-solver/runs/skin-rivals-c/result.json", sha)]
 
 
+def build_fig6_cornea_vibrating_probe() -> tuple[Path, list[tuple[str, str]]] | None:
+    """Figure 6: 3D finite-depth Laplace corneal vibrating-probe standoff & C3/C4 splits."""
+    loaded = _load(EPI_RUNS / "cornea-probe-forward" / "result.json")
+    if not loaded:
+        return None
+    doc, sha = loaded
+    prof = doc["reported"]["standoff_profile_normal"]["value"]
+    vp2 = doc["checks"]["VP2_h2b_probe_robustness"]["value"]
+    vp3 = doc["checks"]["VP3_c3c4_probe_separation"]["value"]["assays"]
+
+    w, h = 940, 430
+    lines = _svg_open(
+        w,
+        h,
+        "Figure 6: 3D finite-depth Laplace corneal vibrating-probe forward model (VP1-VP3)",
+    )
+    lines.append(
+        '<text x="24" y="28" class="title">'
+        "Figure 6. Corneal 3D vibrating-probe forward model: fluid decay and rival invariance"
+        "</text>"
+    )
+    lines.append(
+        '<text x="24" y="46" class="subtitle">'
+        "Exact DST-I Laplace lifting (depth-avg err 4.97e-16). Fluid standoff attenuates "
+        "magnitude (336 -> 153 uA/cm2) while preserving 154-165 pp C3 vs. C4 splits."
+        "</text>"
+    )
+
+    # Panel A: Standoff & height decay in normal ATS
+    lines.append('<text x="24" y="76" class="panel">A. Normal ATS 3D Probe Geometry</text>')
+    ax0, ax1, ay0, ay1 = 76, 445, 100, 352
+    geom_keys = [
+        ("s25_h50", "s=25\nh=50"),
+        ("s50_h50", "s=50\nh=50"),
+        ("s100_h50", "s=100\nh=50"),
+        ("s50_h25", "s=50\nh=25"),
+        ("s50_h100", "s=50\nh=100"),
+    ]
+    ymin_a, ymax_a = -20.0, 210.0
+
+    def ya(v: float) -> float:
+        return ay1 - (v - ymin_a) / (ymax_a - ymin_a) * (ay1 - ay0)
+
+    y0a = ya(0.0)
+    for tick in (0, 50, 100, 150, 200):
+        yp = ya(float(tick))
+        lines.append(
+            f'<line x1="{ax0}" y1="{yp:.1f}" x2="{ax1}" y2="{yp:.1f}" '
+            f'stroke="{AXIS if tick == 0 else LIGHT_GRID}" '
+            f'stroke-width="{1.2 if tick == 0 else 1.0}"/>'
+        )
+        lines.append(
+            f'<text x="{ax0 - 8}" y="{yp + 3.5:.1f}" text-anchor="end" class="tick">'
+            f"{tick}</text>"
+        )
+    lines.append(
+        f'<line x1="{ax0}" y1="{ay0}" x2="{ax0}" y2="{ay1}" '
+        f'stroke="{AXIS}" stroke-width="1.2"/>'
+    )
+    lines.append(
+        f'<text x="22" y="{(ay0 + ay1) / 2:.1f}" text-anchor="middle" '
+        f'transform="rotate(-90 22 {(ay0 + ay1) / 2:.1f})" class="axis-label">'
+        "Apparent probe current (uA/cm2)</text>"
+    )
+    lines.append(f'<rect x="{ax0 + 8}" y="{ay0 - 16}" width="10" height="9" fill="{NAVY}"/>')
+    lines.append(f'<text x="{ax0 + 22}" y="{ay0 - 8}" class="tick">Radial J_r (3D)</text>')
+    lines.append(f'<rect x="{ax0 + 135}" y="{ay0 - 16}" width="10" height="9" fill="{AMBER}"/>')
+    lines.append(f'<text x="{ax0 + 149}" y="{ay0 - 8}" class="tick">Vertical J_z (3D)</text>')
+
+    gw_a = (ax1 - ax0) / len(geom_keys)
+    bw_a = 22.0
+    for idx, (gk, glbl) in enumerate(geom_keys):
+        gx = ax0 + (idx + 0.5) * gw_a
+        jr = float(prof[gk]["j_radial_3d_uA_cm2"])
+        jz = float(prof[gk]["j_vertical_3d_uA_cm2"])
+        for bi, (val, col) in enumerate(((jr, NAVY), (jz, AMBER))):
+            bx = gx - bw_a - 2 + bi * (bw_a + 4)
+            yv = ya(val)
+            by, bh = min(yv, y0a), abs(yv - y0a)
+            lines.append(
+                f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw_a:.1f}" '
+                f'height="{max(bh, 2.0):.1f}" fill="{col}" rx="2"/>'
+            )
+            vy = by - 4 if val >= 0 else by + bh + 10
+            lines.append(
+                f'<text x="{bx + bw_a / 2:.1f}" y="{vy:.1f}" text-anchor="middle" '
+                f'class="val" fill="{col}">{val:.0f}</text>'
+            )
+        for li, part in enumerate(glbl.split("\n")):
+            lines.append(
+                f'<text x="{gx:.1f}" y="{ay1 + 15 + li * 12}" text-anchor="middle" '
+                f'class="tick">{_esc(part)}</text>'
+            )
+
+    # Panel B: 3D Probe C3 vs C4 splits + Aminophylline 3D vs 0D
+    bx0, bx1, by0, by1 = 530, 912, 100, 352
+    lines.append(
+        f'<text x="{bx0 - 20}" y="76" class="panel">'
+        "B. 3D Probe Shifts (s=50, h=50 um)</text>"
+    )
+    ymin_b, ymax_b = -80.0, 130.0
+
+    def yb(v: float) -> float:
+        return by1 - (v - ymin_b) / (ymax_b - ymin_b) * (by1 - by0)
+
+    y0b = yb(0.0)
+    for tick in (-80, -40, 0, 40, 80, 120):
+        yp = yb(float(tick))
+        lines.append(
+            f'<line x1="{bx0}" y1="{yp:.1f}" x2="{bx1}" y2="{yp:.1f}" '
+            f'stroke="{AXIS if tick == 0 else LIGHT_GRID}" '
+            f'stroke-width="{1.2 if tick == 0 else 1.0}"/>'
+        )
+        lines.append(
+            f'<text x="{bx0 - 8}" y="{yp + 3.5:.1f}" text-anchor="end" class="tick">'
+            f"{tick:+d}%</text>"
+        )
+    lines.append(
+        f'<line x1="{bx0}" y1="{by0}" x2="{bx0}" y2="{by1}" '
+        f'stroke="{AXIS}" stroke-width="1.2"/>'
+    )
+    lines.append(f'<rect x="{bx0 + 6}" y="{by0 - 16}" width="10" height="9" fill="{TEAL}"/>')
+    lines.append(f'<text x="{bx0 + 20}" y="{by0 - 8}" class="tick">C3 / 3D Probe</text>')
+    lines.append(f'<rect x="{bx0 + 125}" y="{by0 - 16}" width="10" height="9" fill="{AMBER}"/>')
+    lines.append(f'<text x="{bx0 + 139}" y="{by0 - 8}" class="tick">C4 / 0D TEP</text>')
+
+    dids = vp3["cl_free_dids"]["s50_h50"]
+    furo = vp3["cl_free_furo"]["s50_h50"]
+    amil = vp3["cl_free_amil"]["s50_h50"]
+    b_items = [
+        ("Cl--free\n+ DIDS", dids["C3_pct"], dids["C4_pct"], TEAL, AMBER),
+        ("Cl--free\n+ Furo", furo["C3_pct"], furo["C4_pct"], TEAL, AMBER),
+        ("Cl--free\n+ Amil", amil["C3_pct"], amil["C4_pct"], TEAL, AMBER),
+        (
+            "Amino.\n3D vs 0D",
+            vp2["aminophylline_probe_3d_s50_h50_pct"],
+            vp2["aminophylline_0d_tep_pct"],
+            NAVY,
+            SLATE,
+        ),
+    ]
+    gw_b = (bx1 - bx0) / len(b_items)
+    bw_b = 28.0
+    for idx, (lbl, v1, v2, c1, c2) in enumerate(b_items):
+        gx = bx0 + (idx + 0.5) * gw_b
+        for bi, (val, col) in enumerate(((float(v1), c1), (float(v2), c2))):
+            bx = gx - bw_b - 2 + bi * (bw_b + 4)
+            yv = yb(val)
+            by, bh = min(yv, y0b), abs(yv - y0b)
+            lines.append(
+                f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw_b:.1f}" '
+                f'height="{max(bh, 2.0):.1f}" fill="{col}" rx="2"/>'
+            )
+            vy = by - 4 if val >= 0 else by + bh + 10
+            lines.append(
+                f'<text x="{bx + bw_b / 2:.1f}" y="{vy:.1f}" text-anchor="middle" '
+                f'class="val" fill="{col}">{val:+.0f}</text>'
+            )
+        for li, part in enumerate(lbl.split("\n")):
+            lines.append(
+                f'<text x="{gx:.1f}" y="{by1 + 15 + li * 12}" text-anchor="middle" '
+                f'class="tick">{_esc(part)}</text>'
+            )
+
+    out_path = OUT_DIR / "fig6_cornea_vibrating_probe.svg"
+    out_path.write_text(
+        _svg_close(
+            lines,
+            f"Source: runs/cornea-probe-forward/result.json ({sha[:12]}).",
+            w,
+            h,
+        ),
+        encoding="utf-8",
+    )
+    return out_path, [("packages/epithelium-solver/runs/cornea-probe-forward/result.json", sha)]
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     builders = [
@@ -917,6 +1094,7 @@ def main() -> None:
         build_fig3_cornea_rivals_c1_c3_c4,
         build_fig4_metrology_and_scaling,
         build_fig5_skin_rivals_a_vs_c,
+        build_fig6_cornea_vibrating_probe,
     ]
     manifest: dict[str, Any] = {"figures": []}
     for fn in builders:

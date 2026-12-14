@@ -52,6 +52,11 @@ def collect_data() -> dict[str, Any]:
             EPI_RUNS / "scaling-benchmark" / "result.json",
             "software_audit",
         ),
+        (
+            "Cornea Vibrating Probe (VP)",
+            EPI_RUNS / "cornea-probe-forward" / "result.json",
+            "software_audit",
+        ),
         ("CellGemma Phase 0", CG_RUNS / "phase0" / "result.json", "software_audit"),
         (
             "Skin Amiloride (H1)",
@@ -222,6 +227,7 @@ def collect_data() -> dict[str, Any]:
         },
         "cornea": _load_json(EPI_RUNS / "cornea" / "result.json"),
         "cornea_h2b": _load_json(EPI_RUNS / "cornea-electrodiffusive" / "result.json"),
+        "cornea_probe": _load_json(EPI_RUNS / "cornea-probe-forward" / "result.json"),
         "phase3": {
             "cornea": _load_json(BIO_RUNS / "phase3-cornea" / "result.json"),
             "cornea_d5": _load_json(BIO_RUNS / "phase3-cornea-d5" / "result.json"),
@@ -900,6 +906,7 @@ function fmtPct(v, d = 1) { return `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`; }
   const preds = c.reported?.predictions?.value || [];
   const sens = c.reported?.controls_and_sensitivity?.value;
   const h2b = DATA.cornea_h2b;
+  const cProbe = DATA.cornea_probe;
   const c34 = DATA.phase3?.cornea_c3c4?.reported?.rivals_c1_c3_c4?.value;
 
   const h2bChecks = h2b ? Object.entries(h2b.checks || {}) : [];
@@ -990,6 +997,48 @@ function fmtPct(v, d = 1) { return `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`; }
               <tr><td>H2b + 10:1 anion-selective TJ</td><td class="num">${(diag.tj_anion_10x?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)}</td><td class="num">${(diag.tj_anion_10x?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)}</td><td class="num">${fmtPct(diag.tj_anion_10x?.H2_cl_free?.predicted_pct ?? 0)}</td></tr>
               <tr><td>H2b + 10:1 cation-selective TJ</td><td class="num">${(diag.tj_cation_10x?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)}</td><td class="num">${(diag.tj_cation_10x?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)}</td><td class="num">${fmtPct(diag.tj_cation_10x?.H2_cl_free?.predicted_pct ?? 0)}</td></tr>
               <tr><td>H2b + acute 0 s bath switch</td><td class="num">${(diag.acute_0s_switch?.H2_cl_free?.intact_tep_mV ?? 0).toFixed(1)}</td><td class="num">${(diag.acute_0s_switch?.H2_cl_free?.cl_i_mM ?? 0).toFixed(1)}</td><td class="num">${fmtPct(diag.acute_0s_switch?.H2_cl_free?.predicted_pct ?? 0)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>` : ""}
+
+    ${cProbe ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>3D Finite-Depth Laplace Vibrating-Probe Forward Model (VP1–VP3 · 3/3 PASS)</h3>
+        <span class="tag-ref">runs/cornea-probe-forward/result.json · depth-avg err ${(cProbe.checks?.VP1_laplace_invariance?.value?.laplace_depth_avg_rel_err ?? 0).toExponential(2)}</span>
+      </div>
+      <p class="prose">Lifts the 2D depth-averaged apical tear potential to exact 3D Laplace potential inside the 200 µm tear bath (Dirichlet outer rim, insulating air–tear top surface, zero free parameters). Radial standoff and height attenuate absolute apparent current monotonically (336.2 µA/cm² shunt → 171.8 / 153.4 / 112.3 µA/cm² at 25 / 50 / 100 µm), while relative H2b drug shifts remain invariant to &lt; 0.04 pp and C3 vs. C4 splits stay at 154–165 pp across every standoff.</p>
+      <div class="two-col">
+        <div class="tbl-wrap">
+          <table class="booktabs compact">
+            <thead><tr><th>Normal ATS Probe Geometry</th><th class="num">J<sub>r</sub> 3D (µA/cm²)</th><th class="num">J<sub>r</sub> 2D</th><th class="num">J<sub>z</sub> 3D</th><th class="num">E<sub>r</sub> (mV/mm)</th></tr></thead>
+            <tbody>
+              ${Object.entries(cProbe.reported?.standoff_profile_normal?.value || {}).map(([, g]) => `<tr>
+                <td>standoff <code>${g.standoff_um} µm</code> · height <code>${g.height_um} µm</code></td>
+                <td class="num"><b>${g.j_radial_3d_uA_cm2.toFixed(1)}</b></td>
+                <td class="num">${g.j_radial_2d_uA_cm2.toFixed(1)}</td>
+                <td class="num">${g.j_vertical_3d_uA_cm2 >= 0 ? "+" : ""}${g.j_vertical_3d_uA_cm2.toFixed(1)}</td>
+                <td class="num">${g.e_radial_3d_mV_per_mm.toFixed(3)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-wrap">
+          <table class="booktabs compact">
+            <thead><tr><th>C3 vs. C4 Assay (s50, h50 µm)</th><th class="num">C3 Δ%</th><th class="num">C4 Δ%</th><th class="num">Split (pp)</th><th>Sign</th></tr></thead>
+            <tbody>
+              ${Object.entries(cProbe.checks?.VP3_c3c4_probe_separation?.value?.assays || {}).map(([k, v]) => {
+                const s50 = v.s50_h50;
+                return `<tr>
+                  <td><code>${k}</code></td>
+                  <td class="num"><b>${fmtPct(s50.C3_pct)}</b></td>
+                  <td class="num"><b>${fmtPct(s50.C4_pct)}</b></td>
+                  <td class="num"><b>${s50.separation_pp.toFixed(1)}</b></td>
+                  <td>${mk(s50.opposite_sign, "OPPOSITE")}</td>
+                </tr>`;
+              }).join("")}
             </tbody>
           </table>
         </div>

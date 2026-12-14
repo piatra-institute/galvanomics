@@ -61,6 +61,16 @@
           "sha256": "37e979b179ac833c72dafc2b18413356d21e67403421a3f57a4c6db99766e161"
         }
       ]
+    },
+    {
+      "file": "docs/figures/paper/fig6_cornea_vibrating_probe.svg",
+      "sha256": "cc8038a52c823951cdcf03bbae53f0a83a9555dd220d34022756ee72f61f7a1a",
+      "sources": [
+        {
+          "path": "packages/epithelium-solver/runs/cornea-probe-forward/result.json",
+          "sha256": "c0dc36605cb3262aaaddf712b8695f53ad486fc4eec07fa4b9974ecb0e1abd87"
+        }
+      ]
     }
   ]
 }

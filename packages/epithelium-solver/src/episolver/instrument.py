@@ -13,11 +13,13 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import numpy as np
+from scipy.fft import dstn, idstn
 
 from episolver.skin_physics import EPIDERMIS
 
 if TYPE_CHECKING:
     from episolver.skin_physics import Frame, SkinModel
+    from episolver.solver import Epithelium
 
 IMAGER_PROBE_WIDTH_UM = 320.0
 IMAGER_SCAN_X_UM = np.arange(20.0, 401.0, 20.0)
@@ -366,3 +368,175 @@ def skin_bfi_summary(
         region_frame=region_frame,
     )
     return bfi_scan_summary(scan, spec)
+
+
+# ---------------------------------------------------------------- corneal vibrating probe
+VIBRATING_PROBE_SOURCE = (
+    "Reid et al. 2005 (FASEB J, PMC1459277); Vieira et al. 2011 (PLOS ONE, PMC3045448)"
+)
+VIBRATING_PROBE_MODEL = "3d_finite_depth_laplace_excursion_probe"
+VIBRATING_PROBE_LIMITATIONS = (
+    "Lifts the 2D depth-averaged apical tear potential to exact 3D Laplace potential inside a "
+    "uniform finite-depth tear layer (Dirichlet outer rim, insulating air-tear top surface, "
+    "zero free parameters). Evaluates finite-excursion radial potential difference times exact "
+    "apical bath conductivity; tip shielding and double-layer capacitance are not modelled."
+)
+
+
+@dataclass(frozen=True)
+class VibratingProbeSpec:
+    """Self-referencing vibrating platinum-black probe geometry for corneal wounds."""
+
+    standoff_um: float = 50.0
+    height_um: float = 50.0
+    excursion_um: float = 30.0
+    n_azimuth: int = 36
+
+    def __post_init__(self) -> None:
+        for name in ("standoff_um", "height_um", "excursion_um"):
+            val = getattr(self, name)
+            if not np.isfinite(val) or val <= 0.0:
+                raise ValueError(f"{name} must be positive and finite")
+        if self.n_azimuth < 4:
+            raise ValueError("n_azimuth must be >= 4")
+
+
+VIBRATING_PROBE = VibratingProbeSpec()
+
+
+def lift_bath_potential_3d(
+    phi_2d_v: np.ndarray,
+    spacing_um: float,
+    bath_depth_um: float,
+    height_um: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Lift a 2D depth-averaged Dirichlet bath potential to exact 3D Laplace potential at ``z``.
+
+    Given ``phi_2d_v`` on a regular ``(ny, nx)`` grid with zero Dirichlet rim and uniform depth
+    ``H = bath_depth_um``, solves ``nabla^2 phi = 0`` in ``0 < z <= H`` with insulating top
+    boundary ``dphi/dz|_{z=H} = 0`` and exact depth-average consistency
+    ``(1/H) integral_0^H phi(x, y, z) dz == phi_2d(x, y)``.
+
+    Returns ``(phi_3d_v, neg_dphi_dz_v_per_m)`` both shaped ``(ny, nx)``, where
+    ``neg_dphi_dz_v_per_m = -dphi/dz`` so vertical current density is ``sigma * neg_dphi_dz``.
+    """
+    phi = np.asarray(phi_2d_v, dtype=float)
+    if phi.ndim != 2 or phi.shape[0] < 3 or phi.shape[1] < 3:
+        raise ValueError("phi_2d_v must be a 2D array with shape >= (3, 3)")
+    if not (0.0 < height_um <= bath_depth_um):
+        raise ValueError(
+            f"height_um ({height_um}) must satisfy 0 < height_um <= {bath_depth_um}"
+        )
+    ny, nx = phi.shape
+    interior = phi[1:-1, 1:-1]
+    coeffs = dstn(interior, type=1, norm="ortho")
+
+    m = np.arange(1, ny - 1, dtype=float)[:, None]
+    n = np.arange(1, nx - 1, dtype=float)[None, :]
+    ky = (2.0 / spacing_um) * np.sin(np.pi * m / (2.0 * (ny - 1)))
+    kx = (2.0 / spacing_um) * np.sin(np.pi * n / (2.0 * (nx - 1)))
+    k_um = np.hypot(kx, ky)
+    u = k_um * bath_depth_um
+    zeta = height_um / bath_depth_um
+
+    denom = np.expm1(-2.0 * u)  # negative: e^{-2u} - 1
+    # Overflow-safe M(u, zeta) = u * (e^{-u*zeta} + e^{-u*(2-zeta)}) / (1 - e^{-2u}).
+    e_down = np.exp(-u * zeta)
+    e_up = np.exp(-u * (2.0 - zeta))
+    mult_phi = u * (e_down + e_up) / (-denom)
+    # -d/dz M(u, z/H) [1/um] -> convert to [1/m] by * 1e6.
+    mult_neg_dz = (u**2 / bath_depth_um) * (e_down - e_up) / (-denom) * 1e6
+
+    phi_3d = np.zeros_like(phi)
+    phi_3d[1:-1, 1:-1] = idstn(coeffs * mult_phi, type=1, norm="ortho")
+    neg_dz = np.zeros_like(phi)
+    neg_dz[1:-1, 1:-1] = idstn(coeffs * mult_neg_dz, type=1, norm="ortho")
+    return phi_3d, neg_dz
+
+
+def _sample_bilinear(grid, field_2d: np.ndarray, pts_um: np.ndarray) -> np.ndarray:
+    x_min = grid.x0_um
+    y_min = grid.y0_um
+    x_max = grid.x0_um + (grid.nx - 1) * grid.spacing_um
+    y_max = grid.y0_um + (grid.ny - 1) * grid.spacing_um
+    if (
+        np.any(pts_um[:, 0] < x_min)
+        or np.any(pts_um[:, 0] > x_max)
+        or np.any(pts_um[:, 1] < y_min)
+        or np.any(pts_um[:, 1] > y_max)
+    ):
+        raise ValueError("probe excursion endpoints fall outside the apical bath grid")
+    idx, w = grid.bilinear(pts_um)
+    flat = field_2d.ravel()
+    return (flat[idx] * w).sum(axis=1)
+
+
+def cornea_vibrating_probe(
+    model: Epithelium,
+    phi_ap_2d_v: np.ndarray | None = None,
+    spec: VibratingProbeSpec = VIBRATING_PROBE,
+) -> dict:
+    """Forward-model a self-referencing radial vibrating probe outside a circular corneal wound.
+
+    Evaluates both the 3D finite-depth Laplace lifted potential at ``spec.height_um`` and the
+    un-lifted 2D depth-averaged bath potential, returning apparent outward current density
+    ``[uA/cm^2]``, radial E-field ``[mV/mm]``, vertical current component, and azimuthal spread.
+    """
+    phi_2d = (
+        model.phi_bath("apical").reshape(model.grid.ny, model.grid.nx)
+        if phi_ap_2d_v is None
+        else np.asarray(phi_ap_2d_v, dtype=float)
+    )
+    bath_depth_um = float(model.config.baths.apical_thickness_um)
+    phi_3d, neg_dz_3d = lift_bath_potential_3d(
+        phi_2d,
+        spacing_um=float(model.grid.spacing_um),
+        bath_depth_um=bath_depth_um,
+        height_um=spec.height_um,
+    )
+    wx = float(model.config.wound.x_um)
+    wy = float(model.config.wound.y_um)
+    r_w = float(model.config.wound.r_um)
+    r0 = r_w + spec.standoff_um
+    half = 0.5 * spec.excursion_um
+    if r0 - half <= 0.0:
+        raise ValueError("inner probe excursion endpoint crosses wound center")
+
+    angles = np.linspace(0.0, 2.0 * np.pi, spec.n_azimuth, endpoint=False)
+    ux, uy = np.cos(angles), np.sin(angles)
+    pts_mid = np.column_stack((wx + r0 * ux, wy + r0 * uy))
+    pts_in = np.column_stack((wx + (r0 - half) * ux, wy + (r0 - half) * uy))
+    pts_out = np.column_stack((wx + (r0 + half) * ux, wy + (r0 + half) * uy))
+
+    sigma_ap = float(model.sigma["apical"])
+    exc_m = spec.excursion_um * 1e-6
+
+    e_rad_3d = -(
+        _sample_bilinear(model.grid, phi_3d, pts_out)
+        - _sample_bilinear(model.grid, phi_3d, pts_in)
+    ) / exc_m  # V/m == mV/mm
+    e_rad_2d = -(
+        _sample_bilinear(model.grid, phi_2d, pts_out)
+        - _sample_bilinear(model.grid, phi_2d, pts_in)
+    ) / exc_m
+    j_rad_3d = sigma_ap * e_rad_3d * 100.0  # A/m^2 -> uA/cm^2
+    j_rad_2d = sigma_ap * e_rad_2d * 100.0
+    j_vert_3d = sigma_ap * _sample_bilinear(model.grid, neg_dz_3d, pts_mid) * 100.0
+
+    return {
+        "model": VIBRATING_PROBE_MODEL,
+        "source": VIBRATING_PROBE_SOURCE,
+        "limitations": VIBRATING_PROBE_LIMITATIONS,
+        "standoff_um": float(spec.standoff_um),
+        "height_um": float(spec.height_um),
+        "excursion_um": float(spec.excursion_um),
+        "bath_depth_um": bath_depth_um,
+        "n_azimuth": int(spec.n_azimuth),
+        "sigma_ap_S_per_m": sigma_ap,
+        "j_radial_3d_uA_cm2": float(np.mean(j_rad_3d)),
+        "j_radial_3d_azimuthal_sd_uA_cm2": float(np.std(j_rad_3d)),
+        "j_radial_2d_uA_cm2": float(np.mean(j_rad_2d)),
+        "j_vertical_3d_uA_cm2": float(np.mean(j_vert_3d)),
+        "e_radial_3d_mV_per_mm": float(np.mean(e_rad_3d)),
+        "e_radial_2d_mV_per_mm": float(np.mean(e_rad_2d)),
+    }

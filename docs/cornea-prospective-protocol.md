@@ -95,3 +95,24 @@ Let $\hat{y}_{\text{obs}} \pm \text{SE}_{\text{obs}}$ be the partner's measured 
    - **Joint Falsification (Actionable Failure):** If **every** rival (`C1`, `C3`, `C4`) misses $\hat{y}_{\text{obs}}$ by $> 3 \times \text{SE}_{\text{obs}}$ (or fails sign), record all three as falsified, preserve the discrepancy, and open a new mechanistic hypothesis (e.g., volume-regulated anion channels / cell-swelling signaling or apical proton/bicarbonate transport) before any further fitting.
 3. **Kill Criterion for Scope Expansion (per `docs/project-critique.md` #4):**
    - Do not expand visualization, transcriptional priors, or synthetic-memory claims on cornea until either (a) this blinded comparison completes and shows where the 3D solver adds real value, or (b) the project explicitly pivots to publishing the reproducible BETSE + epithelial benchmark suite with its documented failures.
+
+---
+
+## 7. Automated Cryptographic CLI (`biocompiler prospective-freeze` / `prospective-score`)
+
+Implemented in `packages/bio-compiler/src/biocompiler/prospective.py` using the 3D finite-depth Laplace corneal vibrating-probe operator (`episolver.instrument.cornea_vibrating_probe`). Example partner template: `packages/bio-compiler/examples/cornea_prospective_baseline.yaml`.
+
+```bash
+# 1. Pre-unblinding: freeze & SHA-256-seal 3D (C1/C3/C4) + 0D intact-TEP predictions
+uv run --directory packages/bio-compiler biocompiler prospective-freeze \
+  examples/cornea_prospective_baseline.yaml \
+  --out runs/prospective-cornea-<date>/prediction_manifest.json
+
+# 2. Post-unblinding: verify manifest SHA-256 (aborts on tamper) & score partner CSV
+uv run --directory packages/bio-compiler biocompiler prospective-score \
+  runs/prospective-cornea-<date>/prediction_manifest.json \
+  /path/to/partner_per_cornea.csv \
+  --out runs/prospective-cornea-<date>/scorecard.json
+```
+
+`prospective-freeze` refuses to overwrite any existing manifest; `prospective-score` enforces exact biological-unit uniqueness (`cornea_id` per arm), preserves all `excluded_reason` rows verbatim in `scorecard.json`, and outputs exact 3D-vs-0D errors alongside equal-prior Gaussian posterior probabilities and Bayes factors across `{C1, C3, C4}`.

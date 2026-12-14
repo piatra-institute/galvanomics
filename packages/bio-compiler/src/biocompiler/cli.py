@@ -11,6 +11,11 @@ from biocompiler.compiler import compile_and_run, load_program
 from biocompiler.cornea_rivals_v2 import run_phase3_cornea_c3c4_study
 from biocompiler.empirical import DEFAULT_WORKBENCH_ZIP, replay_chen2024_fig4
 from biocompiler.memory import DEFAULT_MEMORY_BUNDLE, run_bioelectric_memory_study
+from biocompiler.prospective import (
+    freeze_prospective_manifest,
+    load_prospective_spec,
+    score_prospective_dataset,
+)
 from biocompiler.registry import DEFAULT_REGISTRY_PATH, load_registry
 from biocompiler.rehearsal import DEFAULT_BUNDLE_OUT, run_assembloid_rehearsal_study
 from biocompiler.studies import (
@@ -161,6 +166,29 @@ def lookup_registry(
     hits = reg.search(query)
     payload = [e.model_dump(mode="json") for e in hits]
     typer.echo(json.dumps(payload, indent=2))
+
+
+@app.command("prospective-freeze")
+def prospective_freeze(
+    spec_path: Path = typer.Argument(..., help="Path to partner baseline YAML/JSON spec"),
+    out: Path = typer.Option(..., help="Destination path for sealed prediction_manifest.json"),
+) -> None:
+    """Seal a SHA-256-hashed 3D-vs-0D corneal prediction manifest prior to unblinding."""
+    spec = load_prospective_spec(spec_path)
+    written = freeze_prospective_manifest(spec, out)
+    doc = json.loads(written.read_text(encoding="utf-8"))
+    typer.echo(f"wrote {written} (manifest_sha256={doc['manifest_sha256']})")
+
+
+@app.command("prospective-score")
+def prospective_score(
+    manifest: Path = typer.Argument(..., help="Sealed prediction_manifest.json"),
+    data_csv: Path = typer.Argument(..., help="Blinded per-cornea CSV measurements"),
+    out: Path = typer.Option(..., help="Destination path for scorecard.json"),
+) -> None:
+    """Verify manifest SHA-256 and score a blinded corneal CSV against 3D and 0D predictions."""
+    written = score_prospective_dataset(manifest, data_csv, out)
+    typer.echo(f"wrote {written}")
 
 
 if __name__ == "__main__":

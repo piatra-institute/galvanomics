@@ -216,8 +216,17 @@ def cornea(
     electrodiffusive: bool = typer.Option(
         False, help="run follow-up H2b with ion-resolved GHK tight junctions & wound shunts"
     ),
+    vibrating_probe: bool = typer.Option(
+        False, help="run 3D finite-depth Laplace vibrating-probe forward-model study (VP1-VP3)"
+    ),
 ) -> None:
-    """Held-out multi-drug rat corneal study (H2, or with --electrodiffusive H2b)."""
+    """Held-out multi-drug rat corneal study (H2, --electrodiffusive H2b, or --vibrating-probe)."""
+    if vibrating_probe:
+        from episolver.cornea import run_cornea_probe_study
+
+        out = run_cornea_probe_study(runs_dir, workers=workers)
+        typer.echo(f"wrote {out}")
+        return
     if electrodiffusive:
         from episolver.cornea import run_cornea_electrodiffusive_study
 

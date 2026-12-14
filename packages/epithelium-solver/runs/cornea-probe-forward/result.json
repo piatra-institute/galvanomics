@@ -1,0 +1,272 @@
+{
+  "run": "cornea-probe-forward",
+  "started_utc": "2026-12-08T20:29:02+00:00",
+  "note": "VP1-VP3 tolerances were fixed in docs/plan.md (Corneal vibrating-probe 3D forward model) before implementing or running. Prior H2/H2b/C3-C4 records untouched.",
+  "environment": {
+    "episolver": "0.1.0",
+    "python": "3.12.11",
+    "numpy": "2.5.3"
+  },
+  "checks": {
+    "VP1_laplace_invariance": {
+      "passed": true,
+      "value": {
+        "laplace_depth_avg_rel_err": 4.96751657624969e-16,
+        "max_kcl_residual": 2.7547085765547406e-11,
+        "max_charge_error": 1.2061341242019482e-12,
+        "runs": 15,
+        "normal_s50_h50_j_3d_uA_cm2": 153.439,
+        "normal_s50_h50_j_2d_uA_cm2": 124.107,
+        "normal_shunt_uA_cm2": 336.188
+      },
+      "tolerance": "depth-avg Laplace error <= 1e-12, KCL <= 1e-9, charge <= 1e-6",
+      "detail": "Exact 3D finite-depth Laplace lifting consistency and solver conservation"
+    },
+    "VP2_h2b_probe_robustness": {
+      "passed": true,
+      "value": {
+        "passing_5_all_inside_bounds": true,
+        "cl_free_probe_3d_s50_h50_pct": -10.89,
+        "cl_free_shunt_pct": -10.9,
+        "aminophylline_probe_3d_s50_h50_pct": 56.15,
+        "aminophylline_0d_tep_pct": 7.64
+      },
+      "tolerance": "all 5 passing H2 drugs stay in bounds under 3D probe; passive Cl--free < +40%",
+      "detail": "Verifies H2b verdicts are robust to 3D fluid probe standoff and height"
+    },
+    "VP3_c3c4_probe_separation": {
+      "passed": true,
+      "value": {
+        "c3_fmax": 3.2538,
+        "c4_fmax": 7.0778,
+        "C3_cl_free_probe_s50_h50_pct": 135.63,
+        "C4_cl_free_probe_s50_h50_pct": 136.07,
+        "assays": {
+          "cl_free_dids": {
+            "s25_h50": {
+              "C3_pct": -60.64,
+              "C4_pct": 93.95,
+              "separation_pp": 154.59,
+              "opposite_sign": true
+            },
+            "s50_h50": {
+              "C3_pct": -60.63,
+              "C4_pct": 93.97,
+              "separation_pp": 154.6,
+              "opposite_sign": true
+            },
+            "s100_h50": {
+              "C3_pct": -60.63,
+              "C4_pct": 93.95,
+              "separation_pp": 154.57,
+              "opposite_sign": true
+            }
+          },
+          "cl_free_furo": {
+            "s25_h50": {
+              "C3_pct": -63.41,
+              "C4_pct": 101.07,
+              "separation_pp": 164.48,
+              "opposite_sign": true
+            },
+            "s50_h50": {
+              "C3_pct": -63.4,
+              "C4_pct": 101.09,
+              "separation_pp": 164.49,
+              "opposite_sign": true
+            },
+            "s100_h50": {
+              "C3_pct": -63.4,
+              "C4_pct": 101.06,
+              "separation_pp": 164.46,
+              "opposite_sign": true
+            }
+          },
+          "cl_free_amil": {
+            "s25_h50": {
+              "C3_pct": 110.24,
+              "C4_pct": -43.33,
+              "separation_pp": 153.57,
+              "opposite_sign": true
+            },
+            "s50_h50": {
+              "C3_pct": 110.25,
+              "C4_pct": -43.32,
+              "separation_pp": 153.57,
+              "opposite_sign": true
+            },
+            "s100_h50": {
+              "C3_pct": 110.22,
+              "C4_pct": -43.32,
+              "separation_pp": 153.54,
+              "opposite_sign": true
+            }
+          }
+        }
+      },
+      "tolerance": "opposite sign and >= 100 pp C3 vs C4 separation on DIDS/furo/amil at 25-100 um",
+      "detail": "Confirms 3D vibrating-probe readout preserves decisive C3 vs C4 discrimination"
+    }
+  },
+  "reported": {
+    "h2b_probe_comparison": {
+      "value": [
+        {
+          "id": "H2_na_free",
+          "label": "Na+-free apical ATS (choline+ substitution)",
+          "measured_pct": -60.5,
+          "tep_0d_pct": -41.01,
+          "shunt_pct": -44.78,
+          "probe_2d_s50_pct": -44.77,
+          "probe_3d_s50_h50_pct": -44.77,
+          "probe_3d_s25_h50_pct": -44.78,
+          "probe_3d_s100_h50_pct": -44.77,
+          "probe_3d_s50_h25_pct": -44.77,
+          "probe_3d_s50_h100_pct": -44.77,
+          "in_h2_bounds": true,
+          "sigma_ap_ratio": 0.9306
+        },
+        {
+          "id": "H2_cl_free",
+          "label": "Cl--free apical ATS (methanesulfonate substitution)",
+          "measured_pct": 137.0,
+          "tep_0d_pct": 53.9,
+          "shunt_pct": -10.9,
+          "probe_2d_s50_pct": -10.9,
+          "probe_3d_s50_h50_pct": -10.89,
+          "probe_3d_s25_h50_pct": -10.9,
+          "probe_3d_s100_h50_pct": -10.88,
+          "probe_3d_s50_h25_pct": -10.87,
+          "probe_3d_s50_h100_pct": -10.91,
+          "in_h2_bounds": false,
+          "sigma_ap_ratio": 0.7332
+        },
+        {
+          "id": "H2_furosemide",
+          "label": "Furosemide 20 uM (basolateral NKCC1 block)",
+          "measured_pct": -36.0,
+          "tep_0d_pct": -31.9,
+          "shunt_pct": -38.82,
+          "probe_2d_s50_pct": -38.82,
+          "probe_3d_s50_h50_pct": -38.82,
+          "probe_3d_s25_h50_pct": -38.82,
+          "probe_3d_s100_h50_pct": -38.82,
+          "probe_3d_s50_h25_pct": -38.82,
+          "probe_3d_s50_h100_pct": -38.82,
+          "in_h2_bounds": true,
+          "sigma_ap_ratio": 1.0
+        },
+        {
+          "id": "H2_dids",
+          "label": "DIDS 200 uM (apical Cl- channel block)",
+          "measured_pct": -50.0,
+          "tep_0d_pct": -37.33,
+          "shunt_pct": -58.54,
+          "probe_2d_s50_pct": -58.53,
+          "probe_3d_s50_h50_pct": -58.53,
+          "probe_3d_s25_h50_pct": -58.54,
+          "probe_3d_s100_h50_pct": -58.53,
+          "probe_3d_s50_h25_pct": -58.53,
+          "probe_3d_s50_h100_pct": -58.53,
+          "in_h2_bounds": true,
+          "sigma_ap_ratio": 1.0
+        },
+        {
+          "id": "H2_ouabain_apical",
+          "label": "Topical apical ouabain 2 mM (pump shielded by tight junctions)",
+          "measured_pct": 0.0,
+          "tep_0d_pct": 0.0,
+          "shunt_pct": 0.0,
+          "probe_2d_s50_pct": 0.0,
+          "probe_3d_s50_h50_pct": 0.0,
+          "probe_3d_s25_h50_pct": 0.0,
+          "probe_3d_s100_h50_pct": 0.0,
+          "probe_3d_s50_h25_pct": 0.0,
+          "probe_3d_s50_h100_pct": 0.0,
+          "in_h2_bounds": true,
+          "sigma_ap_ratio": 1.0
+        },
+        {
+          "id": "H2_aminophylline",
+          "label": "Aminophylline 10 mM (cAMP 3x apical Cl- activation)",
+          "measured_pct": 48.0,
+          "tep_0d_pct": 7.64,
+          "shunt_pct": 56.16,
+          "probe_2d_s50_pct": 56.14,
+          "probe_3d_s50_h50_pct": 56.15,
+          "probe_3d_s25_h50_pct": 56.16,
+          "probe_3d_s100_h50_pct": 56.12,
+          "probe_3d_s50_h25_pct": 56.15,
+          "probe_3d_s50_h100_pct": 56.14,
+          "in_h2_bounds": true,
+          "sigma_ap_ratio": 1.0
+        }
+      ],
+      "detail": "H2b comparison across 0D intact TEP, whole-wound shunt, 2D probe, and 3D lifted probe"
+    },
+    "standoff_profile_normal": {
+      "value": {
+        "s25_h50": {
+          "standoff_um": 25.0,
+          "height_um": 50.0,
+          "j_radial_3d_uA_cm2": 171.838,
+          "j_radial_2d_uA_cm2": 141.033,
+          "j_vertical_3d_uA_cm2": 68.098,
+          "e_radial_3d_mV_per_mm": 0.938
+        },
+        "s50_h50": {
+          "standoff_um": 50.0,
+          "height_um": 50.0,
+          "j_radial_3d_uA_cm2": 153.439,
+          "j_radial_2d_uA_cm2": 124.107,
+          "j_vertical_3d_uA_cm2": 30.756,
+          "e_radial_3d_mV_per_mm": 0.838
+        },
+        "s100_h50": {
+          "standoff_um": 100.0,
+          "height_um": 50.0,
+          "j_radial_3d_uA_cm2": 112.291,
+          "j_radial_2d_uA_cm2": 97.549,
+          "j_vertical_3d_uA_cm2": -2.417,
+          "e_radial_3d_mV_per_mm": 0.613
+        },
+        "s50_h25": {
+          "standoff_um": 50.0,
+          "height_um": 25.0,
+          "j_radial_3d_uA_cm2": 184.687,
+          "j_radial_2d_uA_cm2": 124.107,
+          "j_vertical_3d_uA_cm2": 15.205,
+          "e_radial_3d_mV_per_mm": 1.008
+        },
+        "s50_h100": {
+          "standoff_um": 50.0,
+          "height_um": 100.0,
+          "j_radial_3d_uA_cm2": 110.147,
+          "j_radial_2d_uA_cm2": 124.107,
+          "j_vertical_3d_uA_cm2": 28.718,
+          "e_radial_3d_mV_per_mm": 0.601
+        }
+      },
+      "detail": "Normal ATS vibrating-probe apparent current across radial standoffs & bath heights"
+    }
+  },
+  "frozen_config_sha256": {
+    "normal": "2d56cca48dab3a5e5531a0dd2c963aa4d8e22098d8aaeee174833242e3b41143",
+    "H2_na_free": "570892cfd6560273389cca77249e7848b16b103e24b61b0f6e8c34edd8a701c8",
+    "H2_cl_free": "6d379fd6099081b71f92d00e98b73361e7ed8cf047110aaf2270bbc3c4dc88cf",
+    "H2_furosemide": "e39d79a37de629cc1af48c24a5ba08308a6cba9e957ebd1da4d95ca0f850f00b",
+    "H2_dids": "8d1b1d2441071f615072078a80ab4d6ae8b96da0d57c04049dc72d9cc483cabf",
+    "H2_ouabain_apical": "fef460f6e5b1e647b64e727bff514b83fe9b6a060dabf4d397418cd00f6c3d5f",
+    "H2_aminophylline": "e4f7581a654599f9307cf5c1a6fbb8b6eba66dd71f79d697f4b27f208a72b968",
+    "C3_cl_free": "d862d42d4b47a770adf4b276f4cb6de0e16e9f1d568b11b01410dfe8c82b63f9",
+    "C4_cl_free": "f6dd5e17163f2b853fc95a81b748e6d48b3e4589eb9156428a329ffe63701a10",
+    "C3_cl_free_dids": "1ef7db81fcd509878fdf592c9c18af2c4f32c72b785f17cc52fb9853f518b345",
+    "C4_cl_free_dids": "6219f242986b9c83db6a871608883d0ae17e5b17c710a176470ec1a3bd1ddeb7",
+    "C3_cl_free_furo": "708fd367df4709ab72ef80bb377d54d83f89dc950850aa914918fb8654d328f8",
+    "C4_cl_free_furo": "323ae6d2666455ff13fb3ce5812028d5694b02d3a186baaeb268eb7e07fa61be",
+    "C3_cl_free_amil": "4c7612f3f0236def86755c1c7bae4026f1ef570b70241e3d0ca60e6a293f98e5",
+    "C4_cl_free_amil": "c97ea603c0d2b3528472c8813595123b46e08c7cc3fcb0b45a5a1cdc8c6e5460"
+  },
+  "all_passed": true,
+  "finished_utc": "2026-12-08T20:30:24+00:00"
+}
