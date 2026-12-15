@@ -1,0 +1,11 @@
+study,source_table,site,series,day,replicate_reactions_on_day,cv_fraction
+Cole2019,S1,Army,baseline_fresh,1,8,0.094
+Cole2019,S1,Army,baseline_fresh,2,8,0.074
+Cole2019,S1,Army,baseline_fresh,3,8,0.033
+Cole2019,S1,Army,baseline_fresh,4,8,0.065
+Cole2019,S1,Army,baseline_fresh,5,8,0.088
+Cole2019,S1,Army,acoustic_handling,1,20,0.060
+Cole2019,S1,Army,acoustic_handling,2,20,0.083
+Cole2019,S1,Army,acoustic_handling,3,20,0.049
+Cole2019,S1,Army,acoustic_handling,4,20,0.092
+Cole2019,S1,Army,acoustic_handling,5,20,0.071

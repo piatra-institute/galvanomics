@@ -125,7 +125,7 @@ Isolated-process benchmarks on an Apple M4 Max laptop (`runs/scaling-benchmark/r
 2. **Probe forward-model boundaries:** Our 3D finite-depth Laplace operator captures finite tear-layer height, insulating air-tear boundary, radial excursion, and exact bath conductivity with zero free parameters, but does not model platinum-tip steric shielding, double-layer capacitance, or non-circular epithelial scrapes.
 3. **Acute time scale:** Simulations resolve acute electrodiffusive steady states (`2 s` post-cut after `30 min` drug pre-incubation), omitting minute-to-hour cell swelling, wound-margin retraction, and transcriptional channel turnover.
 4. **Biological replicate power:** Idealized normal-approximation power formulas underestimate biological inter-cornea variance (`n ~ 1` in naive calculations); accordingly, all wet-lab partner briefs (`docs/partner-protocols.md`) specify `n = 5–6` independent corneas/arm and explicit joint-falsification triggers.
-5. **Reproducible empirical companion:** To demonstrate practical audit utility outside cornea, `biocompiler replay-chen2024` reproduces both published ANOVAs of Chen et al. (2024, *Nature*, Fig. 4; `158` paired rows, `F = 14.027` and `5.648`) byte-for-byte from the public Springer Nature workbook while documenting an unresolved `35 vs. 37` row-count discrepancy (`docs/reproduce-chen2024.md`).
+5. **Reproducible empirical companions:** To verify that our 3-valued `FeatureContract` compiler generalizes across independent published datasets without solver coupling, `biocompiler` reproduces (a) Chen et al. (2024, *Nature*, Fig. 4; `158` paired migration rows, `F = 14.027` and `5.648`, flagging a `35 vs. 37` row-count discrepancy), (b) Chen et al. (2024, Fig. 3f & 3b; `60` whole-cell $\text{Ba}^{2+}$ recordings, `F(3, 56) = 25.341`, plus `110` Fura-2 traces demonstrating `+0.0127` aggregation order non-commutativity and `UNKNOWN` cross-assay cell linkage), and (c) Cole et al. (2019, *ACS Synth. Biol.*, Table S1; `140` multi-day CFPS reactions passing within-day `<= 10%` CV while returning `UNKNOWN` on unidentifiable pooled cross-day CV; `docs/reproduce-chen2024.md`).
 
 ---
 
@@ -133,6 +133,7 @@ Isolated-process benchmarks on an Apple M4 Max laptop (`runs/scaling-benchmark/r
 
 - Barker, A. T., Jaffe, L. F. & Vanable, J. W. (1982). The glabrous epidermis of cavies contains a powerful battery. *Am. J. Physiol.* 242, R358–R366.
 - Chen, X. et al. (2024). Antisense oligonucleotide therapeutic approach for Timothy syndrome. *Nature* 628, 818–825.
+- Cole, S. D. et al. (2019). Methodologies for preparation of prokaryotic extracts for cell-free expression systems. *ACS Synth. Biol.* 8, 2080–2091.
 - Collier, D. M. & Snyder, P. M. (2009). Extracellular chloride regulates the epithelial sodium channel. *J. Biol. Chem.* 284, 29320–29325.
 - Lazzari-Dean, J. R., Gest, A. M. M. & Miller, E. W. (2019). Optical estimation of absolute membrane potential using fluorescence lifetime imaging. *eLife* 8, e44522.
 - Nuccitelli, R. et al. (2008). A role for endogenous electric fields in wound healing. *Wound Repair Regen.* 16, 432–441.
@@ -158,4 +159,7 @@ All tables and figures regenerate deterministically from committed JSON archives
 | `packages/bio-compiler/runs/phase3-cornea-c3c4/result.json` | `biocompiler phase3-cornea-rivals` | 3-way `C1` vs. `C3` vs. `C4` (`1.576 bits`) |
 | `packages/bio-compiler/runs/phase3-metrology/result.json` | `biocompiler phase3-metrology` | Degenerate `30 mV` sensor ranking |
 | `packages/bio-compiler/runs/empirical-chen2024/result.json` | `biocompiler replay-chen2024 --source fig4.xlsx` | Public Chen 2024 Fig. 4 audit (`158` pairs) |
+| `packages/bio-compiler/runs/empirical-chen2024-fig3/result.json` | `biocompiler replay-chen2024-fig3 --source fig3.xlsx` | Public Chen 2024 Fig. 3b/3f audit (`60` patched, `110` Fura-2) |
+| `packages/bio-compiler/runs/empirical-cole2019-cv/result.json` | `biocompiler replay-cole2019-cv` | Cole 2019 Table S1 multi-day CFPS CV contract |
 | `docs/figures/paper/fig1`–`fig6` + `manifest.json` | `python3 scripts/build_paper_figures.py` | Publication vector SVGs + SHA-256 manifest |
+| Full 6-package verification (`166` automated tests) | `python3 scripts/verify_all.py` | Clean-checkout lint, test, SVG & dashboard check |

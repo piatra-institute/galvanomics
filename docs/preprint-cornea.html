@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Galvanomics Corneal Bioelectric Preprint</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.72in 0.74in 0.76in 0.74in;
+  }
+  :root {
+    --ink: #161513;
+    --ink-2: #3f3c36;
+    --ink-3: #6e6a61;
+    --rule: #d6d1c4;
+    --rule-strong: #1b1a17;
+    --tint: #f6f5f0;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    max-width: 7.1in;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 10pt;
+    line-height: 1.48;
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .preprint-kicker {
+    font-family: var(--mono);
+    font-size: 7.4pt;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border-bottom: 1.5px solid var(--rule-strong);
+    padding-bottom: 5px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  h1 {
+    font-size: 16.5pt;
+    line-height: 1.24;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-size: 12pt;
+    font-weight: 700;
+    margin: 18px 0 7px 0;
+    border-bottom: 0.75px solid var(--rule);
+    padding-bottom: 3px;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 10.4pt;
+    font-weight: 700;
+    margin: 13px 0 5px 0;
+    color: var(--ink);
+    break-after: avoid;
+  }
+  p { margin: 0 0 8px 0; text-align: justify; hyphens: auto; }
+  p.meta-block {
+    font-family: var(--sans);
+    font-size: 8.6pt;
+    line-height: 1.45;
+    color: var(--ink-2);
+    text-align: left;
+    margin-bottom: 12px;
+  }
+  .abstract-box {
+    background: var(--tint);
+    border-top: 1.25px solid var(--rule-strong);
+    border-bottom: 1.25px solid var(--rule-strong);
+    padding: 10px 14px 11px 14px;
+    margin: 10px 0 14px 0;
+    font-size: 9.3pt;
+    line-height: 1.44;
+  }
+  .abstract-box h2 {
+    font-family: var(--mono);
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: none;
+    margin: 0 0 5px 0;
+    padding: 0;
+  }
+  .abstract-box p { margin: 0; }
+  hr.sec-rule { display: none; }
+  ul, ol { margin: 4px 0 9px 0; padding-left: 20px; }
+  li { margin-bottom: 3.5px; text-align: justify; }
+  code {
+    font-family: var(--mono);
+    font-size: 8.4pt;
+    background: #f3f1ea;
+    padding: 0.5px 3.5px;
+    border-radius: 2px;
+  }
+  .xref { color: #1d4ed8; }
+  .math-inline {
+    font-family: "Times New Roman", Times, var(--serif);
+    font-style: italic;
+    white-space: nowrap;
+  }
+  .math-display {
+    font-family: "Times New Roman", Times, var(--serif);
+    font-style: italic;
+    font-size: 10.5pt;
+    text-align: center;
+    margin: 9px 0 10px 0;
+    padding: 4px 0;
+    break-inside: avoid;
+  }
+  .mtext { font-style: normal; font-family: var(--serif); }
+  .mop { font-style: normal; font-size: 1.15em; vertical-align: -0.05em; }
+  .mbar { text-decoration: overline; }
+  .mquad { display: inline-block; width: 1.8em; }
+  .mspc { display: inline-block; width: 0.9em; }
+  .mfrac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.9em;
+    margin: 0 2px;
+  }
+  .mfrac .mnum {
+    border-bottom: 0.8px solid var(--ink);
+    padding: 0 3px 1px 3px;
+    line-height: 1.1;
+  }
+  .mfrac .mden { padding: 1px 3px 0 3px; line-height: 1.1; }
+  .msqrt { display: inline-block; }
+  .msqrt .mrad { border-top: 0.75px solid var(--ink); padding-top: 1px; }
+  .table-wrap { margin: 10px 0 12px 0; break-inside: avoid; }
+  table.booktabs {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 8.1pt;
+    line-height: 1.32;
+    border-top: 1.4px solid var(--rule-strong);
+    border-bottom: 1.4px solid var(--rule-strong);
+  }
+  table.booktabs thead th {
+    border-bottom: 0.9px solid var(--rule-strong);
+    padding: 4.5px 5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  table.booktabs tbody td {
+    padding: 4px 5px;
+    border-bottom: 0.5px solid #e7e3d8;
+    font-variant-numeric: tabular-nums;
+  }
+  table.booktabs tbody tr:last-child td { border-bottom: none; }
+  table.booktabs code { font-size: 7.7pt; }
+  figure.paper-fig {
+    margin: 12px 0 14px 0;
+    padding: 8px 10px;
+    border: 0.75px solid var(--rule);
+    background: #fcfbf8;
+    break-inside: avoid;
+  }
+  figure.paper-fig .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  figure.paper-fig figcaption {
+    margin-top: 6px;
+    font-family: var(--sans);
+    font-size: 8.1pt;
+    line-height: 1.38;
+    color: var(--ink-2);
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+<div class="preprint-kicker">
+  <span>Piatra Institute &middot; Galvanomics Preprint</span>
+  <span>Prospective Blinded Counter: 0 &middot; Frozen Archives</span>
+</div>
+<h1>Falsifiable 3D Electrodiffusive Bioelectric Modeling Separates Passive Liquid-Junction Physics from Active Chloride-Regulated Transport in Corneal Wound Currents</h1>
+<p class="meta-block"><strong>Authors:</strong> Piatra Institute Galvanomics Program<br /> <strong>Date:</strong> 8 December 2026 · <strong>Status:</strong> Preprint Draft (retrospective benchmarks &amp; in-silico experimental design complete; prospective blinded wet-lab validation <code>0</code> completed, companion contract in <span class="xref"><code>docs/cornea-prospective-protocol.md</code></span>)<br /> <strong>Code &amp; Frozen Archives:</strong> <code>galvanomics</code> monorepo (MIT / CC BY 4.0; figure regeneration <code>python3 scripts/build_paper_figures.py</code> → <code>docs/figures/paper/manifest.json</code>)</p>
+<hr class="sec-rule" />
+<div class="abstract-box"><h2>Abstract</h2>
+<p>Endogenous electric currents at mammalian corneal epithelial wounds drive directional cell migration, yet computational bioelectric models are seldom audited against held-out multi-drug interventions, evaluated through an explicit extracellular probe forward operator, or benchmarked against zero-dimensional (0D) voltage-scaling baselines. Here we present <code>episolver</code>, a conservative three-dimensional polarized prism epithelial solver coupling Goldman–Hodgkin–Katz (GHK) membrane electrodiffusion, Na⁺/K⁺-ATPase energetics, basolateral NKCC1 cotransport, voltage-gated gap junctions, ion-resolved GHK tight junctions and wound shunts, and an exact finite-depth Laplace 3D vibrating-probe forward operator. Calibrated exclusively to intact normal rat corneal physiology (<code>TEP = 30.0 mV</code>, <code>[Cl⁻]i = 35.0 mM</code>, <code>50/50 Na⁺/Cl⁻</code> transcellular current share) with zero fitting to wound or pharmacological data, the fixed-conductance 3D solver (<code>C1</code>) cleared <strong>5 / 6</strong> pre-registered published interventions (Reid et al. 2005; Vieira et al. 2011: <code>Na⁺-free -44.8%</code>, <code>furosemide -38.8%</code>, <code>DIDS -58.5%</code>, <code>apical ouabain 0.0%</code>, <code>aminophylline +56.2%</code>) and <strong>2 / 2</strong> untouched ion-specific wound-flux signatures (<code>Cl⁻</code> influx carrying <code>52.6%</code> of wound current; <code>K⁺</code> reversing from outward <code>+0.069</code> to inward <code>-57.35 nmol/cm²/s</code> in <code>20 mM K⁺</code>) while conserving Kirchhoff current (<code>&lt;= 2.75 × 10⁻¹¹</code>) and intracellular charge (<code>&lt;= 1.63 × 10⁻¹²</code>). A post-hoc 0D proportional-TEP comparator cleared <code>4 / 6</code> Ohmic H2 criteria, isolating <strong>aminophylline</strong> (<code>+56.2%</code> 3D probe vs. <code>+7.6%</code> 0D TEP vs. <code>+48%</code> measured) and ion-resolved wound fluxes as the concrete predictive gain of 3D series-resistance modeling. Crucially, passive electrodiffusion (<code>C1</code>) <strong>failed</strong> Reid et al.'s <code>Cl⁻-free</code> apical tear surge (<code>-10.9%</code> vs. <code>+137%</code> measured), remaining bounded between <code>-27.1%</code> and <code>+5.9%</code> across <code>10:1</code> tight-junction selectivity, acute <code>0 s</code> bath switching, and all five 3D fluid vibrating-probe geometries (<code>25–100 µm</code> standoff and height)—ruling out passive liquid-junction and probe-sampling explanations. Structured rival testing eliminated global intracellular low-<code>[Cl⁻]i</code> WNK/SPAK regulation (<code>C2</code>, which breaks <code>Na⁺-free</code> and inverts <code>furosemide</code>), leaving two apical extracellular-<code>[Cl⁻]_ap</code>-gated mechanisms that pass <strong>6 / 6</strong> benchmarks with <code>0.0%</code> collateral shift: apical <code>Cl⁻</code>/NKCC1 recruitment (<code>C3</code>, <code>3.25×</code>) and ENaC <code>Cl⁻</code> self-inhibition relief (<code>C4</code>, <code>7.08×</code>, Collier &amp; Snyder 2009). Fisher-information analysis across five experimental designs (<code>D1</code>–<code>D5</code>) proved that steady-state pump homeostasis hides <code>α_NaK</code> (<code>86.1%</code> CRLB) until intracellular <code>[Na⁺]i</code> is added (<code>D5</code>: <code>κ = 6.65</code>, max CRLB <code>16.1%</code>, noisy synthetic recovery max error <code>7.78%</code>), while sensor metrology demonstrated that single-trial <code>19 mV</code> optical voltage FLIM resolves only <code>0.025 bits</code> across a <code>30 mV</code> degenerate corneal family vs. <code>1.581 bits</code> for sheet ATP/O₂ respirometry. Finally, we rank untouched prospective experiments—identifying intact-sheet O₂/ATP respirometry (<code>1.576 / 1.585 bits</code>: <code>-6.8%</code> vs. <code>+20.2%</code> vs. <code>+59.8%</code>) and paired <code>Cl⁻-free + DIDS</code>/<code>furosemide</code> vs. <code>amiloride</code> vibrating-probe assays (<code>154–165 pp</code> opposite-sign splits across all probe standoffs)—and provide a cryptographically sealed <code>prospective-freeze</code> / <code>prospective-score</code> CLI for blinded wet-lab testing alongside near-linear <code>100 → 10,000</code>-cell laptop scaling (<code>β = 0.95</code>, <code>327 ms/step</code>, <code>570 MiB</code> RSS).</p>
+</div>
+<hr class="sec-rule" />
+<h2>1. Introduction</h2>
+<p>Wounding a transporting mammalian epithelium short-circuits its endogenous transepithelial potential (TEP), driving steady lateral extracellular electric fields (<code>~10–150 mV/mm</code>) and outward wound-margin electric currents (<code>~20–50 µA/cm²</code>) that direct epithelial migration via electrotaxis (Barker, Jaffe &amp; Vanable 1982; Reid et al. 2005; Zhao et al. 2006; Nuccitelli et al. 2008). Among mammalian preparations, the ex vivo rat corneal epithelium offers the richest published multi-drug pharmacological dataset for testing mechanistic bioelectric models: Reid et al. (2005) and Vieira et al. (2011) measured vibrating-probe wound currents and ion-selective self-referencing fluxes across apical ion substitutions (<code>Na⁺-free</code>, <code>Cl⁻-free</code>, <code>20 mM K⁺</code>), cotransporter inhibition (<code>furosemide</code>), apical <code>Cl⁻</code> channel block (<code>DIDS</code>), apical pump exposure (<code>ouabain</code>), and cAMP elevation (<code>aminophylline</code>).</p>
+<p>Despite decades of biophysical data, computational bioelectricity faces four recurring methodological gaps:</p>
+<ol><li><strong>Unpolarized geometries:</strong> Established general-purpose bioelectric simulators such as BETSE (Pietak &amp; Levin 2016) model 2D clusters without distinct apical and basolateral fluid compartments separated by tight junctions, so they cannot generate a short-circuitable transepithelial wound battery (confirmed quantitatively in our audited BETSE reference run <code>runs/wound-default/result.json</code>).</li><li><strong>Post-hoc fitting without 0D baselines:</strong> Computational papers rarely freeze tolerances prior to simulation, preserve failed predictions, or test whether a complex spatial PDE/circuit solver outperforms a trivial zero-dimensional voltage rule (<code>ΔI% ≈ ΔTEP_intact%</code>).</li><li><strong>Missing instrument forward models:</strong> Vibrating probes and Kelvin field imagers do not read cell-membrane voltage <span class="math-inline">V<sub><span class="mtext">mem</span></sub></span> or total wound shunt current; they integrate extracellular potential gradients across finite probe footprints, fluid standoffs, and solution conductivities.</li><li><strong>Unaudited inverse identifiability and sensor metrology:</strong> Distinct combinations of tight-junction resistance, channel densities, and pump rates can share identical intact TEP while differing more than two-fold in metabolic ATP turnover—a degeneracy invisible to low-precision optical voltage dyes.</li></ol>
+<p>We designed <code>galvanomics</code> to address all four gaps simultaneously. Rather than treating simulation as post-hoc curve fitting, we follow a strict falsification workflow: calibrate solely to intact baseline physiology, predict held-out perturbations with pre-registered tolerances, preserve failures untouched, test rival hypotheses against collateral-damage constraints, verify robustness through explicit 3D instrument forward models, and emit ranked, cryptographically sealed prospective tests ready for an independent laboratory.</p>
+<hr class="sec-rule" />
+<h2>2. Methods</h2>
+<h3>2.1 Conservative 3D Polarized Prism Epithelium (<code>episolver</code>)</h3>
+<p>The corneal epithelium is represented as a hexagonal monolayer of <span class="math-inline">N = 30 &times; 30 = 900</span> prismatic cells (cell radius <span class="math-inline">r<sub><span class="mtext">cell</span></sub> = 27.0<span class="mtext"> </span>&mu;<span class="mtext">m</span></span>, epithelial height <span class="math-inline">h = 50.0<span class="mtext"> </span>&mu;<span class="mtext">m</span></span>, shrink factor <span class="math-inline">0.9</span>, giving apical area <span class="math-inline">A<sub><span class="mtext">ap</span></sub></span> and basolateral area <span class="math-inline">A<sub><span class="mtext">bl</span></sub> = A<sub><span class="mtext">ap</span></sub> + A<sub><span class="mtext">lat</span></sub></span>) sandwiched between two conductive 2D fluid bath sheets—an apical tear layer (<span class="math-inline">H<sub><span class="mtext">ap</span></sub> = 200<span class="mtext"> </span>&mu;<span class="mtext">m</span></span>) and a basolateral stromal layer (<span class="math-inline">H<sub><span class="mtext">bl</span></sub> = 200<span class="mtext"> </span>&mu;<span class="mtext">m</span></span>)—discretized on a regular Cartesian <code>BathGrid</code> (<span class="math-inline">&Delta; x = 20<span class="mtext"> </span>&mu;<span class="mtext">m</span></span>, outer margin <span class="math-inline">100<span class="mtext"> </span>&mu;<span class="mtext">m</span></span>) with Dirichlet ground (<span class="math-inline">&phi;<sub><span class="mtext">ap</span></sub> = 0</span>) along the outer tear rim. A circular central wound of radius <span class="math-inline">r<sub>w</sub> = 200<span class="mtext"> </span>&mu;<span class="mtext">m</span></span> removes dead cells and opens an extracellular shunt connecting the apical and basolateral baths across the cut footprint.</p>
+<p>Each living cell <span class="math-inline">i</span> carries intracellular potential <span class="math-inline">&phi;<sub>i</sub></span> and cytoplasmic concentrations <span class="math-inline">c<sub>s,i</sub></span> for six electroneutral species <span class="math-inline">s &isin; {<span class="mtext">Na</span><sup>+</sup>, <span class="mtext">K</span><sup>+</sup>, <span class="mtext">Cl</span><sup>&minus;</sup>, M<sup>&minus;</sup>, P<sup>&minus;</sup>, <span class="mtext">Ch</span><sup>+</sup>}</span> matching Reid et al.'s Artificial Tear Solution (ATS). Membrane potentials on domain <span class="math-inline">d &isin; {<span class="mtext">ap</span>, <span class="mtext">bl</span>}</span> are <span class="math-inline">V<sub>d,i</sub> = &phi;<sub>i</sub> &minus; <span class="mbar">&phi;</span><sub>d,i</sub></span>, where <span class="math-inline"><span class="mbar">&phi;</span><sub>d,i</sub></span> is bilinearly interpolated from the four enclosing bath nodes. Passive electrodiffusion across membranes of thickness <span class="math-inline">&delta;<sub>m</sub> = 7.5<span class="mtext"> nm</span></span> follows the Goldman–Hodgkin–Katz (GHK) flux equation ported verbatim from BETSE:</p>
+<div class="math-display">J<sub>s,d</sub><sup><span class="mtext">pass</span></sup> = -<span class="mfrac"><span class="mnum">D<sub>s,d</sub></span><span class="mden">&delta;<sub>m</sub></span></span> &middot; <span class="mfrac"><span class="mnum">&alpha;<sub>s</sub> (c<sub>s,i</sub> e<sup>&alpha;<sub>s</sub></sup> &minus; c<sub>s,d</sub><sup><span class="mtext">bath</span></sup>)</span><span class="mden">e<sup>&alpha;<sub>s</sub></sup> &minus; 1</span></span>, <span class="mquad"></span> &alpha;<sub>s</sub> = <span class="mfrac"><span class="mnum">z<sub>s</sub> F V<sub>d,i</sub></span><span class="mden">R T</span></span></div>
+<p>with smooth Taylor expansion as <span class="math-inline">|&alpha;<sub>s</sub>| &rarr; 0</span>. Active basolateral transport includes the thermodynamic Na⁺/K⁺-ATPase pump (<code>pump_nak</code>, <span class="math-inline">3<span class="mtext"> Na</span><sup>+</sup></span> out : <span class="math-inline">2<span class="mtext"> K</span><sup>+</sup></span> in per ATP, <span class="math-inline">&Delta; G<sub><span class="mtext">ATP</span></sub><sup>&deg;</sup> = -37<span class="mtext"> kJ/mol</span></span>, actual <span class="math-inline">&Delta; G<sub><span class="mtext">ATP</span></sub> &approx; -67.7<span class="mtext"> kJ/mol</span></span> at <span class="math-inline">310<span class="mtext"> K</span></span>) and electroneutral basolateral <span class="math-inline"><span class="mtext">Na</span><sup>+</sup><span class="mtext">–K</span><sup>+</sup><span class="mtext">–2Cl</span><sup>&minus;</sup></span> cotransport (<code>nkcc_flux</code>):</p>
+<div class="math-display">J<sub><span class="mtext">NKCC1</span></sub> = &alpha;<sub><span class="mtext">NKCC</span></sub> <span class="mfrac"><span class="mnum">P<sub><span class="mtext">out</span></sub> &minus; P<sub><span class="mtext">in</span></sub></span><span class="mden">P<sub><span class="mtext">out</span></sub> + P<sub><span class="mtext">in</span></sub></span></span>, <span class="mquad"></span> P = [<span class="mtext">Na</span><sup>+</sup>][<span class="mtext">K</span><sup>+</sup>][<span class="mtext">Cl</span><sup>&minus;</sup>]<sup>2</sup></div>
+<p>Neighboring living cells couple through voltage-gated gap junctions (<code>GapJunctionGate</code>, threshold <span class="math-inline">15<span class="mtext"> mV</span></span>, minimum open fraction <span class="math-inline">0.1</span>).</p>
+<p>At each time step <span class="math-inline">&Delta; t</span>, channel and gap-junction gates advance first, ionic currents are chord-linearized around the prior-step voltages via centered differences (<span class="math-inline">&delta; V = 1<span class="mtext"> </span>&mu;<span class="mtext">V</span></span>), and a single sparse backward-Euler Kirchhoff system of dimension <span class="math-inline">N + 2G</span> is assembled and solved directly (<code>scipy.sparse.linalg.spsolve</code>). Intracellular concentrations update from the exact linearized fluxes so capacitive membrane charge and summed ionic charge match to floating-point precision (<code>charge_error &lt;= 1e-12</code>, <code>KCL_residual &lt;= 1e-11</code>).</p>
+<h3>2.2 Ion-Resolved GHK Electrodiffusive Tight Junctions and Wound Shunts (<code>H2b</code>)</h3>
+<p>In the baseline Ohmic model (<code>H2</code>), paracellular tight junctions (<span class="math-inline">R<sub>t</sub> = 2,000<span class="mtext"> </span>&Omega;&middot;<span class="mtext">cm</span><sup>2</sup></span>) and wound-shunt columns carry scalar Ohmic conductances. To evaluate asymmetric apical bath substitutions (<code>Na⁺-free</code>, <code>Cl⁻-free</code>, <code>20 mM K⁺</code>) without free parameters, <code>H2b</code> upgrades every paracellular and wound-shunt branch to ion-resolved GHK electrodiffusion using each species' free-solution diffusivity <span class="math-inline">D<sub>s,<span class="mtext">free</span></sub></span> weighted by optional selectivity <span class="math-inline">w<sub>s</sub></span> (default <span class="math-inline">w<sub>s</sub> = 1</span>). The branch geometric factor is normalized to the reference basal-bath conductivity <span class="math-inline">&sigma;<sub><span class="mtext">ref</span></sub> = (F<sup>2</sup>/RT)<span class="mop">&sum;</span><sub>s</sub> z<sub>s</sub><sup>2</sup> w<sub>s</sub> D<sub>s,<span class="mtext">free</span></sub> c<sub>s,<span class="mtext">bl</span></sub></span> so that on any symmetric bath (<span class="math-inline">c<sub>s,<span class="mtext">ap</span></sub> = c<sub>s,<span class="mtext">bl</span></sub></span>) the electrodiffusive branch reduces <strong>identically</strong> to the Ohmic limit (verified to <code>&lt; 1.4 × 10⁻¹²%</code> against the frozen <code>H2</code> archive, with explicit missing-reference guard in <code>evaluate_symmetric_invariance</code>).</p>
+<h3>2.3 Exact Layer 0 Bioenergetics (<code>episolver.energetics</code>)</h3>
+<p>At every simulation state, <code>model.energy_budget()</code> evaluates exact instantaneous chemical power input <span class="math-inline">P<sub><span class="mtext">ATP</span></sub> = -&Delta; G<sub><span class="mtext">ATP</span></sub> <span class="mop">&sum;</span><sub>i,d</sub> A<sub>d,i</sub> J<sub><span class="mtext">pump</span>,d,i</sub></span> and decomposes non-negative Second Law entropy production across passive membrane electrodiffusion (<span class="math-inline"><span class="mop">&sum;</span> -J<sub>s</sub> &Delta;{&mu;}<sub>s</sub> &ge; 0</span>), pump dissipation, NKCC1 dissipation, gap-junction dissipation, tight-junction and wound-shunt electrodiffusive/Joule dissipation, and lateral bath Joule heating. Steady-state First Law conservation (<span class="math-inline">P<sub><span class="mtext">ATP</span></sub> = &Phi;<sub><span class="mtext">total</span></sub></span>) and finite-pool closed-system mixing free-energy balances hold to <code>&lt; 0.2%</code> (<code>EN1</code>–<code>EN3</code>).</p>
+<h3>2.4 3D Finite-Depth Laplace Vibrating-Probe Forward Operator (<code>episolver.instrument</code>)</h3>
+<p>To close the electrode forward-model gap identified in <span class="xref"><code>docs/project-critique.md</code></span>, <code>cornea_vibrating_probe</code> lifts the solver's depth-averaged apical bath potential <span class="math-inline">&phi;<sub><span class="mtext">ap</span></sub>(x, y)</span> (zero Dirichlet outer rim) into exact 3D Laplace potential <span class="math-inline">&phi;<sub>3<span class="mtext">D</span></sub>(x, y, z)</span> inside the tear bath <span class="math-inline">0 < z &le; H<sub><span class="mtext">ap</span></sub></span> with an insulating air–tear interface (<span class="math-inline">&part;<sub>z</sub> &phi;|<sub>z=H<sub><span class="mtext">ap</span></sub></sub> = 0</span>) and zero free parameters. Expanding the interior grid via an orthonormal 2D Type-I Discrete Sine Transform (eigenvalues <span class="math-inline">k<sub>m,n</sub> = <span class="msqrt">&radic;<span class="mrad">&lambda;<sub>m</sub><sup>2</sup> + &lambda;<sub>n</sub><sup>2</sup></span></span></span> of the exact discrete 5-point Kirchhoff Laplacian, dimensionless vertical wavenumber <span class="math-inline">u = k<sub>m,n</sub> H<sub><span class="mtext">ap</span></sub></span>, fractional height <span class="math-inline">&zeta; = z / H<sub><span class="mtext">ap</span></sub></span>):</p>
+<div class="math-display"><span class="mhat">&phi;&#770;</span><sub>3<span class="mtext">D</span></sub>(m, n; z) = <span class="mhat">&phi;&#770;</span><sub><span class="mtext">ap</span></sub>(m, n) &middot; M(u, &zeta;), <span class="mquad"></span> M(u, &zeta;) = u <span class="mfrac"><span class="mnum">e<sup>&minus;u&zeta;</sup> + e<sup>&minus;u(2-&zeta;)</sup></span><span class="mden">1 &minus; e<sup>&minus;2u</sup></span></span></div>
+<p>For every mode <span class="math-inline">u > 0</span>, <span class="math-inline"><span class="mfrac"><span class="mnum">1</span><span class="mden">H<sub><span class="mtext">ap</span></sub></span></span>&isin;t<sub>0</sub><sup>H<sub><span class="mtext">ap</span></sub></sup> M(u, z/H<sub><span class="mtext">ap</span></sub>)&#8201;dz = 1</span> identically, so the depth average of <span class="math-inline">&phi;<sub>3<span class="mtext">D</span></sub></span> equals <span class="math-inline">&phi;<sub><span class="mtext">ap</span></sub></span> to machine precision (<code>4.97 × 10⁻¹⁶</code>), while high-wavenumber modes decay exponentially as <span class="math-inline">e<sup>&minus;u&zeta;</sup></span> at any physical probe height <span class="math-inline">z > 0</span>. The self-referencing radial vibrating probe (<code>excursion</code> <span class="math-inline">d = 30<span class="mtext"> </span>&mu;<span class="mtext">m</span></span>, <code>standoff</code> <span class="math-inline">s &isin; {25, 50, 100}<span class="mtext"> </span>&mu;<span class="mtext">m</span></span> outside <span class="math-inline">r<sub>w</sub></span>, <code>height</code> <span class="math-inline">z &isin; {25, 50, 100}<span class="mtext"> </span>&mu;<span class="mtext">m</span></span>) samples bilinear differences across 36 azimuths:</p>
+<div class="math-display">J<sub><span class="mtext">probe</span>,r</sub>(r<sub>0</sub>, z) = -&sigma;<sub><span class="mtext">ap</span></sub> <span class="mfrac"><span class="mnum">&phi;<sub>3<span class="mtext">D</span></sub>(r<sub>0</sub> + d/2, z) &minus; &phi;<sub>3<span class="mtext">D</span></sub>(r<sub>0</sub> &minus; d/2, z)</span><span class="mden">d</span></span></div>
+<p>automatically incorporating exact bathing-solution conductivity <span class="math-inline">&sigma;<sub><span class="mtext">ap</span></sub></span> (which falls to <code>0.7332×</code> normal in <code>Cl⁻-free</code> methanesulfonate ATS).</p>
+<h3>2.5 Intact-Only Baseline Calibration, 0D Comparator &amp; Active Rivals</h3>
+<p>Baseline apical <code>NaLeak</code> (<span class="math-inline">1.513 &times; 10<sup>&minus;17</sup><span class="mtext"> m</span><sup>2</sup>/<span class="mtext">s</span></span>), apical <code>ClLeak</code> (<span class="math-inline">1.621 &times; 10<sup>&minus;16</sup><span class="mtext"> m</span><sup>2</sup>/<span class="mtext">s</span></span>), and basolateral <code>NKCC1</code> (<span class="math-inline">1.071 &times; 10<sup>&minus;7</sup><span class="mtext"> mol/m</span><sup>2</sup><span class="mtext">/s</span></span>) were solved uniquely from intact normal-ATS steady-state physics alone (<code>TEP = 30.00 mV</code>, <code>[Cl⁻]i = 35.0 mM</code>, <code>50.0% Na⁺</code> split, <code>R_t = 2,000 Ω·cm²</code>, <code>α_NaK = 3 × 10⁻⁷ mol/m²/s</code>), yielding <span class="math-inline">V<sub><span class="mtext">ap</span></sub> = -51.5<span class="mtext"> mV</span></span>, <span class="math-inline">V<sub><span class="mtext">bl</span></sub> = -81.5<span class="mtext"> mV</span></span>, <span class="math-inline">[<span class="mtext">Na</span><sup>+</sup>]<sub>i</sub> = 12.38<span class="mtext"> mM</span></span>, intact current <span class="math-inline">15.0<span class="mtext"> </span>&mu;<span class="mtext">A/cm</span><sup>2</sup></span>, and sheet ATP power <span class="math-inline">4.31<span class="mtext"> </span>&mu;<span class="mtext">W/cm</span><sup>2</sup></span>. Each drug or bath perturbation was pre-equilibrated intact for <span class="math-inline">30<span class="mtext"> min</span></span> via stiff BDF ODE integration before 3D wounding.</p>
+<ul><li><strong>0D Proportional-TEP Comparator:</strong> <span class="math-inline">&Delta; I<sub>0<span class="mtext">D</span></sub>% = 100 &times; (<span class="mtext">TEP</span><sub><span class="mtext">intact,treated</span></sub> / <span class="mtext">TEP</span><sub><span class="mtext">intact,ctrl</span></sub> &minus; 1)</span> evaluated from the identical frozen simulations.</li><li><strong>Active Low-<code>[Cl⁻]</code> Rivals:</strong><ul><li><strong><code>C2</code> (intracellular WNK/SPAK):</strong> Hill upregulation of apical <code>ClLeak</code> and basolateral <code>NKCC1</code> gated by <span class="math-inline">[<span class="mtext">Cl</span><sup>&minus;</sup>]<sub>i</sub></span> (<span class="math-inline">K<sub>1/2</sub> = 25<span class="mtext"> mM</span>, n = 2, F<sub><span class="mtext">max</span></sub> = 10&times;</span>).</li><li><strong><code>C3</code> (extracellular <code>[Cl⁻]_ap</code>-gated <code>Cl⁻</code>/NKCC1):</strong> Hill upregulation gated strictly by apical bath <span class="math-inline">[<span class="mtext">Cl</span><sup>&minus;</sup>]<sub><span class="mtext">ap</span></sub></span> (<span class="math-inline">K<sub>1/2</sub> = 30<span class="mtext"> mM</span>, n = 2</span>, calibrated to <span class="math-inline">F<sub><span class="mtext">max</span></sub> = 3.2538&times;</span>).</li><li><strong><code>C4</code> (ENaC <code>Cl⁻</code> self-inhibition relief, Collier &amp; Snyder 2009):</strong> Apical <code>NaLeak</code> disinhibition gated by <span class="math-inline">[<span class="mtext">Cl</span><sup>&minus;</sup>]<sub><span class="mtext">ap</span></sub></span> (<span class="math-inline">K<sub>1/2</sub> = 30<span class="mtext"> mM</span>, n = 2</span>, calibrated to <span class="math-inline">F<sub><span class="mtext">max</span></sub> = 7.0778&times;</span>).</li></ul></li></ul>
+<h3>2.6 Fisher Identifiability, Optimal Experiment Planning &amp; Prospective CLI</h3>
+<p>Log-parameter Fisher Information Matrices <span class="math-inline">F = J<sup>&rarr;p</sup> &Sigma;<sup>&minus;1</sup> J</span> and Cramér–Rao Lower Bounds <span class="math-inline"><span class="mtext">CRLB</span><sub>k</sub> = <span class="msqrt">&radic;<span class="mrad">(F<sup>&minus;1</sup>)<sub>kk</sub></span></span></span> were evaluated across five designs (<code>D1</code>–<code>D5</code>) on the 5-parameter vector <span class="math-inline">&theta; = (R<sub>t</sub>, D<sub><span class="mtext">Na,ap</span></sub>, D<sub><span class="mtext">Cl,ap</span></sub>, &alpha;<sub><span class="mtext">NKCC</span></sub>, &alpha;<sub><span class="mtext">NaK</span></sub>)</span> with noisy nonlinear least-squares recovery from <span class="math-inline">&plusmn; 30%</span> perturbed initial guesses (<code>biocompiler.identifiability</code>). Candidate assays separating rival sets were ranked by exact equal-prior Gaussian-mixture mutual information <span class="math-inline">I(H; Y)</span> [bits] (<code>biocompiler.planner</code>). Cryptographic pre-unblinding manifest sealing (<code>biocompiler prospective-freeze</code>) and tamper-checked Bayesian scoring (<code>biocompiler prospective-score</code>) are implemented in <code>biocompiler.prospective</code>.</p>
+<hr class="sec-rule" />
+<h2>3. Results</h2>
+<h3>3.1 Held-Out Multi-Drug Performance, 0D Comparator &amp; 3D Vibrating Probe (<strong>Figures 1 &amp; 6</strong>)</h3>
+<p>Across all <code>H2</code> (31 runs), <code>H2b</code> (14 runs), <code>C3/C4</code> (17 runs), and <code>VP</code> (15 runs) 3D simulations, Kirchhoff residuals never exceeded <code>2.75 × 10⁻¹¹</code> and charge-consistency error never exceeded <code>1.63 × 10⁻¹²</code>. Table 1 compares published measurements against the 0D intact-TEP comparator, whole-wound shunt density, and the 3D finite-depth Laplace vibrating probe (<code>50 µm</code> standoff, <code>50 µm</code> height, <code>30 µm</code> excursion).</p>
+<div class="table-wrap"><table class="booktabs"><thead><tr><th style="text-align:left">Intervention</th><th style="text-align:right">Published Δ%</th><th style="text-align:right">0D TEP (Ohmic / GHK)</th><th style="text-align:right">3D Shunt (H2b)</th><th style="text-align:right">3D Probe <code>s50,h50</code></th><th style="text-align:right">Probe Range (<code>25–100 µm</code>)</th><th style="text-align:center">H2 Verdict (<code>C1</code>)</th></tr></thead><tbody><tr><td style="text-align:left"><code>H2_na_free</code> (choline⁺)</td><td style="text-align:right"><code>-60.5%</code> (<code>n=8</code>)</td><td style="text-align:right"><code>-37.4%</code> / <code>-41.0%</code></td><td style="text-align:right"><code>-44.8%</code></td><td style="text-align:right"><strong><code>-44.8%</code></strong></td><td style="text-align:right"><code>-44.8%</code> to <code>-44.8%</code></td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>H2_furosemide</code> (<code>20 µM</code>)</td><td style="text-align:right"><code>-36.0%</code> (<code>n=10</code>)</td><td style="text-align:right"><code>-31.9%</code> / <code>-31.9%</code></td><td style="text-align:right"><code>-38.8%</code></td><td style="text-align:right"><strong><code>-38.8%</code></strong></td><td style="text-align:right"><code>-38.8%</code> to <code>-38.8%</code></td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>H2_dids</code> (<code>200 µM</code>)</td><td style="text-align:right"><code>~-50.0%</code></td><td style="text-align:right"><code>-37.3%</code> / <code>-37.3%</code></td><td style="text-align:right"><code>-58.5%</code></td><td style="text-align:right"><strong><code>-58.5%</code></strong></td><td style="text-align:right"><code>-58.5%</code> to <code>-58.5%</code></td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>H2_ouabain_apical</code> (<code>2 mM</code>)</td><td style="text-align:right">n.s. (<code>n=7</code>)</td><td style="text-align:right"><code>0.0%</code> / <code>0.0%</code></td><td style="text-align:right"><code>0.0%</code></td><td style="text-align:right"><strong><code>0.0%</code></strong></td><td style="text-align:right"><code>0.0%</code> to <code>0.0%</code></td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>H2_aminophylline</code> (<code>10 mM</code>)</td><td style="text-align:right"><code>+48.0%</code> (<code>n=6</code>)</td><td style="text-align:right"><strong><code>+7.6%</code></strong> / <code>+7.6%</code></td><td style="text-align:right"><code>+56.2%</code></td><td style="text-align:right"><strong><code>+56.2%</code></strong></td><td style="text-align:right"><code>+56.1%</code> to <code>+56.2%</code></td><td style="text-align:center"><strong>PASS</strong> <em>(3D &gt; 0D)</em></td></tr><tr><td style="text-align:left"><code>H2_cl_free</code> (MSA⁻)</td><td style="text-align:right"><code>+137.0%</code> (<code>n=12</code>)</td><td style="text-align:right"><code>+14.3%</code> / <code>+53.9%</code></td><td style="text-align:right"><code>-10.9%</code></td><td style="text-align:right"><strong><code>-10.9%</code></strong></td><td style="text-align:right"><code>-10.9%</code> to <code>-10.9%</code></td><td style="text-align:center"><strong>FAIL</strong> <em>(passive falsified)</em></td></tr></tbody></table></div>
+<p>Two structural insights emerge directly from Table 1:</p>
+<ol><li><strong>Where 3D physics earns its keep:</strong> On Ohmic <code>H2</code>, the 0D proportional-TEP comparator clears <code>4 / 6</code> criteria; <strong><code>H2_aminophylline</code></strong> (<code>+56.2%</code> 3D probe vs. <code>+7.6%</code> 0D TEP vs. <code>+48.0%</code> measured) is the decisive pharmacological separator because elevating apical <code>Cl⁻</code> conductance lowers transcellular series resistance around the short-circuited wound even when open-circuit intact TEP changes modestly. In addition, <code>H2b</code> passes both untouched ion-specific wound-flux benchmarks from Vieira et al. (2011): inward <code>Cl⁻</code> flux (<code>-1.83 nmol/cm²/s</code>) carries <strong><code>52.6%</code></strong> of outward wound current (<code>H2b_cl_influx: PASS</code>), and <code>20 mM K⁺</code> reverses wound <code>K⁺</code> flux from outward (<code>+0.069</code>) to inward (<code>-57.35 nmol/cm²/s</code>, <code>H2b_high_k_reversal: PASS</code>).</li><li><strong>Passive <code>Cl⁻-free</code> failure is NOT an electrode artifact (<code>VP1</code>–<code>VP2: PASS</code>):</strong> Although the 3D fluid vibrating probe attenuates absolute current density monotonically from <code>336.2 µA/cm²</code> (shunt) to <code>171.8</code> (<code>25 µm</code>), <code>153.4</code> (<code>50 µm</code>), and <code>112.3 µA/cm²</code> (<code>100 µm</code> standoff) — and resolves the vertical return current loop reversing from <code>+68.1</code> (<code>25 µm</code>) to <code>-2.4 µA/cm²</code> (<code>100 µm</code>) — relative drug shifts remain invariant to <code>&lt; 0.04 pp</code> across every tested standoff and height (<code>25–100 µm</code>). Passive <code>C1</code> stays at <strong><code>-10.9%</code></strong> (bounded <code>[-27.1%, +5.9%]</code> across <code>10:1</code> anion/cation TJ selectivity and <code>0 s</code> acute switches), proving passive electrodiffusion cannot explain <code>+137%</code> because the <code>26.7%</code> drop in apical bath conductivity (<code>σ_ap_ratio = 0.7332</code>) and GHK zero-<code>[Cl⁻]_ap</code> conductance decline outweigh the rising EMF.</li></ol>
+
+<figure class="paper-fig"><div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" aria-label="Figure 6: 3D finite-depth Laplace corneal vibrating-probe forward model (VP1-VP3)">
+<title>Figure 6: 3D finite-depth Laplace corneal vibrating-probe forward model (VP1-VP3)</title>
+<rect width="940" height="430" fill="#ffffff"/>
+<style>text { font-family: Helvetica Neue, Arial, sans-serif; fill: #0f172a; } .title { font-size: 16px; font-weight: 700; } .subtitle { font-size: 11.5px; fill: #475569; } .panel { font-size: 14px; font-weight: 700; } .axis-label { font-size: 11.5px; font-weight: 600; fill: #1e293b; } .tick { font-size: 10px; fill: #475569; } .val { font-size: 9.5px; font-weight: 600; } .legend { font-size: 10.5px; fill: #1e293b; } .footer { font-size: 9px; fill: #64748b; }</style>
+<text x="24" y="28" class="title">Figure 6. Corneal 3D vibrating-probe forward model: fluid decay and rival invariance</text>
+<text x="24" y="46" class="subtitle">Exact DST-I Laplace lifting (depth-avg err 4.97e-16). Fluid standoff attenuates magnitude (336 -> 153 uA/cm2) while preserving 154-165 pp C3 vs. C4 splits.</text>
+<text x="24" y="76" class="panel">A. Normal ATS 3D Probe Geometry</text>
+<line x1="76" y1="330.1" x2="445" y2="330.1" stroke="#334155" stroke-width="1.2"/>
+<text x="68" y="333.6" text-anchor="end" class="tick">0</text>
+<line x1="76" y1="275.3" x2="445" y2="275.3" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="68" y="278.8" text-anchor="end" class="tick">50</text>
+<line x1="76" y1="220.5" x2="445" y2="220.5" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="68" y="224.0" text-anchor="end" class="tick">100</text>
+<line x1="76" y1="165.7" x2="445" y2="165.7" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="68" y="169.2" text-anchor="end" class="tick">150</text>
+<line x1="76" y1="111.0" x2="445" y2="111.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="68" y="114.5" text-anchor="end" class="tick">200</text>
+<line x1="76" y1="100" x2="76" y2="352" stroke="#334155" stroke-width="1.2"/>
+<text x="22" y="226.0" text-anchor="middle" transform="rotate(-90 22 226.0)" class="axis-label">Apparent probe current (uA/cm2)</text>
+<rect x="84" y="84" width="10" height="9" fill="#1e3a8a"/>
+<text x="98" y="92" class="tick">Radial J_r (3D)</text>
+<rect x="211" y="84" width="10" height="9" fill="#d97706"/>
+<text x="225" y="92" class="tick">Vertical J_z (3D)</text>
+<rect x="88.9" y="141.8" width="22.0" height="188.3" fill="#1e3a8a" rx="2"/>
+<text x="99.9" y="137.8" text-anchor="middle" class="val" fill="#1e3a8a">172</text>
+<rect x="114.9" y="255.5" width="22.0" height="74.6" fill="#d97706" rx="2"/>
+<text x="125.9" y="251.5" text-anchor="middle" class="val" fill="#d97706">68</text>
+<text x="112.9" y="367" text-anchor="middle" class="tick">s=25</text>
+<text x="112.9" y="379" text-anchor="middle" class="tick">h=50</text>
+<rect x="162.7" y="162.0" width="22.0" height="168.1" fill="#1e3a8a" rx="2"/>
+<text x="173.7" y="158.0" text-anchor="middle" class="val" fill="#1e3a8a">153</text>
+<rect x="188.7" y="296.4" width="22.0" height="33.7" fill="#d97706" rx="2"/>
+<text x="199.7" y="292.4" text-anchor="middle" class="val" fill="#d97706">31</text>
+<text x="186.7" y="367" text-anchor="middle" class="tick">s=50</text>
+<text x="186.7" y="379" text-anchor="middle" class="tick">h=50</text>
+<rect x="236.5" y="207.1" width="22.0" height="123.0" fill="#1e3a8a" rx="2"/>
+<text x="247.5" y="203.1" text-anchor="middle" class="val" fill="#1e3a8a">112</text>
+<rect x="262.5" y="330.1" width="22.0" height="2.6" fill="#d97706" rx="2"/>
+<text x="273.5" y="342.7" text-anchor="middle" class="val" fill="#d97706">-2</text>
+<text x="260.5" y="367" text-anchor="middle" class="tick">s=100</text>
+<text x="260.5" y="379" text-anchor="middle" class="tick">h=50</text>
+<rect x="310.3" y="127.7" width="22.0" height="202.4" fill="#1e3a8a" rx="2"/>
+<text x="321.3" y="123.7" text-anchor="middle" class="val" fill="#1e3a8a">185</text>
+<rect x="336.3" y="313.4" width="22.0" height="16.7" fill="#d97706" rx="2"/>
+<text x="347.3" y="309.4" text-anchor="middle" class="val" fill="#d97706">15</text>
+<text x="334.3" y="367" text-anchor="middle" class="tick">s=50</text>
+<text x="334.3" y="379" text-anchor="middle" class="tick">h=25</text>
+<rect x="384.1" y="209.4" width="22.0" height="120.7" fill="#1e3a8a" rx="2"/>
+<text x="395.1" y="205.4" text-anchor="middle" class="val" fill="#1e3a8a">110</text>
+<rect x="410.1" y="298.6" width="22.0" height="31.5" fill="#d97706" rx="2"/>
+<text x="421.1" y="294.6" text-anchor="middle" class="val" fill="#d97706">29</text>
+<text x="408.1" y="367" text-anchor="middle" class="tick">s=50</text>
+<text x="408.1" y="379" text-anchor="middle" class="tick">h=100</text>
+<text x="510" y="76" class="panel">B. 3D Probe Shifts (s=50, h=50 um)</text>
+<line x1="530" y1="352.0" x2="912" y2="352.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="522" y="355.5" text-anchor="end" class="tick">-80%</text>
+<line x1="530" y1="304.0" x2="912" y2="304.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="522" y="307.5" text-anchor="end" class="tick">-40%</text>
+<line x1="530" y1="256.0" x2="912" y2="256.0" stroke="#334155" stroke-width="1.2"/>
+<text x="522" y="259.5" text-anchor="end" class="tick">+0%</text>
+<line x1="530" y1="208.0" x2="912" y2="208.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="522" y="211.5" text-anchor="end" class="tick">+40%</text>
+<line x1="530" y1="160.0" x2="912" y2="160.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="522" y="163.5" text-anchor="end" class="tick">+80%</text>
+<line x1="530" y1="112.0" x2="912" y2="112.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="522" y="115.5" text-anchor="end" class="tick">+120%</text>
+<line x1="530" y1="100" x2="530" y2="352" stroke="#334155" stroke-width="1.2"/>
+<rect x="536" y="84" width="10" height="9" fill="#0f766e"/>
+<text x="550" y="92" class="tick">C3 / 3D Probe</text>
+<rect x="655" y="84" width="10" height="9" fill="#d97706"/>
+<text x="669" y="92" class="tick">C4 / 0D TEP</text>
+<rect x="547.8" y="256.0" width="28.0" height="72.8" fill="#0f766e" rx="2"/>
+<text x="561.8" y="338.8" text-anchor="middle" class="val" fill="#0f766e">-61</text>
+<rect x="579.8" y="143.2" width="28.0" height="112.8" fill="#d97706" rx="2"/>
+<text x="593.8" y="139.2" text-anchor="middle" class="val" fill="#d97706">+94</text>
+<text x="577.8" y="367" text-anchor="middle" class="tick">Cl--free</text>
+<text x="577.8" y="379" text-anchor="middle" class="tick">+ DIDS</text>
+<rect x="643.2" y="256.0" width="28.0" height="76.1" fill="#0f766e" rx="2"/>
+<text x="657.2" y="342.1" text-anchor="middle" class="val" fill="#0f766e">-63</text>
+<rect x="675.2" y="134.7" width="28.0" height="121.3" fill="#d97706" rx="2"/>
+<text x="689.2" y="130.7" text-anchor="middle" class="val" fill="#d97706">+101</text>
+<text x="673.2" y="367" text-anchor="middle" class="tick">Cl--free</text>
+<text x="673.2" y="379" text-anchor="middle" class="tick">+ Furo</text>
+<rect x="738.8" y="123.7" width="28.0" height="132.3" fill="#0f766e" rx="2"/>
+<text x="752.8" y="119.7" text-anchor="middle" class="val" fill="#0f766e">+110</text>
+<rect x="770.8" y="256.0" width="28.0" height="52.0" fill="#d97706" rx="2"/>
+<text x="784.8" y="318.0" text-anchor="middle" class="val" fill="#d97706">-43</text>
+<text x="768.8" y="367" text-anchor="middle" class="tick">Cl--free</text>
+<text x="768.8" y="379" text-anchor="middle" class="tick">+ Amil</text>
+<rect x="834.2" y="188.6" width="28.0" height="67.4" fill="#1e3a8a" rx="2"/>
+<text x="848.2" y="184.6" text-anchor="middle" class="val" fill="#1e3a8a">+56</text>
+<rect x="866.2" y="246.8" width="28.0" height="9.2" fill="#475569" rx="2"/>
+<text x="880.2" y="242.8" text-anchor="middle" class="val" fill="#475569">+8</text>
+<text x="864.2" y="367" text-anchor="middle" class="tick">Amino.</text>
+<text x="864.2" y="379" text-anchor="middle" class="tick">3D vs 0D</text>
+<text x="24" y="420" class="footer">Source: runs/cornea-probe-forward/result.json (c0dc36605cb3).</text>
+</svg>
+</div><figcaption><strong>Figure 6 — Exact 3D finite-depth Laplace tear-bath vibrating-probe forward model.</strong> Left: Radial probe current attenuation and vertical return-loop reversal across 25–100 µm standoffs and probe heights (excursion 30 µm). Right: Relative H2b drug shifts remain invariant within 0.04 pp across all probe positions, while surviving rivals C3 and C4 retain &gt;150 pp opposite-sign separation.</figcaption></figure>
+<h3>3.2 Eliminating <code>C2</code> and Separating Surviving Rivals <code>C3</code> vs. <code>C4</code> (<strong>Figure 3 &amp; 6</strong>)</h3>
+<p>Global intracellular low-<code>[Cl⁻]i</code> WNK/SPAK upregulation (<code>C2</code>) reached only <code>+80.5%</code> on <code>Cl⁻-free</code> while destroying <code>Na⁺-free</code> (<code>-0.8%</code> vs. <code>-60.5%</code>) and inverting <code>furosemide</code> (<code>+16.8%</code> vs. <code>-36.0%</code>), falsifying global intracellular <code>[Cl⁻]i</code> feedback (<code>runs/phase3-cornea/result.json</code>). By contrast, both apical external-<code>[Cl⁻]_ap</code>-gated rivals <strong><code>C3</code></strong> (<code>3.25×</code> <code>Cl⁻</code>/NKCC1 → <code>+135.6%</code> 3D probe) and <strong><code>C4</code></strong> (<code>7.08×</code> ENaC disinhibition → <code>+136.1%</code> 3D probe) pass <strong>6 / 6</strong> published criteria with <strong><code>0.0%</code></strong> collateral shift on all normal-ATS drugs (<code>runs/phase3-cornea-c3c4/result.json</code>).</p>
+<p>Across six untouched assays (theoretical ceiling <span class="math-inline"><span class="mtext">log</span><sub>2</sub> 3 = 1.585<span class="mtext"> bits</span></span>), two experimental tracks cleanly separate all three models (<code>VP3: PASS</code>):</p>
+<ul><li><strong>Highest-information single assay (no wounding required):</strong> Intact-sheet O₂/ATP respirometry (<code>I4_cl_free_atp_power</code>) achieves <strong><code>1.576 / 1.585 bits</code></strong> (<code>C1 = -6.8%</code>, <code>C3 = +20.2%</code>, <code>C4 = +59.8%</code>).</li><li><strong>Zero-new-hardware vibrating-probe pair (robust across <code>25–100 µm</code> standoff):</strong><ul><li><code>Cl⁻-free + 200 µM DIDS</code>: <strong><code>C3 = -60.6%</code></strong> vs. <strong><code>C4 = +94.0%</code></strong> (<code>154.6 pp</code> opposite sign);</li><li><code>Cl⁻-free + 20 µM furosemide</code>: <strong><code>C3 = -63.4%</code></strong> vs. <strong><code>C4 = +101.1%</code></strong> (<code>164.5 pp</code> opposite sign);</li><li><code>Cl⁻-free + apical amiloride</code>: <strong><code>C3 = +110.3%</code></strong> vs. <strong><code>C4 = -43.3%</code></strong> (<code>153.6 pp</code> mirror-opposite sign).</li></ul></li></ul>
+
+<h3>3.3 Inverse Identifiability (<code>D1</code>–<code>D5</code>) &amp; Optical Metrology Limits (<strong>Figures 2 &amp; 4A</strong>)</h3>
+<p>Fisher-information analysis on the 5-parameter 3D corneal model (<code>runs/phase3-cornea/</code>, <code>phase3-cornea-d5/</code>) revealed a mechanistic degeneracy driven by steady-state pump homeostasis:</p>
+<ul><li><code>D1</code> (intact TEP alone): rank <code>1 / 5</code>, <code>UNIDENTIFIABLE</code>.</li><li><code>D2</code> (TEP + 4 wound drugs): <code>κ = 189.6</code>, max CRLB <code>631.0%</code> (<code>α_NaK</code>), <code>UNIDENTIFIABLE</code>.</li><li><code>D3</code> (<code>D2</code> + <code>V_ap</code>, <code>[Cl⁻]i</code>): <code>κ = 27.9</code>, max CRLB <code>89.5%</code> (<code>α_NaK</code>), <code>UNIDENTIFIABLE</code>.</li><li><code>D4</code> (<code>D3</code> + sheet ATP + furosemide TEP): solves 4/5 parameters (<code>7.9%–17.9%</code>), yet <code>α_NaK</code> remains unidentifiable (<code>86.1%</code>) because demand-matched pump turnover trades off with resting <code>[Na⁺]i</code>.</li><li><strong><code>D5</code> (<code>D4</code> + intracellular <code>[Na⁺]i</code> microelectrode):</strong> collapses <code>κ</code> to <strong><code>6.65</code></strong>, caps all five CRLBs at <strong><code>7.4%–16.1%</code></strong>, and recovers all five parameters from <code>±30%</code> perturbed noisy synthetic data with max error <strong><code>7.78%</code></strong> (<code>0.44%–7.78%</code>).</li></ul>
+<p>Evaluating sensor metrology across three distinct corneas sharing identical <code>30.0 mV</code> intact TEP (<code>R_t = 1,000, 2,000, 4,000 Ω·cm²</code>, spanning <code>2.25×</code> ATP power; <code>runs/phase3-metrology/</code>) showed sharp information cliffs: sheet ATP/O₂ respirometry (<code>1.581 bits</code>), <code>0.5 mV</code> patch clamp (<code>1.574 bits</code>), and calibrated vibrating probe (<code>1.570 bits</code>) saturate the <code>1.585</code>-bit ceiling, whereas within-cell calibrated FLIM (<code>3.5 mV</code> RMSD, Lazzari-Dean et al. 2019) drops to <code>0.495 bits</code>, single-trial between-cell FLIM (<code>19 mV</code> RMSD) collapses to <strong><code>0.025 bits</code></strong>, and intact TEP alone conveys <code>0.000 bits</code>.</p>
+<figure class="paper-fig"><div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" aria-label="Figure 2: Corneal 5-parameter Fisher CRLB identifiability across D1-D5 and D5 recovery">
+<title>Figure 2: Corneal 5-parameter Fisher CRLB identifiability across D1-D5 and D5 recovery</title>
+<rect width="940" height="430" fill="#ffffff"/>
+<style>text { font-family: Helvetica Neue, Arial, sans-serif; fill: #0f172a; } .title { font-size: 16px; font-weight: 700; } .subtitle { font-size: 11.5px; fill: #475569; } .panel { font-size: 14px; font-weight: 700; } .axis-label { font-size: 11.5px; font-weight: 600; fill: #1e293b; } .tick { font-size: 10px; fill: #475569; } .val { font-size: 9.5px; font-weight: 600; } .legend { font-size: 10.5px; fill: #1e293b; } .footer { font-size: 9px; fill: #64748b; }</style>
+<text x="24" y="28" class="title">Figure 2. Corneal parameter identifiability: Fisher CRLB across D1-D5 and noisy recovery</text>
+<text x="24" y="46" class="subtitle">Only adding intracellular [Na+]i (D5) breaks the Na/K-ATPase degeneracy (kappa = 6.65, max CRLB 16.1%, synthetic noisy recovery max error 7.78%).</text>
+<text x="24" y="74" class="panel">A. Relative CRLB SD (%)</text>
+<text x="231.0" y="94" text-anchor="middle" class="axis-label">R_t (TJ)</text>
+<text x="303.0" y="94" text-anchor="middle" class="axis-label">D_Na,ap</text>
+<text x="375.0" y="94" text-anchor="middle" class="axis-label">D_Cl,ap</text>
+<text x="447.0" y="94" text-anchor="middle" class="axis-label">alpha_NKCC1</text>
+<text x="519.0" y="94" text-anchor="middle" class="axis-label">alpha_NaK</text>
+<text x="593.0" y="94" text-anchor="middle" class="axis-label">kappa</text>
+<text x="185" y="127.8" text-anchor="end" class="tick">D1: Intact TEP only (1 obs)</text>
+<rect x="197" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="231.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<rect x="269" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="303.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<rect x="341" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="375.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<rect x="413" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="447.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<rect x="485" y="104" width="68" height="42" rx="4" fill="#cbd5e1"/>
+<text x="519.0" y="128.7" text-anchor="middle" class="val" fill="#334155">inf</text>
+<text x="593.0" y="128.7" text-anchor="middle" class="val" fill="#475569">rank 1</text>
+<text x="185" y="173.8" text-anchor="end" class="tick">D2: + 4 wound drugs (5 obs)</text>
+<rect x="197" y="150" width="68" height="42" rx="4" fill="#fdba74"/>
+<text x="231.0" y="174.7" text-anchor="middle" class="val" fill="#1e293b">86.0%</text>
+<rect x="269" y="150" width="68" height="42" rx="4" fill="#ef4444"/>
+<text x="303.0" y="174.7" text-anchor="middle" class="val" fill="#ffffff">186.4%</text>
+<rect x="341" y="150" width="68" height="42" rx="4" fill="#ef4444"/>
+<text x="375.0" y="174.7" text-anchor="middle" class="val" fill="#ffffff">244.5%</text>
+<rect x="413" y="150" width="68" height="42" rx="4" fill="#ef4444"/>
+<text x="447.0" y="174.7" text-anchor="middle" class="val" fill="#ffffff">129.6%</text>
+<rect x="485" y="150" width="68" height="42" rx="4" fill="#ef4444"/>
+<text x="519.0" y="174.7" text-anchor="middle" class="val" fill="#ffffff">631.0%</text>
+<text x="593.0" y="174.7" text-anchor="middle" class="val" fill="#475569">189.6</text>
+<text x="185" y="219.8" text-anchor="end" class="tick">D3: + V_ap &amp; [Cl-]i (7 obs)</text>
+<rect x="197" y="196" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="231.0" y="220.7" text-anchor="middle" class="val" fill="#ffffff">20.0%</text>
+<rect x="269" y="196" width="68" height="42" rx="4" fill="#fef08a"/>
+<text x="303.0" y="220.7" text-anchor="middle" class="val" fill="#1e293b">27.9%</text>
+<rect x="341" y="196" width="68" height="42" rx="4" fill="#fef08a"/>
+<text x="375.0" y="220.7" text-anchor="middle" class="val" fill="#1e293b">27.0%</text>
+<rect x="413" y="196" width="68" height="42" rx="4" fill="#fef08a"/>
+<text x="447.0" y="220.7" text-anchor="middle" class="val" fill="#1e293b">28.2%</text>
+<rect x="485" y="196" width="68" height="42" rx="4" fill="#fdba74"/>
+<text x="519.0" y="220.7" text-anchor="middle" class="val" fill="#1e293b">89.5%</text>
+<text x="593.0" y="220.7" text-anchor="middle" class="val" fill="#475569">27.9</text>
+<text x="185" y="265.8" text-anchor="end" class="tick">D4: + ATP &amp; Furo TEP (9 obs)</text>
+<rect x="197" y="242" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="231.0" y="266.7" text-anchor="middle" class="val" fill="#ffffff">7.9%</text>
+<rect x="269" y="242" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="303.0" y="266.7" text-anchor="middle" class="val" fill="#ffffff">13.5%</text>
+<rect x="341" y="242" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="375.0" y="266.7" text-anchor="middle" class="val" fill="#ffffff">17.0%</text>
+<rect x="413" y="242" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="447.0" y="266.7" text-anchor="middle" class="val" fill="#ffffff">17.9%</text>
+<rect x="485" y="242" width="68" height="42" rx="4" fill="#fdba74"/>
+<text x="519.0" y="266.7" text-anchor="middle" class="val" fill="#1e293b">86.1%</text>
+<text x="593.0" y="266.7" text-anchor="middle" class="val" fill="#475569">32.1</text>
+<text x="185" y="311.8" text-anchor="end" class="tick">D5: + [Na+]i (10 obs)</text>
+<rect x="197" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="231.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">7.4%</text>
+<rect x="269" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="303.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">10.4%</text>
+<rect x="341" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="375.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">16.1%</text>
+<rect x="413" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="447.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">10.8%</text>
+<rect x="485" y="288" width="68" height="42" rx="4" fill="#0f766e"/>
+<text x="519.0" y="312.7" text-anchor="middle" class="val" fill="#ffffff">12.2%</text>
+<text x="593.0" y="312.7" text-anchor="middle" class="val" fill="#0f766e">6.7</text>
+<text x="628" y="74" class="panel">B. D5 Noisy Recovery (30% init shift)</text>
+<line x1="854.4" y1="102" x2="854.4" y2="332" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3"/>
+<text x="851.4" y="96" text-anchor="end" class="tick" fill="#dc2626">20% pass gate</text>
+<line x1="640.0" y1="102" x2="640.0" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="640.0" y="346" text-anchor="middle" class="tick">0%</text>
+<line x1="693.6" y1="102" x2="693.6" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="693.6" y="346" text-anchor="middle" class="tick">5%</text>
+<line x1="747.2" y1="102" x2="747.2" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="747.2" y="346" text-anchor="middle" class="tick">10%</text>
+<line x1="800.8" y1="102" x2="800.8" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="800.8" y="346" text-anchor="middle" class="tick">15%</text>
+<line x1="854.4" y1="102" x2="854.4" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="854.4" y="346" text-anchor="middle" class="tick">20%</text>
+<line x1="908.0" y1="102" x2="908.0" y2="332" stroke="#e2e8f0" stroke-width="1"/>
+<text x="908.0" y="346" text-anchor="middle" class="tick">25%</text>
+<line x1="640" y1="102" x2="640" y2="332" stroke="#334155" stroke-width="1.2"/>
+<line x1="640" y1="332" x2="908" y2="332" stroke="#334155" stroke-width="1.2"/>
+<text x="634" y="127.8" text-anchor="end" class="tick">R_t (TJ)</text>
+<rect x="640" y="108.0" width="79.0" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="124.0" width="4.7" height="13" rx="2" fill="#1e3a8a"/>
+<text x="723.0" y="118.0" class="tick">CRLB 7.4%</text>
+<text x="648.7" y="134.0" class="val" fill="#1e3a8a">Err 0.44%</text>
+<text x="634" y="173.8" text-anchor="end" class="tick">D_Na,ap</text>
+<rect x="640" y="154.0" width="111.2" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="170.0" width="30.0" height="13" rx="2" fill="#1e3a8a"/>
+<text x="755.2" y="164.0" class="tick">CRLB 10.4%</text>
+<text x="674.0" y="180.0" class="val" fill="#1e3a8a">Err 2.80%</text>
+<text x="634" y="219.8" text-anchor="end" class="tick">D_Cl,ap</text>
+<rect x="640" y="200.0" width="172.2" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="216.0" width="83.4" height="13" rx="2" fill="#1e3a8a"/>
+<text x="816.2" y="210.0" class="tick">CRLB 16.1%</text>
+<text x="727.4" y="226.0" class="val" fill="#1e3a8a">Err 7.78%</text>
+<text x="634" y="265.8" text-anchor="end" class="tick">alpha_NKCC1</text>
+<rect x="640" y="246.0" width="115.2" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="262.0" width="7.5" height="13" rx="2" fill="#1e3a8a"/>
+<text x="759.2" y="256.0" class="tick">CRLB 10.8%</text>
+<text x="651.5" y="272.0" class="val" fill="#1e3a8a">Err 0.70%</text>
+<text x="634" y="311.8" text-anchor="end" class="tick">alpha_NaK</text>
+<rect x="640" y="292.0" width="130.7" height="13" rx="2" fill="#99f6e4"/>
+<rect x="640" y="308.0" width="31.4" height="13" rx="2" fill="#1e3a8a"/>
+<text x="774.7" y="302.0" class="tick">CRLB 12.2%</text>
+<text x="675.4" y="318.0" class="val" fill="#1e3a8a">Err 2.93%</text>
+<text x="774.0" y="364" text-anchor="middle" class="axis-label">Relative error / CRLB SD (%)</text>
+<rect x="640" y="374" width="12" height="9" fill="#99f6e4"/>
+<text x="656" y="382" class="tick">1-SD CRLB bound</text>
+<rect x="775" y="374" width="12" height="9" fill="#1e3a8a"/>
+<text x="791" y="382" class="tick">Recovered error (noisy fit)</text>
+<text x="24" y="420" class="footer">Sources: runs/phase3-cornea/result.json (33342868ca55), runs/phase3-cornea-d5/result.json (b844e57eb2a6).</text>
+</svg>
+</div><figcaption><strong>Figure 2 — Five-design Fisher-information Cramér–Rao identifiability audit (D1–D5).</strong> Steady-state pump homeostasis leaves α_NaK unidentifiable (86.1% CRLB in D4) until intracellular [Na⁺]_i is measured in Design D5 (FIM condition κ = 6.65, all 5 parameter CRLBs ≤ 16.1%, noisy synthetic recovery max error 7.78%).</figcaption></figure>
+<figure class="paper-fig"><div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="940" height="440" viewBox="0 0 940 440" role="img" aria-label="Figure 4: Degenerate-cornea metrology information and 100 to 10,000-cell 3D scaling">
+<title>Figure 4: Degenerate-cornea metrology information and 100 to 10,000-cell 3D scaling</title>
+<rect width="940" height="440" fill="#ffffff"/>
+<style>text { font-family: Helvetica Neue, Arial, sans-serif; fill: #0f172a; } .title { font-size: 16px; font-weight: 700; } .subtitle { font-size: 11.5px; fill: #475569; } .panel { font-size: 14px; font-weight: 700; } .axis-label { font-size: 11.5px; font-weight: 600; fill: #1e293b; } .tick { font-size: 10px; fill: #475569; } .val { font-size: 9.5px; font-weight: 600; } .legend { font-size: 10.5px; fill: #1e293b; } .footer { font-size: 9px; fill: #64748b; }</style>
+<text x="24" y="28" class="title">Figure 4. Experimental metrology value (30 mV family) and 100 to 10,000-cell 3D scaling</text>
+<text x="24" y="46" class="subtitle">A. Single-trial optical FLIM (19 mV RMSD) yields 0.025 bits vs. 1.581 bits for ATP/O2 respirometry.  B. Empirical 3D sparse Kirchhoff scaling beta = 0.95 (10,000 cells: 326.8 ms/step).</text>
+<text x="24" y="76" class="panel">A. Sensor info on 30 mV family (bits)</text>
+<line x1="445.5" y1="96" x2="445.5" y2="368" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="207" y="121.4" text-anchor="end" class="tick">ATP / O2 respirometry (5%)</text>
+<rect x="215" y="105.0" width="229.9" height="27.3" rx="3" fill="#0f766e"/>
+<text x="439.9" y="121.4" text-anchor="end" class="val" fill="#ffffff">1.581</text>
+<text x="207" y="166.7" text-anchor="end" class="tick">Patch clamp V_ap (0.5 mV)</text>
+<rect x="215" y="150.3" width="228.9" height="27.3" rx="3" fill="#0f766e"/>
+<text x="438.9" y="166.7" text-anchor="end" class="val" fill="#ffffff">1.573</text>
+<text x="207" y="212.1" text-anchor="end" class="tick">Vibrating probe abs (10%)</text>
+<rect x="215" y="195.7" width="228.4" height="27.3" rx="3" fill="#0f766e"/>
+<text x="438.4" y="212.1" text-anchor="end" class="val" fill="#ffffff">1.570</text>
+<text x="207" y="257.4" text-anchor="end" class="tick">FLIM calibrated (3.5 mV)</text>
+<rect x="215" y="241.0" width="71.9" height="27.3" rx="3" fill="#d97706"/>
+<text x="281.9" y="257.4" text-anchor="end" class="val" fill="#ffffff">0.495</text>
+<text x="207" y="302.7" text-anchor="end" class="tick">FLIM single-trial (19 mV)</text>
+<rect x="215" y="286.3" width="3.6" height="27.3" rx="3" fill="#dc2626"/>
+<text x="223.6" y="302.7" text-anchor="start" class="val" fill="#334155">0.025</text>
+<text x="207" y="348.1" text-anchor="end" class="tick">Intact TEP alone (1 mV)</text>
+<rect x="215" y="331.7" width="2.0" height="27.3" rx="3" fill="#dc2626"/>
+<text x="220.0" y="348.1" text-anchor="start" class="val" fill="#334155">0.000</text>
+<line x1="215" y1="96" x2="215" y2="368" stroke="#334155" stroke-width="1.2"/>
+<text x="525" y="76" class="panel">B. 3D Step Time vs. Cell Count (log-log)</text>
+<line x1="560.7" y1="96" x2="560.7" y2="368" stroke="#e2e8f0" stroke-width="1"/>
+<text x="560.7" y="383" text-anchor="middle" class="tick">100</text>
+<line x1="722.5" y1="96" x2="722.5" y2="368" stroke="#e2e8f0" stroke-width="1"/>
+<text x="722.5" y="383" text-anchor="middle" class="tick">1,000</text>
+<line x1="884.4" y1="96" x2="884.4" y2="368" stroke="#e2e8f0" stroke-width="1"/>
+<text x="884.4" y="383" text-anchor="middle" class="tick">10,000</text>
+<line x1="545" y1="368.0" x2="908" y2="368.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="539" y="371.5" text-anchor="end" class="tick">1 ms</text>
+<line x1="545" y1="300.0" x2="908" y2="300.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="539" y="303.5" text-anchor="end" class="tick">10 ms</text>
+<line x1="545" y1="232.0" x2="908" y2="232.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="539" y="235.5" text-anchor="end" class="tick">100 ms</text>
+<line x1="545" y1="164.0" x2="908" y2="164.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="539" y="167.5" text-anchor="end" class="tick">1000 ms</text>
+<line x1="545" y1="96.0" x2="908" y2="96.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="539" y="99.5" text-anchor="end" class="tick">10000 ms</text>
+<line x1="545" y1="96" x2="545" y2="368" stroke="#334155" stroke-width="1.2"/>
+<line x1="545" y1="368" x2="908" y2="368" stroke="#334155" stroke-width="1.2"/>
+<polyline points="560.7,325.1 658.1,302.0 715.1,281.4 786.9,248.8 835.6,225.3 884.4,197.0" fill="none" stroke="#1e3a8a" stroke-width="2.2"/>
+<circle cx="560.7" cy="325.1" r="4.5" fill="#1e3a8a"/>
+<text x="560.7" y="317.1" text-anchor="middle" class="val" fill="#1e3a8a">4.3 ms</text>
+<circle cx="658.1" cy="302.0" r="4.5" fill="#1e3a8a"/>
+<text x="658.1" y="294.0" text-anchor="middle" class="val" fill="#1e3a8a">9.3 ms</text>
+<circle cx="715.1" cy="281.4" r="4.5" fill="#1e3a8a"/>
+<text x="715.1" y="273.4" text-anchor="middle" class="val" fill="#1e3a8a">18.8 ms</text>
+<circle cx="786.9" cy="248.8" r="4.5" fill="#1e3a8a"/>
+<text x="786.9" y="240.8" text-anchor="middle" class="val" fill="#1e3a8a">56.7 ms</text>
+<circle cx="835.6" cy="225.3" r="4.5" fill="#1e3a8a"/>
+<text x="835.6" y="217.3" text-anchor="middle" class="val" fill="#1e3a8a">125.5 ms</text>
+<circle cx="884.4" cy="197.0" r="4.5" fill="#1e3a8a"/>
+<text x="884.4" y="189.0" text-anchor="middle" class="val" fill="#1e3a8a">326.8 ms</text>
+<polygon points="701.4,206.1 707.4,212.1 701.4,218.1 695.4,212.1" fill="#d97706"/>
+<text x="709.4" y="215.1" class="tick" fill="#d97706">skin forearm (196 ms)</text>
+<polygon points="781.0,172.8 787.0,178.8 781.0,184.8 775.0,178.8" fill="#d97706"/>
+<text x="789.0" y="181.8" class="tick" fill="#d97706">skin mouse-wide (607 ms)</text>
+<text x="726.5" y="401" text-anchor="middle" class="axis-label">Number of 3D cells (N)</text>
+<text x="555" y="114" class="val" fill="#1e3a8a">Epithelium slope beta = 0.95 (R2 = 0.975)</text>
+<text x="555" y="129" class="tick">Peak RSS at 10k cells: 570 MiB</text>
+<text x="24" y="430" class="footer">Sources: runs/phase3-metrology/result.json (c4a0927894e1), runs/scaling-benchmark/result.json (5d1c873a1f62).</text>
+</svg>
+</div><figcaption><strong>Figure 4 — Sensor metrology across degenerate 30 mV corneas &amp; 10,000-cell scaling.</strong> Panel A: Mutual information across three corneas sharing 30.0 mV intact TEP (1.581 bits for ATP respirometry vs. 0.025 bits for single-trial 19 mV FLIM). Panel B: Isolated-process laptop scaling from 100 to 10,000 3D prism cells (β = 0.95, 326.8 ms/step and 570.5 MiB peak RSS at 10,000 cells).</figcaption></figure>
+<h3>3.4 Laptop-Scale 3D Throughput (<code>SC1</code>–<code>SC2</code>) &amp; Cross-Tissue Generalization (<strong>Figures 4B &amp; 5</strong>)</h3>
+<p>Isolated-process benchmarks on an Apple M4 Max laptop (<code>runs/scaling-benchmark/result.json</code>, <code>SC1</code>–<code>SC2</code> <code>2/2 PASS</code>) show near-linear scaling <strong><code>β = 0.95</code> (<code>R² = 0.975</code>)</strong> across <code>100 → 10,000</code> 3D hexagonal cells: <code>10,000</code> cells (<code>24,720</code> DOFs) step in <strong><code>326.8 ms</code></strong> (<code>570.5 MiB</code> peak RSS, <code>0.34 s</code> mesh build, <code>11.9 ms</code> <code>energy_budget()</code>, <code>KCL 7.41 × 10⁻¹³</code>), projecting <strong><code>65.4 s</code></strong> for a full <code>2 s</code> simulation on a single CPU core. On 3D polyhedral skin (<code>SkinModel</code>), Ruge–Stüben AMG-preconditioned CG achieves mesh-independent convergence (<code>20.4</code> vs. <code>19.8</code> iterations from <code>36,902</code> to <code>161,143</code> DOFs; <code>196 ms</code> and <code>607 ms/step</code>). Applying the identical failure-driven workflow to mouse skin (<code>runs/skin-amiloride/</code>, <code>runs/skin-rivals-c/</code>, Figure 5) preserved the <code>H1</code> failure (<code>97.2%</code> vs. <code>64 ± 7%</code>), eliminated wound-edge <code>Cl⁻</code> channels (<code>Rival B/B2</code>), and separated limited topical penetration (<code>Rival A</code>, <code>d* = 177 µm</code>) from a <code>7.42%</code> amiloride-insensitive apical cation battery (<code>Rival C</code>) with opposite-sign far-band predictions (<code>+164.8%</code> vs. <code>-59.6%</code>, <code>9.66 SD</code>, <code>1.000 bit</code>; <code>+87.2%</code> vs. <code>-60.8%</code> even under Nuccitelli's <code>320 × 700 µm</code> BFI probe).</p>
+
+<hr class="sec-rule" />
+<h2>4. Discussion &amp; Explicit Limitations</h2>
+<ol><li><strong>Retrospective vs. prospective status:</strong> All six Reid/Vieira drugs and both Vieira flux signatures were published prior to simulation. They establish a rigorous retrospective benchmark, not prospective proof. Our prospective blinded counter explicitly remains <strong><code>0</code></strong> until an independent lab signs off on <span class="xref"><code>docs/cornea-prospective-protocol.md</code></span> and executes <code>biocompiler prospective-freeze</code> prior to unblinding.</li><li><strong>Probe forward-model boundaries:</strong> Our 3D finite-depth Laplace operator captures finite tear-layer height, insulating air-tear boundary, radial excursion, and exact bath conductivity with zero free parameters, but does not model platinum-tip steric shielding, double-layer capacitance, or non-circular epithelial scrapes.</li><li><strong>Acute time scale:</strong> Simulations resolve acute electrodiffusive steady states (<code>2 s</code> post-cut after <code>30 min</code> drug pre-incubation), omitting minute-to-hour cell swelling, wound-margin retraction, and transcriptional channel turnover.</li><li><strong>Biological replicate power:</strong> Idealized normal-approximation power formulas underestimate biological inter-cornea variance (<code>n ~ 1</code> in naive calculations); accordingly, all wet-lab partner briefs (<code>docs/partner-protocols.md</code>) specify <code>n = 5–6</code> independent corneas/arm and explicit joint-falsification triggers.</li><li><strong>Reproducible empirical companions:</strong> To verify that our 3-valued <code>FeatureContract</code> compiler generalizes across independent published datasets without solver coupling, <code>biocompiler</code> reproduces (a) Chen et al. (2024, <em>Nature</em>, Fig. 4; <code>158</code> paired migration rows, <code>F = 14.027</code> and <code>5.648</code>, flagging a <code>35 vs. 37</code> row-count discrepancy), (b) Chen et al. (2024, Fig. 3f &amp; 3b; <code>60</code> whole-cell <span class="math-inline"><span class="mtext">Ba</span><sup>2+</sup></span> recordings, <code>F(3, 56) = 25.341</code>, plus <code>110</code> Fura-2 traces demonstrating <code>+0.0127</code> aggregation order non-commutativity and <code>UNKNOWN</code> cross-assay cell linkage), and (c) Cole et al. (2019, <em>ACS Synth. Biol.</em>, Table S1; <code>140</code> multi-day CFPS reactions passing within-day <code>&lt;= 10%</code> CV while returning <code>UNKNOWN</code> on unidentifiable pooled cross-day CV; <code>docs/reproduce-chen2024.md</code>).</li></ol>
+<hr class="sec-rule" />
+<h2>5. References</h2>
+<ul><li>Barker, A. T., Jaffe, L. F. &amp; Vanable, J. W. (1982). The glabrous epidermis of cavies contains a powerful battery. <em>Am. J. Physiol.</em> 242, R358–R366.</li><li>Chen, X. et al. (2024). Antisense oligonucleotide therapeutic approach for Timothy syndrome. <em>Nature</em> 628, 818–825.</li><li>Cole, S. D. et al. (2019). Methodologies for preparation of prokaryotic extracts for cell-free expression systems. <em>ACS Synth. Biol.</em> 8, 2080–2091.</li><li>Collier, D. M. &amp; Snyder, P. M. (2009). Extracellular chloride regulates the epithelial sodium channel. <em>J. Biol. Chem.</em> 284, 29320–29325.</li><li>Lazzari-Dean, J. R., Gest, A. M. M. &amp; Miller, E. W. (2019). Optical estimation of absolute membrane potential using fluorescence lifetime imaging. <em>eLife</em> 8, e44522.</li><li>Nuccitelli, R. et al. (2008). A role for endogenous electric fields in wound healing. <em>Wound Repair Regen.</em> 16, 432–441.</li><li>Pietak, A. &amp; Levin, M. (2016). Exploring instructive physiological signaling with the BioElectric Tissue Simulation Engine (BETSE). <em>Front. Bioeng. Biotechnol.</em> 4, 55.</li><li>Reid, B., Song, B., McCaig, C. D. &amp; Zhao, M. (2005). Wound healing in rat cornea: the role of electric currents. <em>FASEB J.</em> 19, 379–386.</li><li>Vieira, A. C. et al. (2011). A role for electric fields in the regulation of mammalian corneal epithelial wound healing. <em>PLOS ONE</em> 6, e17411.</li><li>Zhao, M. et al. (2006). Electrical signals control wound healing through phosphatidylinositol-3-OH kinase-γ and PTEN. <em>Nature</em> 442, 457–460.</li></ul>
+<hr class="sec-rule" />
+<h2>6. Reproducibility &amp; Frozen Artifact Manifest</h2>
+<p>All tables and figures regenerate deterministically from committed JSON archives (zero hardcoded outputs):</p>
+<div class="table-wrap"><table class="booktabs"><thead><tr><th style="text-align:left">Archive</th><th style="text-align:left">Command</th><th style="text-align:left">Scope</th></tr></thead><tbody><tr><td style="text-align:left"><code>packages/epithelium-solver/runs/cornea/result.json</code></td><td style="text-align:left"><code>episolver cornea</code></td><td style="text-align:left">Ohmic H2 (<code>7/8</code>)</td></tr><tr><td style="text-align:left"><code>packages/epithelium-solver/runs/cornea-electrodiffusive/result.json</code></td><td style="text-align:left"><code>episolver cornea --electrodiffusive</code></td><td style="text-align:left">GHK shunts H2b (<code>5/6</code> + Vieira fluxes)</td></tr><tr><td style="text-align:left"><code>packages/epithelium-solver/runs/cornea-probe-forward/result.json</code></td><td style="text-align:left"><code>episolver cornea --vibrating-probe</code></td><td style="text-align:left">3D Laplace probe <code>VP1</code>–<code>VP3</code> (<code>3/3</code>)</td></tr><tr><td style="text-align:left"><code>packages/epithelium-solver/runs/scaling-benchmark/result.json</code></td><td style="text-align:left"><code>episolver benchmark</code></td><td style="text-align:left"><code>100 → 10,000</code> cells + skin (<code>2/2</code>)</td></tr><tr><td style="text-align:left"><code>packages/epithelium-solver/runs/skin-rivals-c/result.json</code></td><td style="text-align:left"><code>episolver skin-rivals --rival-c</code></td><td style="text-align:left">Skin Rival A vs. C (<code>R3c</code> PASS; <code>R1c</code> honest FAIL)</td></tr><tr><td style="text-align:left"><code>packages/bio-compiler/runs/phase3-cornea/result.json</code> &amp; <code>phase3-cornea-d5/</code></td><td style="text-align:left"><code>biocompiler phase3-cornea [--d5-followup]</code></td><td style="text-align:left">Fisher CRLB <code>D1</code>–<code>D5</code> + <code>C1</code> vs. <code>C2</code></td></tr><tr><td style="text-align:left"><code>packages/bio-compiler/runs/phase3-cornea-c3c4/result.json</code></td><td style="text-align:left"><code>biocompiler phase3-cornea-rivals</code></td><td style="text-align:left">3-way <code>C1</code> vs. <code>C3</code> vs. <code>C4</code> (<code>1.576 bits</code>)</td></tr><tr><td style="text-align:left"><code>packages/bio-compiler/runs/phase3-metrology/result.json</code></td><td style="text-align:left"><code>biocompiler phase3-metrology</code></td><td style="text-align:left">Degenerate <code>30 mV</code> sensor ranking</td></tr><tr><td style="text-align:left"><code>packages/bio-compiler/runs/empirical-chen2024/result.json</code></td><td style="text-align:left"><code>biocompiler replay-chen2024 --source fig4.xlsx</code></td><td style="text-align:left">Public Chen 2024 Fig. 4 audit (<code>158</code> pairs)</td></tr><tr><td style="text-align:left"><code>packages/bio-compiler/runs/empirical-chen2024-fig3/result.json</code></td><td style="text-align:left"><code>biocompiler replay-chen2024-fig3 --source fig3.xlsx</code></td><td style="text-align:left">Public Chen 2024 Fig. 3b/3f audit (<code>60</code> patched, <code>110</code> Fura-2)</td></tr><tr><td style="text-align:left"><code>packages/bio-compiler/runs/empirical-cole2019-cv/result.json</code></td><td style="text-align:left"><code>biocompiler replay-cole2019-cv</code></td><td style="text-align:left">Cole 2019 Table S1 multi-day CFPS CV contract</td></tr><tr><td style="text-align:left"><code>docs/figures/paper/fig1</code>–<code>fig6</code> + <code>manifest.json</code></td><td style="text-align:left"><code>python3 scripts/build_paper_figures.py</code></td><td style="text-align:left">Publication vector SVGs + SHA-256 manifest</td></tr><tr><td style="text-align:left">Full 6-package verification (<code>166</code> automated tests)</td><td style="text-align:left"><code>python3 scripts/verify_all.py</code></td><td style="text-align:left">Clean-checkout lint, test, SVG &amp; dashboard check</td></tr></tbody></table></div>
+</body>
+</html>

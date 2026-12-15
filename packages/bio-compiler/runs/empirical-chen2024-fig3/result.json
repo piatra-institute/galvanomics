@@ -1,0 +1,140 @@
+{
+  "source_sha256": "1aeeb79eb5ab6c478f430873a1bc3244b9ce5680f572753a3b861e2051d18560",
+  "total_optical_cells": 110,
+  "total_patched_cells": 60,
+  "figure_3b_fura_2_ratio_automatic_peak": {
+    "control_scrambled": {
+      "cells": 55,
+      "frames_per_cell": 74,
+      "mean_of_cellwise_normalized_residuals": 0.4174702320924089,
+      "normalized_residual_of_mean_trace": 0.4143071400720613,
+      "aggregate_first_minus_cellwise": -0.003163092020347591
+    },
+    "TS_scrambled": {
+      "cells": 31,
+      "frames_per_cell": 68,
+      "mean_of_cellwise_normalized_residuals": 0.6572607146505858,
+      "normalized_residual_of_mean_trace": 0.6520804177380604,
+      "aggregate_first_minus_cellwise": -0.005180296912525417
+    },
+    "TS_ASO14": {
+      "cells": 24,
+      "frames_per_cell": 88,
+      "mean_of_cellwise_normalized_residuals": 0.46400659269079364,
+      "normalized_residual_of_mean_trace": 0.4767225414815974,
+      "aggregate_first_minus_cellwise": 0.012715948790803733
+    }
+  },
+  "figure_3f_barium_current_inactivation": {
+    "groups": {
+      "control_scrambled": {
+        "cells": 14,
+        "reported_source_cell_lines": 2,
+        "mean_inactivation_at_2s_percent": 70.77549693714285,
+        "sem_inactivation_at_2s_percent": 5.596993792891915
+      },
+      "TS_scrambled": {
+        "cells": 22,
+        "reported_source_cell_lines": 2,
+        "mean_inactivation_at_2s_percent": 33.22553650577273,
+        "sem_inactivation_at_2s_percent": 3.36659589727068
+      },
+      "TS_ASO17": {
+        "cells": 14,
+        "reported_source_cell_lines": 2,
+        "mean_inactivation_at_2s_percent": 66.45224158571429,
+        "sem_inactivation_at_2s_percent": 3.4893641323000195
+      },
+      "TS_ASO14": {
+        "cells": 10,
+        "reported_source_cell_lines": 1,
+        "mean_inactivation_at_2s_percent": 75.10104565,
+        "sem_inactivation_at_2s_percent": 3.792946995828075
+      }
+    },
+    "one_way_anova": {
+      "df_between": 3,
+      "df_within": 56,
+      "F": 25.340619375020122,
+      "reported_F": 25.34,
+      "matches_reported_precision": true
+    }
+  },
+  "identity_across_figures_3b_3f_and_4": "unavailable",
+  "contract_evaluation": {
+    "contract_name": "chen2024_fig3_cav12_inactivation_and_linkage",
+    "contract_sha256": "30877a31a7cbb2878a10ff68ba5595ca7ed63dace17619030c22f11f70662046",
+    "target_id": "chen2024_hco_cav12",
+    "instrument_name": "whole_cell_barium_patch_clamp_2s",
+    "source_sha256": "1aeeb79eb5ab6c478f430873a1bc3244b9ce5680f572753a3b861e2051d18560",
+    "verdict": "UNKNOWN",
+    "clauses": [
+      {
+        "name": "ts_inactivation_deficit_vs_control",
+        "operation": "difference",
+        "verdict": "PASS",
+        "interval": [
+          -46.51355012153272,
+          -28.58637074120752
+        ],
+        "bounds": [
+          null,
+          -20.0
+        ],
+        "detail": "Timothy syndrome G406R slows Ba2+ inactivation by >= 20 pp at 2 s"
+      },
+      {
+        "name": "aso17_inactivation_rescue_vs_ts",
+        "operation": "difference",
+        "verdict": "PASS",
+        "interval": [
+          26.37074505037086,
+          40.08266510951226
+        ],
+        "bounds": [
+          15.0,
+          null
+        ],
+        "detail": "Exon-8A ASO.17 restores Ba2+ inactivation by >= 15 pp vs TS"
+      },
+      {
+        "name": "aso14_inactivation_rescue_vs_ts",
+        "operation": "difference",
+        "verdict": "PASS",
+        "interval": [
+          34.71596625112852,
+          49.035052037326025
+        ],
+        "bounds": [
+          20.0,
+          null
+        ],
+        "detail": "Exon-8A ASO.14 restores Ba2+ inactivation by >= 20 pp vs TS"
+      },
+      {
+        "name": "cross_assay_single_cell_linkage",
+        "operation": "difference",
+        "verdict": "UNKNOWN",
+        "interval": null,
+        "bounds": [
+          -100.0,
+          100.0
+        ],
+        "detail": "missing site observation"
+      }
+    ],
+    "unavailable": [
+      "single-cell identity linking Fig. 3b Fura-2, Fig. 3f patch clamp, and Fig. 4 migration",
+      "manual peak frame selections used for published Fig. 3c summary bars",
+      "uncalibrated cytosolic [Ca2+]i conversion from Fura-2 340/380 excitation ratios",
+      "per-cell organoid/donor line assignment inside multi-line Fig. 3f columns"
+    ],
+    "metadata": {}
+  },
+  "unavailable": [
+    "single-cell identity linking Fig. 3b Fura-2, Fig. 3f patch clamp, and Fig. 4 migration",
+    "manual peak frame selections used for published Fig. 3c summary bars",
+    "uncalibrated cytosolic [Ca2+]i conversion from Fura-2 340/380 excitation ratios",
+    "per-cell organoid/donor line assignment inside multi-line Fig. 3f columns"
+  ]
+}

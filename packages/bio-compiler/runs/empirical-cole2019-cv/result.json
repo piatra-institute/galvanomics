@@ -1,0 +1,116 @@
+{
+  "study": "Cole et al. 2019 (ACS Synth. Biol., DOI: 10.1021/acssynbio.9b00178, Table S1)",
+  "csv_sha256": "6e30cc07e6fa5dbcc69efec0f328053249e768c71aef1025ab7a72d64baef505",
+  "upstream_supplement_pdf_sha256": "b86566d27d4f3ac9d77fb27eab9ab87e56929f49384af048fb5774f22f77448d",
+  "published_intersite_exchange_cv_percent": 40.3,
+  "series": {
+    "acoustic_handling": {
+      "days": 5,
+      "replicate_reactions_per_day": 20,
+      "total_reactions": 100,
+      "daily_within_day_cv_percent": [
+        6.0,
+        8.3,
+        4.9,
+        9.2,
+        7.1
+      ],
+      "minimum_within_day_cv_percent": 4.9,
+      "maximum_within_day_cv_percent": 9.2,
+      "unweighted_mean_of_within_day_cv_percent": 7.1,
+      "sem_across_days_cv_percent": 0.7713624310270755,
+      "pooled_cv_across_days": null
+    },
+    "baseline_fresh": {
+      "days": 5,
+      "replicate_reactions_per_day": 8,
+      "total_reactions": 40,
+      "daily_within_day_cv_percent": [
+        9.4,
+        7.4,
+        3.3,
+        6.5,
+        8.8
+      ],
+      "minimum_within_day_cv_percent": 3.3,
+      "maximum_within_day_cv_percent": 9.4,
+      "unweighted_mean_of_within_day_cv_percent": 7.08,
+      "sem_across_days_cv_percent": 1.073964617666709,
+      "pooled_cv_across_days": null
+    }
+  },
+  "contract_evaluation": {
+    "contract_name": "cole2019_cfps_within_vs_cross_day_dispersion",
+    "contract_sha256": "e278da59b43698e543f06e9eb460de3e209925fdb6f31862f9720682ce2c1b7a",
+    "target_id": "cole2019_cfps_table_s1",
+    "instrument_name": "cole2019_published_daily_cv_table",
+    "source_sha256": "6e30cc07e6fa5dbcc69efec0f328053249e768c71aef1025ab7a72d64baef505",
+    "verdict": "UNKNOWN",
+    "clauses": [
+      {
+        "name": "fresh_within_day_cv_le_10pct",
+        "operation": "mean",
+        "verdict": "PASS",
+        "interval": [
+          6.006035382333291,
+          8.153964617666709
+        ],
+        "bounds": [
+          null,
+          10.0
+        ],
+        "detail": "Fresh-reagent within-day CFPS CV stays <= 10%"
+      },
+      {
+        "name": "acoustic_within_day_cv_le_10pct",
+        "operation": "mean",
+        "verdict": "PASS",
+        "interval": [
+          6.328637568972924,
+          7.871362431027075
+        ],
+        "bounds": [
+          null,
+          10.0
+        ],
+        "detail": "Acoustic-handling within-day CFPS CV stays <= 10%"
+      },
+      {
+        "name": "acoustic_vs_fresh_within_day_parity",
+        "operation": "difference",
+        "verdict": "PASS",
+        "interval": [
+          -1.825327048693785,
+          1.865327048693784
+        ],
+        "bounds": [
+          -3.0,
+          3.0
+        ],
+        "detail": "Acoustic handling matches fresh pipette handling within +-3 pp CV"
+      },
+      {
+        "name": "pooled_multi_day_cv_le_15pct",
+        "operation": "mean",
+        "verdict": "UNKNOWN",
+        "interval": null,
+        "bounds": [
+          null,
+          15.0
+        ],
+        "detail": "missing site observation"
+      }
+    ],
+    "unavailable": [
+      "per-day mean yield mu_d (cancels inside daily CV = sigma_d / mu_d)",
+      "individual reaction fluorescence values (40 fresh + 100 acoustic reactions)",
+      "pooled multi-day variance across days 1..5 without day-level scale factors"
+    ],
+    "metadata": {}
+  },
+  "unavailable": [
+    "per-day mean yield mu_d (cancels inside daily CV = sigma_d / mu_d)",
+    "individual reaction fluorescence values (40 fresh + 100 acoustic reactions)",
+    "pooled multi-day variance across days 1..5 without day-level scale factors"
+  ]
+}

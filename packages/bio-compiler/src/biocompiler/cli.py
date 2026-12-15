@@ -9,7 +9,13 @@ import typer
 
 from biocompiler.compiler import compile_and_run, load_program
 from biocompiler.cornea_rivals_v2 import run_phase3_cornea_c3c4_study
-from biocompiler.empirical import DEFAULT_WORKBENCH_ZIP, replay_chen2024_fig4
+from biocompiler.empirical import (
+    DEFAULT_COLE2019_CSV,
+    DEFAULT_WORKBENCH_ZIP,
+    replay_chen2024_fig3,
+    replay_chen2024_fig4,
+    replay_cole2019_cv,
+)
 from biocompiler.memory import DEFAULT_MEMORY_BUNDLE, run_bioelectric_memory_study
 from biocompiler.prospective import (
     freeze_prospective_manifest,
@@ -38,6 +44,20 @@ def _guard_frozen_record(runs_dir: Path, study_name: str, overwrite: bool) -> No
         )
 
 
+def _write_or_echo_json(payload: dict, out: Path | None, overwrite: bool) -> None:
+    text = json.dumps(payload, indent=2)
+    if out is not None:
+        if out.exists() and not overwrite:
+            raise typer.BadParameter(
+                f"Refusing to overwrite existing output {out}. Pass --overwrite to replace."
+            )
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text + "\n", encoding="utf-8")
+        typer.echo(f"wrote {out}")
+    else:
+        typer.echo(text)
+
+
 @app.command("replay-chen2024")
 def replay_chen2024(
     source: Path = typer.Option(
@@ -45,16 +65,45 @@ def replay_chen2024(
         help="Path to chen2024_fig4.xlsx or physiology-workbench.zip",
     ),
     out: Path = typer.Option(None, help="Optional JSON output path"),
+    overwrite: bool = typer.Option(
+        False, help="Explicitly allow replacing an existing output file"
+    ),
 ) -> None:
     """Replay Chen et al. 2024 Fig. 4 saltation workbook with SHA-256 verification."""
     summary, _ = replay_chen2024_fig4(source)
-    text = json.dumps(summary, indent=2)
-    if out is not None:
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding="utf-8")
-        typer.echo(f"wrote {out}")
-    else:
-        typer.echo(text)
+    _write_or_echo_json(summary, out, overwrite)
+
+
+@app.command("replay-chen2024-fig3")
+def replay_chen2024_fig3_cmd(
+    source: Path = typer.Option(
+        DEFAULT_WORKBENCH_ZIP,
+        help="Path to chen2024_fig3.xlsx (MOESM5_ESM.xlsx) or physiology-workbench.zip",
+    ),
+    out: Path = typer.Option(None, help="Optional JSON output path"),
+    overwrite: bool = typer.Option(
+        False, help="Explicitly allow replacing an existing output file"
+    ),
+) -> None:
+    """Replay Chen et al. 2024 Fig. 3b Fura-2 & Fig. 3f CaV1.2 patch-clamp workbook."""
+    summary = replay_chen2024_fig3(source)
+    _write_or_echo_json(summary, out, overwrite)
+
+
+@app.command("replay-cole2019-cv")
+def replay_cole2019_cv_cmd(
+    csv_path: Path = typer.Option(
+        DEFAULT_COLE2019_CSV,
+        help="Path to cole2019_table_s1_daily_cv.csv",
+    ),
+    out: Path = typer.Option(None, help="Optional JSON output path"),
+    overwrite: bool = typer.Option(
+        False, help="Explicitly allow replacing an existing output file"
+    ),
+) -> None:
+    """Replay Cole et al. 2019 Table S1 multi-day CFPS within-day vs cross-day CV contract."""
+    summary = replay_cole2019_cv(csv_path)
+    _write_or_echo_json(summary, out, overwrite)
 
 
 @app.command("phase3-cornea")

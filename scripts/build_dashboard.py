@@ -234,6 +234,8 @@ def collect_data() -> dict[str, Any]:
             "cornea_c3c4": _load_json(BIO_RUNS / "phase3-cornea-c3c4" / "result.json"),
             "metrology": _load_json(BIO_RUNS / "phase3-metrology" / "result.json"),
             "chen2024": _load_json(BIO_RUNS / "empirical-chen2024" / "result.json"),
+            "chen2024_fig3": _load_json(BIO_RUNS / "empirical-chen2024-fig3" / "result.json"),
+            "cole2019_cv": _load_json(BIO_RUNS / "empirical-cole2019-cv" / "result.json"),
         },
         "rehearsal": _load_json(BIO_RUNS / "assembloid-rehearsal" / "result.json"),
         "memory": _load_json(BIO_RUNS / "bioelectric-memory" / "result.json"),
@@ -656,14 +658,14 @@ document.getElementById("gen-meta").innerHTML = `Built ${genDate}<br>Zero CDN ·
     const arr = sc.filter(x => x.category === cat);
     return `${arr.filter(x => x.passed).length} / ${arr.length}`;
   };
-  const chenPairs = DATA.phase3?.chen2024?.pairs ?? 0;
+  const nEmp = [DATA.phase3?.chen2024, DATA.phase3?.chen2024_fig3, DATA.phase3?.cole2019_cv].filter(Boolean).length;
   document.getElementById("rail-ledger").innerHTML = `
     <div class="rl-title">Evidence Denominators</div>
     <div class="rl-row"><span>Software &amp; Physics</span><span class="rl-val">${cnt("software_audit")}</span></div>
     <div class="rl-row"><span>Retrospective Lab</span><span class="rl-val">${cnt("retrospective_benchmark")}</span></div>
     <div class="rl-row"><span>In-Silico Rehearsals</span><span class="rl-val">${cnt("in_silico_rehearsal")}</span></div>
     <div class="rl-row rl-zero"><span>Prospective Blinded</span><span class="rl-val">0</span></div>
-    <div class="rl-row"><span>Chen 2024 Replay</span><span class="rl-val">${chenPairs} pairs</span></div>
+    <div class="rl-row"><span>Public Replays</span><span class="rl-val">${nEmp} datasets</span></div>
   `;
 })();
 
@@ -1415,6 +1417,7 @@ function fmtPct(v, d = 1) { return `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`; }
   const el = document.getElementById("tab-phase3");
   const p3 = DATA.phase3 || {};
   const cor = p3.cornea, d5 = p3.cornea_d5, met = p3.metrology, chen = p3.chen2024;
+  const fig3 = p3.chen2024_fig3, cole = p3.cole2019_cv;
   if (!cor && !met) { el.innerHTML = `<p class="prose">No Phase 3 records found.</p>`; return; }
 
   const d5Obj = d5?.reported?.design_d5?.value;
@@ -1426,16 +1429,16 @@ function fmtPct(v, d = 1) { return `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`; }
 
   el.innerHTML = `
     <div class="masthead">
-      <div class="kicker">Section 04 · Inverse Identifiability, Sensor Metrology &amp; Public Empirical Replay</div>
-      <h2>Fisher CRLB Designs (D1–D5), Optical Metrology Limits &amp; Chen 2024 Replay</h2>
-      <p class="lede">Inverse-problem auditing proves that wound pharmacology and ATP respirometry alone still leave Na/K-ATPase unidentifiable (86.1% CRLB) until intracellular [Na⁺]<sub>i</sub> is measured in Design D5 (κ = 6.65, 7.8% max recovery error). Separately, our clean-checkout empirical replay reproduces Chen et al. 2024 Fig. 4 byte-for-byte while flagging an unresolved 35-vs-37 workbook count discrepancy.</p>
+      <div class="kicker">Section 04 · Inverse Identifiability, Sensor Metrology &amp; Public Empirical Replays</div>
+      <h2>Fisher CRLB Designs (D1–D5), Optical Metrology Limits &amp; 3-Valued Empirical Audits</h2>
+      <p class="lede">Inverse-problem auditing proves that wound pharmacology and ATP respirometry alone still leave Na/K-ATPase unidentifiable (86.1% CRLB) until intracellular [Na⁺]<sub>i</sub> is measured in Design D5 (κ = 6.65, 7.8% max recovery error). Across three independent public datasets (Chen et al. 2024 Fig. 4 &amp; Fig. 3; Cole et al. 2019 Table S1), the same 3-valued <code>FeatureContract</code> engine verifies published ANOVAs and within-day precision while returning honest <code>UNKNOWN</code> verdicts wherever single-cell linkage or cross-day scale factors are unidentifiable.</p>
     </div>
 
     <div class="stat-strip">
       <div class="stat"><div class="s-lbl">D5 Recovery Gate</div><div class="s-val" style="color:var(--c-ok)">${d5?.checks?.P3_id_d5_recoverable?.passed ? "PASS" : "—"}</div><div class="s-note">Max error ${((d5Obj?.synthetic_recovery?.max_relative_error ?? 0) * 100).toFixed(2)}% (5/5 params)</div></div>
       <div class="stat"><div class="s-lbl">FIM Condition κ</div><div class="s-val">${(d5Obj?.condition_number ?? 0).toFixed(2)}</div><div class="s-note">Down from 189.6 (drugs only)</div></div>
       <div class="stat"><div class="s-lbl">ATP vs. FLIM Info</div><div class="s-val">${(met?.checks?.P3_metrology_degeneracy?.value?.atp_respirometry_bits ?? 0).toFixed(2)} b</div><div class="s-note">vs. 0.025 b for 19 mV FLIM</div></div>
-      <div class="stat"><div class="s-lbl">Chen 2024 Replay</div><div class="s-val">${chen?.pairs ?? 0} pairs</div><div class="s-note">F = 14.03 &amp; 5.648 exact match</div></div>
+      <div class="stat"><div class="s-lbl">Public Empirical Audits</div><div class="s-val">3 datasets</div><div class="s-note">${chen?.pairs ?? 0} pairs · ${fig3?.total_patched_cells ?? 0} patched · ${cole ? "140 CFPS" : "—"}</div></div>
     </div>
 
     <div class="block">
@@ -1516,6 +1519,52 @@ function fmtPct(v, d = 1) { return `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`; }
             </tr>`).join("")}
           </tbody>
         </table>
+      </div>
+    </div>` : ""}
+
+    ${(fig3 || cole) ? `
+    <div class="block">
+      <div class="block-head">
+        <h3>3-Valued Contract Generalization Across Second &amp; Third Empirical Workflows</h3>
+        <span class="tag-ref">runs/empirical-chen2024-fig3/ · runs/empirical-cole2019-cv/</span>
+      </div>
+      <div class="two-col">
+        ${fig3 ? `
+        <div class="tbl-wrap">
+          <div class="block-head" style="margin-bottom:10px">
+            <h3 style="font-size:1.08rem">Chen 2024 Fig. 3f Patch Clamp &amp; Fig. 3b Fura-2</h3>
+            <span class="tag-ref">F(3,56) = ${(fig3.figure_3f_barium_current_inactivation?.one_way_anova?.F ?? 0).toFixed(2)}</span>
+          </div>
+          <p class="prose" style="font-size:12.5px">60 whole-cell Ba²⁺ recordings reproduce published <code>F = 25.34</code>; 110 Fura-2 traces show <code>+${(fig3.figure_3b_fura_2_ratio_automatic_peak?.TS_ASO14?.aggregate_first_minus_cellwise ?? 0).toFixed(4)}</code> aggregation non-commutativity on <code>TS_ASO14</code>.</p>
+          <table class="booktabs compact">
+            <thead><tr><th>Contract Clause</th><th class="num">SEM Interval (pp)</th><th>Verdict</th></tr></thead>
+            <tbody>
+              ${(fig3.contract_evaluation?.clauses || []).map(c => `<tr>
+                <td><code>${c.name.replace("_vs_control", "").replace("_vs_ts", "")}</code></td>
+                <td class="num">${c.interval ? `[${c.interval[0].toFixed(1)}, ${c.interval[1].toFixed(1)}]` : "unavailable"}</td>
+                <td>${mkStatus(c.verdict)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : ""}
+        ${cole ? `
+        <div class="tbl-wrap">
+          <div class="block-head" style="margin-bottom:10px">
+            <h3 style="font-size:1.08rem">Cole 2019 Table S1 Multi-Day CFPS Dispersion</h3>
+            <span class="tag-ref">40 fresh + 100 acoustic</span>
+          </div>
+          <p class="prose" style="font-size:12.5px">Fresh (<code>${(cole.series?.baseline_fresh?.unweighted_mean_of_within_day_cv_percent ?? 0).toFixed(2)}%</code>) and acoustic (<code>${(cole.series?.acoustic_handling?.unweighted_mean_of_within_day_cv_percent ?? 0).toFixed(2)}%</code>) pass within-day bounds; pooled cross-day CV returns <code>UNKNOWN</code> because day means μ<sub>d</sub> cancel.</p>
+          <table class="booktabs compact">
+            <thead><tr><th>Contract Clause</th><th class="num">SEM Interval (%)</th><th>Verdict</th></tr></thead>
+            <tbody>
+              ${(cole.contract_evaluation?.clauses || []).map(c => `<tr>
+                <td><code>${c.name}</code></td>
+                <td class="num">${c.interval ? `[${c.interval[0].toFixed(2)}, ${c.interval[1].toFixed(2)}]` : "unidentifiable"}</td>
+                <td>${mkStatus(c.verdict)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : ""}
       </div>
     </div>` : ""}
   `;

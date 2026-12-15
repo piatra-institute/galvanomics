@@ -1,5 +1,7 @@
 # Manuscript Outline: Falsifiable 3D Bioelectric Modeling of Rat Corneal Wound Currents
 
+> **Superseded by Full Preprint:** This working outline has been expanded into the complete benchmark manuscript in [docs/manuscript-cornea.md](manuscript-cornea.md) (print-ready vector PDF: `docs/preprint-cornea.pdf`), including Figure 6 (`VP1`–`VP3` 3D finite-depth Laplace vibrating-probe study) and the blinded `biocompiler prospective-freeze` / `prospective-score` CLI workflow. Retain this file only as a compact structural index.
+
 **Working Title:** *Falsifiable 3D Electrodiffusive Bioelectric Modeling Separates Passive Liquid-Junction Physics from Active Chloride-Regulated Transport in Corneal Wound Currents*  
 **Target Venues:** *PLOS Computational Biology*, *eLife* (Tools and Resources / Research Article), or *Biophysical Journal*  
 **Status:** Draft structure keyed directly to frozen run records and vector figures (`docs/figures/paper/fig1`–`fig4`) · **Prospective blinded validation:** `0` completed (companion protocol in [docs/cornea-prospective-protocol.md](cornea-prospective-protocol.md))

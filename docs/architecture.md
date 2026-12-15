@@ -1,6 +1,6 @@
 # galvanomics: Architecture
 
-Written 2026-10-07, when the first three packages were started; updated 2026-10-08 for the epithelium solver, the skin model, bundle schema 0.3, the wide block and the nanoscope. This document fixes the boundaries; `docs/plan.md` fixes what each one is for.
+Written 2026-10-07, when the first three packages were started; updated 2026-10-08 for the epithelium solver, the skin model, bundle schema 0.3, the wide block and the nanoscope; updated 2026-12 for Layer 0–4 cellular emulation, 3D vibrating-probe metrology, 10,000-cell scaling, empirical compiler audits, and blinded prospective scoring. This document fixes the boundaries; `docs/plan.md` fixes what each one is for.
 
 ## The boundary, stated first
 
@@ -12,10 +12,10 @@ The simulator never imports Blender, and Blender never imports the simulator. Th
 | --- | --- | --- |
 | `packages/tissue-bundle` (`tissuebundle`) | Python ≥ 3.12, uv | The bundle contract: pydantic models, writer, validator, JSON schema, a stdlib-plus-NumPy reader, a synthetic hexagonal-sheet fixture, CLI `tissuebundle` |
 | `packages/betse-adapter` (`betse_adapter`) | Python 3.12 pinned by uv, `betse==1.5.0` | Runs BETSE in-process with a recorded seed, maps pre/post-wound indices, exports bundles, computes the audit checks, CLI `betse-adapter` |
-| `packages/epithelium-solver` (`episolver`) | Python ≥ 3.12, uv; NumPy, SciPy, pyamg | Two models on the same BETSE ports (flux law, pump, channels, gap junctions) plus Layer 0–2 cellular emulation primitives: `energetics.py` (exact thermodynamic dissipation & ATP turnover, optional finite bath volumes), electroneutral `nkcc_flux` & `kcc2_flux`, `sender.py` (finite-fuel synthetic cue source), and `phenotype.py` (saltatory migration vs. prespecified null comparator). The 3D polarized epithelium (`docs/epithelium.md`, `docs/cornea.md`): prisms between two baths, schema-0.2 bundles, audits E1–E8, H2/H2b. The skin (`docs/skin.md`): procedural polyhedral anatomy, keratinocyte membranes, tight junctions and a 3D extracellular grid, schema-0.3 bundles, audits K1–K5, H1, R1–R4 |
-| `packages/blender-addon` (`bioelectric_playback`) | Blender 5.2's bundled Python 3.13 | Imports a bundle as a mesh (polygons, prisms, or polyhedral cells), plays it back frame by frame, shows the selected cell's values. Draws bath planes, field arrows and channel glyphs. For the skin: channel and pump populations and ion particles as Geometry Nodes instances, a movable section plane, a probe with a time plot, a scale bar, per-face quantities, and the nanoscope (`docs/nanoscope.md`): a membrane patch at nanometre scale with molecules from Protein Data Bank structures, sampled from the solver's per-face outputs. Simulate buttons run either solver through uv. uv is used only to lint and test its pure-Python core |
+| `packages/epithelium-solver` (`episolver`) | Python ≥ 3.12, uv; NumPy, SciPy, pyamg | Two models on the same BETSE ports (flux law, pump, channels, gap junctions) plus Layer 0–2 cellular emulation primitives: `energetics.py` (exact thermodynamic dissipation & ATP turnover for both `Epithelium` and 3D polyhedral `SkinModel`), electroneutral `nkcc_flux` & `kcc2_flux`, `sender.py` (finite-fuel synthetic cue source), `phenotype.py` (saltatory migration vs. prespecified null comparator), `instrument.py` (320 × 700 µm BFI Kelvin-probe operator and exact 3D finite-depth Laplace corneal vibrating-probe operator), and `benchmark.py` (100 → 10,000-cell scaling suite `SC1`–`SC2`). The 3D polarized epithelium (`docs/epithelium.md`, `docs/cornea.md`): prisms between two baths, schema-0.2 bundles, audits E1–E8, H2/H2b, VP1–VP3. The skin (`docs/skin.md`): procedural polyhedral anatomy, keratinocyte membranes, tight junctions and a 3D extracellular grid, schema-0.3 bundles, audits K1–K5, H1, R1–R4, Rival C (`R1c`/`R3c`) |
+| `packages/blender-addon` (`bioelectric_playback`) | Blender 5.2's bundled Python 3.13 (pure-Python core tested on Python ≥ 3.12) | Imports a bundle as a mesh (polygons, prisms, or polyhedral cells), plays it back frame by frame, shows the selected cell's values. Draws bath planes, field arrows and channel glyphs. For the skin: channel and pump populations and ion particles as Geometry Nodes instances, a movable section plane, a probe with a time plot, a scale bar, per-face quantities, and the nanoscope (`docs/nanoscope.md`): a membrane patch at nanometre scale with molecules from Protein Data Bank structures, sampled from the solver's per-face outputs. Simulate buttons run either solver through uv. uv is used only to lint and test its pure-Python core |
 | `packages/cellgemma-adapter` (`cellgemma_adapter`) | Python ≥ 3.12, uv; PyTorch, `transformers>=5.18`, `safetensors`, `huggingface-hub` | Optional, decoupled upstream adapter for Google DeepMind's CellGemma (`google/cellgemma-e4b`, Apache 2.0; `docs/cellgemma.md`). Runs Phase 0 checks (`G1`–`G6`), screens transcriptional perturbation priors over the curated bioelectric gene panel on HPA keratinocytes (Stage 1 rank-only) and matched epithelial controls (`rpe1`), emits SHA-256-hashed `SkinRunConfig` sensitivity scenarios tagged `cellgemma_prior_unverified`, and optionally runs `episolver skin-sim` via subprocess, CLI `cellgemma-adapter` |
-| `packages/bio-compiler` (`biocompiler`) | Python ≥ 3.12, uv; NumPy, SciPy, Pydantic, Typer (zero ML/Blender deps) | Layer 3–4 compiler, debugger, and Phase 3–4 planner: five MLIR-style typed dialects (`FeatureContract`, `InstrumentModel`, `MechanismSpec`, `TargetManifest`, `EvidenceRecord`), 3-valued (`PASS / FAIL / UNKNOWN`) interval contract evaluator, FLIM/probe/cadence metrology, content-addressed incremental replay cache, SHA-256-verified Chen 2024 Fig. 4 empirical replay, Fisher identifiability + mutual-information discriminating-experiment planner (`phase3-cornea`, `phase3-metrology`), and Phase D Adamala–Levin–Pașca assembloid rehearsal (`rehearse`), CLI `biocompiler` |
+| `packages/bio-compiler` (`biocompiler`) | Python ≥ 3.12, uv; NumPy, SciPy, Pydantic, Typer (zero ML/Blender deps) | Layer 3–4 compiler, debugger, and Phase 3–4 planner: five MLIR-style typed dialects (`FeatureContract`, `InstrumentModel`, `MechanismSpec`, `TargetManifest`, `EvidenceRecord`), declarative YAML compiler (`compile`) and provenance registry (`lookup`), 3-valued (`PASS / FAIL / UNKNOWN`) interval contract evaluator, FLIM/probe/cadence metrology, content-addressed incremental replay cache, SHA-256-verified public empirical replays (`Chen 2024` Fig. 4 & Fig. 3, `Cole 2019` Table S1), persistent 3D bioelectric memory (`memory`), Fisher identifiability + mutual-information discriminating-experiment planner (`phase3-cornea`, `phase3-cornea-rivals`, `phase3-metrology`), blinded prospective pre-registration (`prospective-freeze` / `prospective-score`), and Phase D Adamala–Levin–Pașca assembloid rehearsal (`rehearse`), CLI `biocompiler` |
 
 One uv project per package, each with its own lock. The adapter depends on the bundle package through a path source:
 
@@ -74,12 +74,12 @@ A bundle is a directory:
 | Package | Reads | Writes |
 | --- | --- | --- |
 | betse-adapter | a run spec under `configs/`: BETSE's default configuration plus named overrides | the resolved `sim_config.yaml` and BETSE's own INITS/SIMS/RESULTS in a work directory; a bundle; `export.json`; `runs/<name>/result.json` |
-| epithelium-solver | a run config (YAML) under `configs/` | a bundle under `data/work/<name>/`; `runs/epithelium/`, `runs/skin/`, `runs/skin-wide/`, `runs/skin-wide-followup/`, `runs/skin-amiloride/`, `runs/skin-rivals/`, `runs/skin-rivals-b2/` (each `result.json`) |
+| epithelium-solver | a run config (YAML) under `configs/` | a bundle under `data/work/<name>/`; `runs/epithelium/`, `runs/cornea/`, `runs/cornea-electrodiffusive/`, `runs/cornea-probe-forward/`, `runs/skin/`, `runs/skin-wide/`, `runs/skin-wide-followup/`, `runs/skin-amiloride/`, `runs/skin-rivals/`, `runs/skin-rivals-b2/`, `runs/skin-rivals-c/`, `runs/scaling-benchmark/` (each `result.json`) |
 | tissue-bundle | a bundle | validation reports, `schemas/tissue-bundle-v0.{1,2,3}.0.schema.json` |
 | blender-addon | a bundle; a skin config written from the panel; `assets/channels/*.npz` | a `.blend` with the tissue and its views and any nanoscope scenes, a rendered frame for review |
 | blender-addon `scripts/build_channel_meshes.py` | mmCIF from RCSB and OPM orientations, cached in `data/raw/pdb/` (gitignored) | `bioelectric_playback/assets/channels/<key>.npz` and `.json` (versioned, about 55 kB each; PDB data are CC0) |
 | cellgemma-adapter | `google/cellgemma-e4b` weights & decoders (HF cache), HPA single-cell TSV in `data/raw/hpa/` (gitignored), YAML screen configs under `configs/` | `runs/phase0/result.json`, `runs/<screen>/result.json` & `summary.md`, hashed `SkinRunConfig` YAMLs and bridge summaries under `data/work/` (gitignored) |
-| bio-compiler | `episolver` 3D models, validated `.tbundle` runs, SHA-256-verified empirical workbooks (`chats/biological-compiler-export/assets/physiology-workbench.zip`) | `runs/empirical-chen2024/result.json`, `runs/phase3-cornea/result.json`, `runs/phase3-cornea-d5/result.json`, `runs/phase3-metrology/result.json`, `runs/assembloid-rehearsal/result.json` |
+| bio-compiler | `episolver` 3D models, validated `.tbundle` runs, declarative study YAMLs (`examples/*.yaml`), SHA-256-verified empirical workbooks & tables (`MOESM5_ESM.xlsx`, `MOESM6_ESM.xlsx`, `cole2019_table_s1_daily_cv.csv`) | `runs/empirical-chen2024/`, `runs/empirical-chen2024-fig3/`, `runs/empirical-cole2019-cv/`, `runs/bioelectric-memory/`, `runs/phase3-cornea/`, `runs/phase3-cornea-d5/`, `runs/phase3-cornea-c3c4/`, `runs/phase3-metrology/`, `runs/assembloid-rehearsal/` (each `result.json`), plus blinded prospective manifests & score reports |
 
 ## Artifact policy
 
@@ -92,13 +92,13 @@ A bundle is a directory:
 1. 2026-10-07: the bundle package and its synthetic fixture; the add-on against it, tested headless; the BETSE adapter; the real bundle in Blender; the BETSE audit.
 2. 2026-10-08: the prism epithelium and its audit; the skin anatomy, physics and audit; the wide block; the held-out prediction; the chloride physics and the rival analyses; the nanoscope and its molecule meshes.
 
-`episolver.instrument` implements the field imager's 320 × 700 µm rectangular Kelvin-probe response on outer-epidermal surface potential. It averages potential in physical coordinates before differentiation, handles graded grids and wound-centre symmetry, and provides a separable 2D operator for genuinely two-dimensional surfaces. Current skin scans use an explicit y-uniformity assumption because the computational block is 80 µm wide. The 150 µm closest approach and 180 µm vibration are recorded from Nuccitelli 2008 as acquisition conditions; Kelvin nulling does not justify an invented air-gap low-pass filter. Future H1/R1 records include the forward model as reported, unjudged output.
+`episolver.instrument` implements two zero-free-parameter physical electrode forward models: (1) the field imager's 320 × 700 µm rectangular Kelvin-probe response on outer-epidermal surface potential (averaging potential in physical coordinates before differentiation, handling graded grids and wound-centre symmetry, recording the 150 µm closest approach and 180 µm vibration from Nuccitelli 2008 without an invented air-gap filter), and (2) `cornea_vibrating_probe`, which lifts the 2D depth-averaged apical tear potential to exact 3D Laplace potential $\phi_{3\text{D}}(x, y, z)$ across the finite-depth tear film ($0 < z \le H_{\text{ap}}$, insulating air boundary, Type-I 2D Discrete Sine Transform) and evaluates finite-excursion radial vibrating-probe current density around the circular wound margin (`VP1`–`VP3`).
 
-`episolver.skin_width` is the preregistered width-conditioned study: five wound widths, unblocked and amiloride, edge-referenced BFI scans, all configurations hashed before running and no width selected against the held-out measurement. A measured experimental gap width remains necessary before a new instrument-based H1 can be judged. Inference (Phase 3) and electrotaxis (Phase 4) stay gated.
+`episolver.skin_width` is the preregistered width-conditioned study: five wound widths, unblocked and amiloride, edge-referenced BFI scans, all configurations hashed before running and no width selected against the held-out measurement. A measured experimental gap width remains necessary before a new instrument-based H1 can be judged. Blinded prospective predictions are frozen prior to wet-lab unblinding via `biocompiler prospective-freeze` and scored monotonically via `biocompiler prospective-score`.
 
 ## Compute
 
-The default wound simulation (227 cells at seed 20261007, 24 × 25 grid, 350 steps) takes 1.6 s to seed, 1.9 s to init and 4.3 s to simulate on an Apple M4 Max; the whole audit, eight BETSE runs, takes under two minutes. The scaling run in `docs/plan.md` decides whether 10,000 cells are feasible.
+The default BETSE wound simulation (227 cells at seed 20261007, 24 × 25 grid, 350 steps) takes 1.6 s to seed, 1.9 s to init and 4.3 s to simulate on an Apple M4 Max; the whole audit, eight BETSE runs, takes under two minutes. In `episolver` (`runs/scaling-benchmark/result.json`), the 3D polarized `Epithelium` solver scales with empirical exponent `β = 0.95` (`R² = 0.975`) from `100` cells (`4.28 ms/step`, `92 MiB` RSS) to `10,000` cells (`24,720` unknowns: `326.8 ms/step`, `570.5 MiB` peak RSS, projecting `65.4 s` for a 200-step `2 s` run on a single CPU core, with `KCL 7.41e-13` and `charge 1.05e-12`).
 
 The skin run (740 cells, 560 living, 36,162 extracellular nodes) takes 0.2 s per step with conjugate gradients preconditioned by classical (Ruge-Stüben) algebraic multigrid, about a minute for 2 s of init and 2 s after the cut. The wide block (4,492 cells, about 107,000 extracellular nodes on a graded grid) takes 0.5 s per step, about two minutes per run; smoothed aggregation needed about 100 iterations and a rebuild per step there (16 s per step). The audits run their simulations in parallel processes: the small block's in about 5 minutes, the wide block's in about 10.
 
@@ -107,6 +107,7 @@ The skin run (740 cells, 560 living, 36,162 extracellular nodes) takes 0.2 s per
 ## Running it
 
 ```
+python3 scripts/verify_all.py                                     # all 6 packages + figures + dashboard
 cd packages/tissue-bundle  && uv sync && uv run pytest
 cd packages/betse-adapter  && uv sync && uv run pytest            # includes one real BETSE run
 uv run betse-adapter run configs/wound-default.yaml               # -> data/work/wound-default/
@@ -114,30 +115,37 @@ uv run betse-adapter audit                                        # -> runs/*/re
 cd packages/blender-addon  && uv sync && uv run pytest            # includes a headless Blender run
 uv run python scripts/build_extension.py                          # -> dist/bioelectric_playback-0.1.0.zip
 cd packages/epithelium-solver && uv sync && uv run pytest
+uv run episolver cornea [--electrodiffusive | --vibrating-probe]  # -> runs/cornea[-*]/result.json
 uv run episolver skin-sim configs/skin-forearm.yaml               # -> data/work/skin-forearm/
-uv run episolver skin-audit                                       # -> runs/skin/result.json
-uv run episolver skin-audit --wide                                # -> runs/skin-wide/result.json
+uv run episolver skin-audit [--wide | --followup]                 # -> runs/skin[-*]/result.json
 uv run episolver skin-amiloride                                   # -> runs/skin-amiloride/result.json (H1)
 uv run episolver skin-width-bfi                                   # -> runs/skin-width-bfi/ (conditional widths)
-uv run episolver skin-audit --followup                            # -> runs/skin-wide-followup/ (L6, S6, S6b)
-uv run episolver skin-rivals [--b2]                               # -> runs/skin-rivals[-b2]/ (R1-R4)
+uv run episolver skin-rivals [--b2 | --rival-c]                   # -> runs/skin-rivals[-b2|-c]/
+uv run episolver benchmark                                        # -> runs/scaling-benchmark/result.json
 cd packages/blender-addon && uv run --group assets python scripts/build_channel_meshes.py
 cd packages/cellgemma-adapter && uv sync && uv run pytest          # offline unit + contract tests
 uv run cellgemma-adapter fetch-hpa                                 # -> data/raw/hpa/
 uv run cellgemma-adapter audit --only G1 G2 G3 G5                  # lightweight metadata checks
 uv run cellgemma-adapter audit --live --device mps                 # -> runs/phase0/result.json
-uv run cellgemma-adapter screen configs/screen-tahoe-epithelial.yaml --live
-uv run cellgemma-adapter screen configs/screen-k562-channels.yaml --live
 uv run cellgemma-adapter screen configs/screen-keratinocyte-wound.yaml --live
 uv run cellgemma-adapter emit-scenarios runs/screen-keratinocyte-wound/result.json
 uv run cellgemma-adapter run-bridge data/work/scenarios/scenarios.json
 cd packages/bio-compiler && uv sync && uv run pytest
+uv run biocompiler compile examples/cornea_c3_vs_c4.yaml
+uv run biocompiler lookup --kind parameter
 uv run biocompiler replay-chen2024 --out runs/empirical-chen2024/result.json
-uv run biocompiler phase3-cornea                                  # -> runs/phase3-cornea/result.json
-uv run biocompiler phase3-cornea --d5-followup                    # -> runs/phase3-cornea-d5/result.json
+uv run biocompiler replay-chen2024-fig3 --out runs/empirical-chen2024-fig3/result.json
+uv run biocompiler replay-cole2019-cv --out runs/empirical-cole2019-cv/result.json
+uv run biocompiler memory                                         # -> runs/bioelectric-memory/result.json
+uv run biocompiler phase3-cornea [--d5-followup]                  # -> runs/phase3-cornea[-d5]/result.json
+uv run biocompiler phase3-cornea-rivals                           # -> runs/phase3-cornea-c3c4/result.json
 uv run biocompiler phase3-metrology                               # -> runs/phase3-metrology/result.json
 uv run biocompiler rehearse                                       # -> runs/assembloid-rehearsal/result.json
-python3 scripts/build_dashboard.py                                # -> docs/dashboard.html (6 tabs, offline)
+uv run biocompiler prospective-freeze --baseline-yaml examples/cornea_prospective_baseline.yaml --out manifest.json
+uv run biocompiler prospective-score --manifest manifest.json --measurements-csv measurements.csv --out score.json
+python3 scripts/build_paper_figures.py                            # -> docs/figures/paper/fig1..fig6.svg
+python3 scripts/build_dashboard.py                                # -> docs/dashboard.html (6 sections, offline)
+python3 scripts/build_preprint.py                                 # -> docs/preprint-cornea.{html,pdf}
 ```
 
 Blender is invoked by absolute path (`/Applications/Blender.app/Contents/MacOS/Blender`) or through `BLENDER_BIN`. Tests install the extension into a temporary `BLENDER_USER_RESOURCES`, never into the user's own Blender profile.

@@ -17,9 +17,10 @@ jobs:
           version: "0.11.3"
           python-version: "3.12"
 
-      - name: Test tissue-bundle
+      - name: Lint and test tissue-bundle
         run: |
           uv sync --frozen --directory packages/tissue-bundle
+          uv run --directory packages/tissue-bundle ruff check .
           uv run --directory packages/tissue-bundle pytest -q
 
       - name: Lint and test epithelium-solver
@@ -28,19 +29,37 @@ jobs:
           uv run --directory packages/epithelium-solver ruff check .
           uv run --directory packages/epithelium-solver pytest -q
 
+      - name: Lint and test betse-adapter
+        env:
+          HOME: ${{ runner.temp }}/betse_home
+        run: |
+          mkdir -p "$HOME"
+          uv sync --frozen --directory packages/betse-adapter
+          uv run --directory packages/betse-adapter ruff check .
+          uv run --directory packages/betse-adapter pytest -q
+
+      - name: Lint and test blender-addon pure-Python core
+        run: |
+          uv sync --frozen --directory packages/blender-addon
+          uv run --directory packages/blender-addon ruff check .
+          uv run --directory packages/blender-addon pytest -m "not blender" -q
+
       - name: Lint and test bio-compiler
         run: |
           uv sync --frozen --directory packages/bio-compiler
           uv run --directory packages/bio-compiler ruff check .
           uv run --directory packages/bio-compiler pytest -q
 
-      - name: Test blender-addon pure-Python core
-        run: |
-          uv sync --frozen --directory packages/blender-addon
-          uv run --directory packages/blender-addon pytest tests/test_reader_in_sync.py -q
-
       - name: Lint and test cellgemma-adapter (offline unit & contract suite)
         run: |
           uv sync --frozen --directory packages/cellgemma-adapter
           uv run --directory packages/cellgemma-adapter ruff check .
           uv run --directory packages/cellgemma-adapter pytest -q
+
+      - name: Lint scripts and verify paper figures, dashboard & preprint build
+        run: |
+          uv run --directory packages/bio-compiler ruff check ../../scripts/build_paper_figures.py ../../scripts/verify_all.py ../../scripts/build_preprint.py
+          uv run --directory packages/bio-compiler ruff check --ignore E501 ../../scripts
+          python3 scripts/build_paper_figures.py
+          python3 scripts/build_dashboard.py
+          python3 scripts/build_preprint.py
